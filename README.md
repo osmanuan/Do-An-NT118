@@ -53,19 +53,26 @@ Web prototype chạy bằng dữ liệu mock để kiểm tra UI/UX; chưa có �
 
 ## Chạy web prototype
 
-Yêu cầu: Node.js 20 trở lên.
--pnpm
+Yêu cầu: Node.js 20 trở lên và pnpm package manager
 
-Nếu máy chưa có pnpm có thể bật thông qua Corepack: 
+Lệnh kiểm tra:
+ 
+```bash
+node -v
+pnpm -v
+```
+
+Nếu chưa có pnpm package manager:
 
 Window ( Run as Administrator )
-```bash 
+```bash
 corepack enable
 ```
-Linux 
+Linux
 ```bash
 sudo corepack enable
 ```
+
 
 ```bash
 cd web
