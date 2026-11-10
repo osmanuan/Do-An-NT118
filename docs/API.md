@@ -167,8 +167,9 @@ Những điểm cần nhớ khi viết app:
 | 12 | POST | `/auth/oauth/google/phone` | Liên kết số điện thoại cho tài khoản Google vừa tạo (bước 2) | Không (dùng `linkToken`) |
 | 13 | POST | `/auth/oauth/google/phone/resume` | Lấy lại mã QR TOTP khi thoát giữa lúc quét (bước 2b) | Không (dùng `linkToken`) |
 | 14 | POST | `/auth/oauth/google/phone/confirm` | Xác nhận mã TOTP, kích hoạt tài khoản Google, cấp session + mã khôi phục | Không (dùng `linkToken`) |
-| 15 | DELETE | `/users/me` | Xóa vĩnh viễn tài khoản của chính mình | Có |
-| 16 | GET | `/health` | Kiểm tra API còn sống | Không |
+| 15 | PUT / PATCH | `/users/me` | Cập nhật hồ sơ (họ, tên, URL ảnh đại diện) | Có |
+| 16 | DELETE | `/users/me` | Xóa vĩnh viễn tài khoản của chính mình | Có |
+| 17 | GET | `/health` | Kiểm tra API còn sống | Không |
 
 ---
 
@@ -730,7 +731,51 @@ cùng 10 mã khôi phục (chỉ hiện một lần).
 
 ---
 
-#### 15. `DELETE /users/me` — Xóa tài khoản
+#### 15. `PUT /users/me` — Cập nhật thông tin hồ sơ
+
+**Dùng để:** cập nhật họ, tên hoặc URL ảnh đại diện của người dùng đang đăng nhập. Có thể dùng method `PUT` hoặc `PATCH`. Mọi trường đều là tùy chọn (chỉ cập nhật những trường gửi lên).
+
+**Header:** `Authorization: Bearer <accessToken>`
+
+**Request**
+
+```json
+{
+  "firstName": "An",
+  "lastName": "Nguyễn",
+  "avatarUrl": "https://example.com/avatar.jpg"
+}
+```
+
+| Trường | Bắt buộc | Ràng buộc |
+|---|---|---|
+| `firstName` | Không | Tối đa 100 ký tự |
+| `lastName` | Không | Tối đa 100 ký tự |
+| `avatarUrl` | Không | Tối đa 512 ký tự |
+
+**Response `200`**
+
+```json
+{
+  "success": true,
+  "message": "Cập nhật hồ sơ thành công",
+  "data": {
+    "id": 12,
+    "phoneNumber": "0901234567",
+    "email": "an.nguyen@example.com",
+    "firstName": "An",
+    "lastName": "Nguyễn",
+    "avatarUrl": "https://example.com/avatar.jpg",
+    "phoneVerified": true,
+    "totpEnabled": true,
+    "hasPassword": true
+  }
+}
+```
+
+---
+
+#### 16. `DELETE /users/me` — Xóa tài khoản
 
 **Dùng để:** người dùng tự xóa vĩnh viễn tài khoản và toàn bộ dữ liệu liên quan.
 Yêu cầu nhập lại mật khẩu để tránh xóa nhầm.
@@ -757,7 +802,7 @@ Tài khoản Google **chưa đặt mật khẩu** thì bỏ trống `password` (
 
 ---
 
-#### 16. `GET /health` — Kiểm tra tình trạng API
+#### 17. `GET /health` — Kiểm tra tình trạng API
 
 **Dùng để:** monitoring, kiểm tra sau khi deploy. Không trả dữ liệu nhạy cảm.
 

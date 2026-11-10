@@ -8,6 +8,8 @@ import androidx.navigation.NavDestination;
 import androidx.navigation.NavGraph;
 import androidx.navigation.NavOptions;
 
+import com.doan.studyy.R;
+
 /**
  * Dieu huong toi man hinh nam o **nested graph khac**.
  *
@@ -42,7 +44,18 @@ public final class NavRoutes {
 
     /** Nhu {@link #navigate(NavController, int, NavOptions)} khong kem options. */
     public static boolean navigate(@NonNull NavController controller, @IdRes int destId) {
-        return navigate(controller, destId, null);
+        return navigate(controller, destId, defaultOptions());
+    }
+
+    /** Options mac dinh voi animation co ban (slide in/out va fade). */
+    @NonNull
+    public static NavOptions defaultOptions() {
+        return new NavOptions.Builder()
+                .setEnterAnim(R.anim.slide_in_right)
+                .setExitAnim(R.anim.slide_out_left)
+                .setPopEnterAnim(R.anim.slide_in_left)
+                .setPopExitAnim(R.anim.slide_out_right)
+                .build();
     }
 
     /**

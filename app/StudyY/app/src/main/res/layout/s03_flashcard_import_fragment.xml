@@ -23,7 +23,7 @@
 
             <!-- Header: Back Button -->
             <ImageView
-                android:id="@+id/btn_flashcard_back"
+                android:id="@+id/btn_back"
                 android:layout_width="@dimen/_36sdp"
                 android:layout_height="@dimen/_36sdp"
                 android:padding="@dimen/_9sdp"
@@ -53,9 +53,9 @@
                 android:textStyle="bold"
                 android:includeFontPadding="false"
                 android:tag="422:910"
-                app:layout_constraintStart_toEndOf="@id/btn_flashcard_back"
-                app:layout_constraintTop_toTopOf="@id/btn_flashcard_back"
-                app:layout_constraintBottom_toBottomOf="@id/btn_flashcard_back"
+                app:layout_constraintStart_toEndOf="@id/btn_back"
+                app:layout_constraintTop_toTopOf="@id/btn_back"
+                app:layout_constraintBottom_toBottomOf="@id/btn_back"
                 app:layout_constraintEnd_toEndOf="parent" />
 
             <!-- Upload Card Section -->
@@ -72,7 +72,7 @@
                 android:paddingTop="@dimen/_20sdp"
                 android:paddingBottom="@dimen/_20sdp"
                 android:tag="422:911"
-                app:layout_constraintTop_toBottomOf="@id/btn_flashcard_back"
+                app:layout_constraintTop_toBottomOf="@id/btn_back"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent">
 

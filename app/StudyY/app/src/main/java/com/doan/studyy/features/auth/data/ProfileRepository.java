@@ -22,6 +22,14 @@ public class ProfileRepository extends BaseRepository {
     }
 
     /**
+     * Cập nhật thông tin hồ sơ người dùng (PUT /users/me)
+     */
+    @NonNull
+    public ApiCall<User> updateProfile(@Nullable String firstName, @Nullable String lastName, @Nullable String avatarUrl) {
+        return com.doan.studyy.data.repository.AuthRepository.get().updateProfile(firstName, lastName, avatarUrl);
+    }
+
+    /**
      * Đăng xuất tài khoản hiện tại và xóa token cục bộ (POST /auth/logout)
      */
     @NonNull

@@ -344,7 +344,7 @@
 
                 <include
                     android:id="@+id/cl_group_set_root"
-                    layout="@layout/s05_group_set_fragment"
+                    layout="@layout/s05_group_set_item"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 

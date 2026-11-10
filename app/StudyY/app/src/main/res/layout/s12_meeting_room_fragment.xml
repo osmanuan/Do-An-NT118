@@ -16,7 +16,7 @@
 
     <!-- Back Button -->
     <FrameLayout
-        android:id="@+id/fl_back_button"
+        android:id="@+id/btn_back"
         android:layout_width="@dimen/_32sdp"
         android:layout_height="@dimen/_32sdp"
         android:clickable="true"
@@ -68,10 +68,10 @@
         android:textStyle="bold"
         android:fontFamily="@font/roboto"
         android:includeFontPadding="false"
-        app:layout_constraintStart_toEndOf="@id/fl_back_button"
+        app:layout_constraintStart_toEndOf="@id/btn_back"
         app:layout_constraintEnd_toStartOf="@id/node_422_1845"
-        app:layout_constraintTop_toTopOf="@id/fl_back_button"
-        app:layout_constraintBottom_toBottomOf="@id/fl_back_button" />
+        app:layout_constraintTop_toTopOf="@id/btn_back"
+        app:layout_constraintBottom_toBottomOf="@id/btn_back" />
 
     <!-- Subtitle (Phần mô tả neo Start trùng với Title) -->
     <TextView
@@ -152,7 +152,7 @@
         <!-- Top Participant (Featured) -->
         <include
             android:id="@+id/participant_featured"
-            layout="@layout/s12_meeting_participant1_fragment"
+            layout="@layout/s12_meeting_participant1_item"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/_10sdp" />
@@ -160,7 +160,7 @@
         <!-- 2x2 Participants (Secondary) -->
         <include
             android:id="@+id/participant_secondary"
-            layout="@layout/s12_meeting_participant2_fragment"
+            layout="@layout/s12_meeting_participant2_item"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 

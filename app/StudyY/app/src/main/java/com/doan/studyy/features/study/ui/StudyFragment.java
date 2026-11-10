@@ -49,6 +49,10 @@ public abstract class StudyFragment extends BaseScreenFragment {
                 .setPopUpTo(controller.getCurrentDestination() == null
                         ? R.id.studyout_nav
                         : controller.getCurrentDestination().getId(), true)
+                .setEnterAnim(R.anim.slide_in_right)
+                .setExitAnim(R.anim.slide_out_left)
+                .setPopEnterAnim(R.anim.slide_in_left)
+                .setPopExitAnim(R.anim.slide_out_right)
                 .build();
         NavRoutes.navigate(controller, destinationId, options);
     }
@@ -70,5 +74,10 @@ public abstract class StudyFragment extends BaseScreenFragment {
         if (view != null) {
             view.setOnClickListener(v -> action.run());
         }
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable android.os.Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
     }
 }

@@ -66,6 +66,10 @@ public final class ProfileFragment extends AuthFragment {
             if (resource.isSuccess() || resource.isError()) {
                 NavOptions options = new NavOptions.Builder()
                         .setPopUpTo(R.id.auth_nav, true)
+                        .setEnterAnim(R.anim.slide_in_right)
+                        .setExitAnim(R.anim.slide_out_left)
+                        .setPopEnterAnim(R.anim.slide_in_left)
+                        .setPopExitAnim(R.anim.slide_out_right)
                         .build();
                 navController.navigate(R.id.sv_auth_login_root, null, options);
             }
@@ -82,6 +86,10 @@ public final class ProfileFragment extends AuthFragment {
             if (isEditing) finishEditingName();
             else startEditingName();
         });
+        
+        binding.btnSave.setOnClickListener(v -> {
+            if (isEditing) finishEditingName();
+        });
 
         binding.btnAuthClearName.setOnClickListener(v -> binding.etAuthUsername.setText(""));
         binding.etAuthUsername.setOnEditorActionListener((v, actionId, event) -> {
@@ -92,6 +100,14 @@ public final class ProfileFragment extends AuthFragment {
             return false;
         });
 
+        // Điều hướng các card cài đặt (
+        binding.btnAuthPassword.setOnClickListener(v -> {
+
+        });
+        binding.btnAuthAccount.setOnClickListener(v -> {
+
+        });
+
         // Tải thông tin người dùng từ server khi màn hình được tạo
         profileViewModel.loadProfile();
     }
@@ -100,10 +116,12 @@ public final class ProfileFragment extends AuthFragment {
     private void startEditingName() {
         isEditing = true;
         binding.btnAuthEditAvatar.setVisibility(View.VISIBLE);
+        binding.btnSave.setVisibility(View.VISIBLE);
         binding.llAuthNameInputContainer.setVisibility(View.VISIBLE);
         binding.etAuthUsername.setVisibility(View.VISIBLE);
+        binding.btnAuthClearName.setVisibility(View.VISIBLE);
         binding.tvAuthUserNameDisplay.setVisibility(View.GONE);
-        binding.btnAuthEditProfile.setText(R.string.btn_auth_save_profile);
+        binding.btnAuthEditProfile.setVisibility(View.INVISIBLE);
         binding.etAuthUsername.setText(binding.tvAuthUserNameDisplay.getText());
         binding.etAuthUsername.setSelection(binding.etAuthUsername.length());
         binding.etAuthUsername.requestFocus();
@@ -112,12 +130,16 @@ public final class ProfileFragment extends AuthFragment {
     // Save edited name via ViewModel and restore display mode UI
     private void finishEditingName() {
         isEditing = false;
-        profileViewModel.updateName(getText(binding.etAuthUsername));
+        String newName = getText(binding.etAuthUsername);
+        profileViewModel.updateName(newName);
+        profileViewModel.saveProfile(newName, profileViewModel.getAvatarLiveData().getValue());
         binding.btnAuthEditAvatar.setVisibility(View.INVISIBLE);
+        binding.btnSave.setVisibility(View.INVISIBLE);
         binding.llAuthNameInputContainer.setVisibility(View.GONE);
         binding.etAuthUsername.setVisibility(View.GONE);
+        binding.btnAuthClearName.setVisibility(View.GONE);
         binding.tvAuthUserNameDisplay.setVisibility(View.VISIBLE);
-        binding.btnAuthEditProfile.setText(R.string.tv_auth_edit_profile_btn);
+        binding.btnAuthEditProfile.setVisibility(View.VISIBLE);
     }
 
     // Clear view binding reference when view is destroyed

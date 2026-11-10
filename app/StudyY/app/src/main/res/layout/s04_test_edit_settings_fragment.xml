@@ -22,9 +22,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <!-- Back Button (node_422_4104) -->
+            <!-- Back Button (btn_back) -->
             <ImageView
-                android:id="@+id/node_422_4104"
+                android:id="@+id/btn_back"
                 android:layout_width="@dimen/_22sdp"
                 android:layout_height="@dimen/_22sdp"
                 android:layout_marginStart="@dimen/_16sdp"
@@ -53,10 +53,10 @@
                 android:includeFontPadding="false"
                 android:gravity="start|center_vertical"
                 android:tag="422:4106"
-                app:layout_constraintStart_toEndOf="@id/node_422_4104"
+                app:layout_constraintStart_toEndOf="@id/btn_back"
                 app:layout_constraintEnd_toStartOf="@id/node_422_4108"
-                app:layout_constraintTop_toTopOf="@id/node_422_4104"
-                app:layout_constraintBottom_toBottomOf="@id/node_422_4104" />
+                app:layout_constraintTop_toTopOf="@id/btn_back"
+                app:layout_constraintBottom_toBottomOf="@id/btn_back" />
 
             <!-- Save Button (node_422_4108 merged with text node_422_4109) -->
             <androidx.appcompat.widget.AppCompatButton
@@ -79,8 +79,8 @@
                 android:focusable="true"
                 android:tag="422:4108"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@id/node_422_4104"
-                app:layout_constraintBottom_toBottomOf="@id/node_422_4104" />
+                app:layout_constraintTop_toTopOf="@id/btn_back"
+                app:layout_constraintBottom_toBottomOf="@id/btn_back" />
 
             <!-- Subtitle (node_422_4107) - Aligned to Start of Title -->
             <TextView

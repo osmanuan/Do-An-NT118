@@ -12,7 +12,7 @@
     android:focusableInTouchMode="true">
 
     <ImageView
-        android:id="@+id/node_422_137"
+        android:id="@+id/btn_back"
         android:layout_width="@dimen/_24sdp"
         android:layout_height="@dimen/_24sdp"
         android:layout_marginStart="@dimen/_16sdp"
@@ -36,9 +36,9 @@
         android:textColor="#ff18233c"
         android:textStyle="bold"
         android:fontFamily="@font/roboto"
-        app:layout_constraintStart_toEndOf="@id/node_422_137"
+        app:layout_constraintStart_toEndOf="@id/btn_back"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/node_422_137" />
+        app:layout_constraintTop_toTopOf="@id/btn_back" />
 
     <TextView
         android:id="@+id/node_422_135"

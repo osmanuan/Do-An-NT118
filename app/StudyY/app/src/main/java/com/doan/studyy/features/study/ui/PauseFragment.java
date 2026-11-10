@@ -54,7 +54,7 @@ public final class PauseFragment extends StudyFragment {
             goTo(R.id.cl_studyout_summary_root);
         });
 
-        onClick(binding.btnStudyoutBack, this::exitToHome);
+        onClick(binding.btnBack, this::exitToHome);
 
         viewModel.getError().observe(getViewLifecycleOwner(), error -> {
             if (error != null) {

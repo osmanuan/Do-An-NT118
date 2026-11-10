@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/notifications_nav">
+    android:id="@+id/notifications_nav"
+    app:startDestination="@id/screen_root_422_2351">
+
+    <fragment
+        android:id="@+id/screen_root_422_2351"
+        android:name="com.doan.studyy.features.notifications.ui.CenterFragment" />
+
+    <fragment
+        android:id="@+id/screen_root_422_2450"
+        android:name="com.doan.studyy.features.notifications.ui.SettingsFragment" />
+
 </navigation>

@@ -47,4 +47,9 @@ public abstract class AuthFragment extends BaseScreenFragment {
     protected String getText(EditText et) {
         return (et != null && et.getText() != null) ? et.getText().toString().trim() : "";
     }
+
+    @Override
+    public void onViewCreated(@androidx.annotation.NonNull android.view.View view, @androidx.annotation.Nullable android.os.Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+    }
 }

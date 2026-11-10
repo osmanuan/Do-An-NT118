@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/meeting_nav">
+    android:id="@+id/meeting_nav"
+    app:startDestination="@id/screen_root_422_1840">
+
+    <fragment
+        android:id="@+id/screen_root_422_1992"
+        android:name="com.doan.studyy.features.meeting.ui.DevicesFragment" />
+
+    <fragment
+        android:id="@+id/screen_root_422_1840"
+        android:name="com.doan.studyy.features.meeting.ui.RoomFragment" />
+
 </navigation>

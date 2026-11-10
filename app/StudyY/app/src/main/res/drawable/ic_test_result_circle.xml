@@ -3,4 +3,13 @@
     android:height="110dp"
     android:viewportWidth="110"
     android:viewportHeight="110">
+    <path
+        android:strokeColor="#FFE5EBF5"
+        android:strokeWidth="8"
+        android:pathData="M55,7 A48,48 0 1,1 54.99,7" />
+    <path
+        android:strokeColor="#FF15B597"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:pathData="M55,7 A48,48 0 1,1 18,85" />
 </vector>

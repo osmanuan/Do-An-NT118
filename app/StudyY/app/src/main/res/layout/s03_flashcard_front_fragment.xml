@@ -26,7 +26,7 @@
 
         <!-- Nút Back (route node_422_959 -> back, gộp FrameLayout và View theo B4 & A2) -->
         <ImageView
-            android:id="@+id/btn_flashcard_back"
+            android:id="@+id/btn_back"
             android:layout_width="@dimen/_36sdp"
             android:layout_height="@dimen/_36sdp"
             android:padding="@dimen/_9sdp"

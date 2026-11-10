@@ -20,6 +20,7 @@ public class ProfileViewModel extends AuthViewModel {
 
     // LiveData trạng thái gọi API từ Repository
     private final MutableLiveData<Resource<User>> profileState = new MutableLiveData<>();
+    private final MutableLiveData<Resource<User>> updateProfileState = new MutableLiveData<>();
     private final MutableLiveData<Resource<Void>> logoutState = new MutableLiveData<>();
     private final MutableLiveData<Resource<Void>> changePasswordState = new MutableLiveData<>();
 
@@ -30,6 +31,7 @@ public class ProfileViewModel extends AuthViewModel {
     public LiveData<Boolean> getNameChangedLiveData() { return nameChangedLiveData; }
 
     public LiveData<Resource<User>> getProfileState() { return profileState; }
+    public LiveData<Resource<User>> getUpdateProfileState() { return updateProfileState; }
     public LiveData<Resource<Void>> getLogoutState() { return logoutState; }
     public LiveData<Resource<Void>> getChangePasswordState() { return changePasswordState; }
 
@@ -78,6 +80,38 @@ public class ProfileViewModel extends AuthViewModel {
             initialsLiveData.setValue(calculateInitials(trimmed));
         }
         nameChangedLiveData.setValue(changed);
+    }
+
+    // Gọi API cập nhật thông tin
+    public void saveProfile(String fullName, String avatarUrl) {
+        String lastName = "";
+        String firstName = "";
+        
+        if (fullName != null && !fullName.trim().isEmpty()) {
+            String[] parts = fullName.trim().split("\\s+");
+            if (parts.length == 1) {
+                firstName = parts[0];
+            } else {
+                lastName = parts[0];
+                StringBuilder fnBuilder = new StringBuilder();
+                for (int i = 1; i < parts.length; i++) {
+                    fnBuilder.append(parts[i]);
+                    if (i < parts.length - 1) fnBuilder.append(" ");
+                }
+                firstName = fnBuilder.toString();
+            }
+        }
+        
+        execute(profileRepository.updateProfile(firstName, lastName, avatarUrl).andThen(user -> {
+            if (user != null) {
+                String displayName = user.getDisplayName();
+                nameLiveData.postValue(displayName);
+                initialsLiveData.postValue(user.getInitials());
+                if (user.getAvatarUrl() != null && !user.getAvatarUrl().isEmpty()) {
+                    avatarLiveData.postValue(user.getAvatarUrl());
+                }
+            }
+        }), updateProfileState);
     }
 
     // Compute 2-character uppercase initials from full name

@@ -16,6 +16,7 @@ import com.doan.studyy.core.network.body.ResetPasswordBody;
 import com.doan.studyy.core.network.body.StartStudySessionBody;
 import com.doan.studyy.core.network.body.TotpConfirmBody;
 import com.doan.studyy.core.network.body.TotpSetupBody;
+import com.doan.studyy.core.network.body.UpdateProfileBody;
 import com.doan.studyy.data.model.AuthSession;
 import com.doan.studyy.data.model.GoogleLoginResult;
 import com.doan.studyy.data.model.GooglePhoneLinkResult;
@@ -198,6 +199,22 @@ public final class ApiService {
     }
 
     // =============================================================== tai khoan
+
+    /** {@code PUT /users/me} — cap nhat ho so nguoi dung. */
+    @NonNull
+    public ApiCall<User> updateProfile(@NonNull UpdateProfileBody body) {
+        return call("PUT users/me", true, true, () -> api.updateProfile(body));
+    }
+
+    /** Helper tien ich cap nhat ho so. */
+    @NonNull
+    public ApiCall<User> updateProfile(
+            @Nullable String firstName,
+            @Nullable String lastName,
+            @Nullable String avatarUrl
+    ) {
+        return updateProfile(new UpdateProfileBody(firstName, lastName, avatarUrl));
+    }
 
     /** {@code DELETE /users/me} — xoa vinh vien tai khoan. */
     @NonNull

@@ -11,9 +11,9 @@
     android:clipToPadding="true"
     android:focusableInTouchMode="true">
 
-    <!-- Header: Back Button (route btn_home_back -> back) -->
+    <!-- Header: Back Button (route btn_back -> back) -->
     <ImageView
-        android:id="@+id/btn_home_back"
+        android:id="@+id/btn_back"
         android:layout_width="@dimen/_36sdp"
         android:layout_height="@dimen/_36sdp"
         android:layout_marginStart="@dimen/_12sdp"
@@ -42,9 +42,9 @@
         android:fontFamily="@font/roboto"
         android:includeFontPadding="false"
         android:tag="422:2596"
-        app:layout_constraintStart_toEndOf="@id/btn_home_back"
+        app:layout_constraintStart_toEndOf="@id/btn_back"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/btn_home_back" />
+        app:layout_constraintTop_toTopOf="@id/btn_back" />
 
     <!-- Header: Subtitle (Start-aligned with Title, marginStart=0dp) -->
     <TextView

@@ -11,9 +11,9 @@
     android:clipToPadding="true"
     android:focusableInTouchMode="true">
 
-    <!-- Header: Close Button (route node_422_1195 -> back, merged with icon node_422_1193) -->
+    <!-- Header: Close Button (route btn_back -> back, merged with icon node_422_1193) -->
     <ImageView
-        android:id="@+id/node_422_1195"
+        android:id="@+id/btn_back"
         android:layout_width="@dimen/_36sdp"
         android:layout_height="@dimen/_36sdp"
         android:padding="@dimen/_9sdp"
@@ -43,9 +43,9 @@
         android:textStyle="bold"
         android:includeFontPadding="false"
         android:tag="422:1188"
-        app:layout_constraintStart_toEndOf="@id/node_422_1195"
-        app:layout_constraintTop_toTopOf="@id/node_422_1195"
-        app:layout_constraintBottom_toBottomOf="@id/node_422_1195"
+        app:layout_constraintStart_toEndOf="@id/btn_back"
+        app:layout_constraintTop_toTopOf="@id/btn_back"
+        app:layout_constraintBottom_toBottomOf="@id/btn_back"
         app:layout_constraintEnd_toEndOf="parent" />
 
     <!-- Center Content: Test Title & Metadata -->
@@ -57,7 +57,7 @@
         android:gravity="center_horizontal"
         android:layout_marginStart="@dimen/_24sdp"
         android:layout_marginEnd="@dimen/_24sdp"
-        app:layout_constraintTop_toBottomOf="@id/node_422_1195"
+        app:layout_constraintTop_toBottomOf="@id/btn_back"
         app:layout_constraintBottom_toTopOf="@id/node_422_1191"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">

@@ -12,31 +12,33 @@
     android:focusableInTouchMode="true">
 
     <!-- Header: Back Icon (route node_422_2353 -> 422:2450) -->
-    <ImageView
-        android:id="@+id/node_422_2353"
-        android:layout_width="@dimen/_20sdp"
-        android:layout_height="@dimen/_20sdp"
-        android:layout_marginStart="@dimen/_16sdp"
-        android:layout_marginTop="@dimen/_24sdp"
-        android:src="@drawable/ic_chevron_left_dark"
-        android:scaleType="fitCenter"
-        android:contentDescription="Icon / chevron-left"
-        android:tag="422:2353"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <!-- Back Button Click Area (route node_422_2405 -> back) -->
-    <View
-        android:id="@+id/node_422_2405"
+    <FrameLayout
+        android:id="@+id/btn_back"
         android:layout_width="@dimen/_36sdp"
         android:layout_height="@dimen/_36sdp"
-        android:clickable="true"
-        android:focusable="true"
-        android:tag="422:2405"
-        app:layout_constraintStart_toStartOf="@id/node_422_2353"
-        app:layout_constraintEnd_toEndOf="@id/node_422_2353"
-        app:layout_constraintTop_toTopOf="@id/node_422_2353"
-        app:layout_constraintBottom_toBottomOf="@id/node_422_2353" />
+        android:layout_marginStart="@dimen/_12sdp"
+        android:layout_marginTop="@dimen/_24sdp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/node_422_2354"
+            android:layout_width="@dimen/_18sdp"
+            android:layout_height="@dimen/_18sdp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_chevron_left_dark"
+            android:scaleType="fitCenter"
+            android:contentDescription="Icon / chevron-left"
+            android:tag="422:2353" />
+
+        <View
+            android:id="@+id/node_422_2353"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clickable="true"
+            android:focusable="true"
+            android:tag="422:2353" />
+    </FrameLayout>
 
     <!-- Header: Title -->
     <TextView
@@ -52,9 +54,9 @@
         android:fontFamily="@font/roboto"
         android:includeFontPadding="false"
         android:tag="422:2355"
-        app:layout_constraintStart_toEndOf="@id/node_422_2353"
+        app:layout_constraintStart_toEndOf="@id/btn_back"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/node_422_2353" />
+        app:layout_constraintTop_toTopOf="@id/btn_back" />
 
     <!-- Header: Subtitle (Rule B2: Neo trái trùng với Title và marginStart="0dp") -->
     <TextView

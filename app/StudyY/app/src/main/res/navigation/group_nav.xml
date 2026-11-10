@@ -1,5 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/group_nav">
+    android:id="@+id/group_nav"
+    app:startDestination="@id/cl_group_rooms_root">
+
+    <fragment
+        android:id="@+id/cl_group_rooms_root"
+        android:name="com.doan.studyy.features.group.ui.RoomsFragment" />
+
+    <fragment
+        android:id="@+id/cl_group_create_root"
+        android:name="com.doan.studyy.features.group.ui.CreateFragment" />
+
+    <fragment
+        android:id="@+id/cl_group_details_root"
+        android:name="com.doan.studyy.features.group.ui.DetailsFragment" />
+
+    <fragment
+        android:id="@+id/cl_group_join_pass_root"
+        android:name="com.doan.studyy.features.group.ui.JoinPassFragment" />
+
+    <fragment
+        android:id="@+id/cl_group_members_root"
+        android:name="com.doan.studyy.features.group.ui.MembersFragment" />
+
+    <fragment
+        android:id="@+id/cl_group_blocks_root"
+        android:name="com.doan.studyy.features.group.ui.BlocksFragment" />
+
 </navigation>

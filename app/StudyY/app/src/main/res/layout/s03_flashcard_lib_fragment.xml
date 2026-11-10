@@ -303,7 +303,7 @@
                 <!-- Flashcard set item (Base Case: empty text in flashcard_set_fragment) -->
                 <include
                     android:id="@+id/cl_flashcard_set_root"
-                    layout="@layout/s03_flashcard_set_fragment"
+                    layout="@layout/s03_flashcard_set_item"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
             </LinearLayout>

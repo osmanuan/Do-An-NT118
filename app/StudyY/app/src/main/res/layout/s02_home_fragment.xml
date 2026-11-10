@@ -27,7 +27,7 @@
         android:includeFontPadding="false"
         android:tag="422:2511"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/btn_home_avatar"
+        app:layout_constraintEnd_toStartOf="@id/fl_home_avatar"
         app:layout_constraintTop_toTopOf="parent" />
 
     <!-- Header: Subtitle (Start-aligned with Title, marginStart=0dp) -->
@@ -48,27 +48,41 @@
         app:layout_constraintEnd_toEndOf="@id/tv_home_title"
         app:layout_constraintTop_toBottomOf="@id/tv_home_title" />
 
-    <!-- Header: Avatar Circle (route btn_home_avatar -> 422:2656, 422:622) -->
-    <TextView
-        android:id="@+id/btn_home_avatar"
+    <!-- Header: Avatar Container -->
+    <FrameLayout
+        android:id="@+id/fl_home_avatar"
         android:layout_width="@dimen/_34sdp"
         android:layout_height="@dimen/_34sdp"
         android:layout_marginEnd="@dimen/_16sdp"
         android:layout_marginTop="@dimen/_24sdp"
         android:background="@drawable/bg_rectangle_20radius_blue_light"
-        android:gravity="center"
-        android:text=""
-        tools:text="ĐN"
-        android:textSize="@dimen/_12ssp"
-        android:textColor="@color/study_blue"
-        android:textStyle="bold"
-        android:fontFamily="@font/roboto"
-        android:includeFontPadding="false"
+        android:clipToOutline="true"
         android:clickable="true"
         android:focusable="true"
-        android:tag="422:2509"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/iv_home_avatar_image"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            android:scaleType="centerCrop"
+            android:contentDescription="@string/desc_auth_user_avatar" />
+
+        <TextView
+            android:id="@+id/btn_home_avatar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text=""
+            tools:text="ĐN"
+            android:textSize="@dimen/_12ssp"
+            android:textColor="@color/study_blue"
+            android:textStyle="bold"
+            android:fontFamily="@font/roboto"
+            android:includeFontPadding="false" />
+    </FrameLayout>
 
     <!-- Scrollable Content between Header and Bottom Navigation -->
     <androidx.core.widget.NestedScrollView

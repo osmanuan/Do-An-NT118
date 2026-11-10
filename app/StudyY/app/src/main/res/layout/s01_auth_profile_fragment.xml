@@ -48,6 +48,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/_6sdp"
+                android:layout_marginEnd="@dimen/_8sdp"
                 android:text="@string/tv_auth_profile_title"
                 android:textSize="@dimen/_18ssp"
                 android:textColor="@color/study_navy"
@@ -58,7 +59,7 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toTopOf="@+id/tv_header_subtitle"
                 app:layout_constraintStart_toEndOf="@+id/btn_back"
-                app:layout_constraintEnd_toEndOf="parent" />
+                app:layout_constraintEnd_toStartOf="@+id/btn_save" />
 
             <TextView
                 android:id="@+id/tv_header_subtitle"
@@ -66,6 +67,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/_6sdp"
                 android:layout_marginTop="@dimen/_3sdp"
+                android:layout_marginEnd="@dimen/_8sdp"
                 android:text="@string/tv_auth_profile_subtitle"
                 android:textSize="@dimen/_10ssp"
                 android:textColor="@color/study_muted"
@@ -74,6 +76,29 @@
                 app:layout_constraintTop_toBottomOf="@+id/tv_header_title"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/btn_back"
+                app:layout_constraintEnd_toStartOf="@+id/btn_save" />
+
+            <!-- Nút Lưu màu xanh lá cây góc phải, neo mép trên cùng với title -->
+            <TextView
+                android:id="@+id/btn_save"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_rectangle_12radius_green"
+                android:text="@string/btn_auth_save_profile"
+                android:textColor="@color/white"
+                android:textSize="@dimen/_11ssp"
+                android:fontFamily="@font/roboto"
+                android:textStyle="bold"
+                android:includeFontPadding="false"
+                android:paddingStart="@dimen/_12sdp"
+                android:paddingEnd="@dimen/_12sdp"
+                android:paddingTop="@dimen/_6sdp"
+                android:paddingBottom="@dimen/_6sdp"
+                android:visibility="invisible"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="@string/btn_auth_save_profile"
+                app:layout_constraintTop_toTopOf="@+id/tv_header_title"
                 app:layout_constraintEnd_toEndOf="parent" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
@@ -212,7 +237,6 @@
             android:gravity="center"
             android:text="@string/tv_auth_enter_email"
             tools:text="nguyendoandang123@gmail.com"
-            android:hint="@string/hint_auth_enter_email"
             android:textSize="@dimen/_11ssp"
             android:textColor="@color/study_muted"
             android:fontFamily="@font/roboto"

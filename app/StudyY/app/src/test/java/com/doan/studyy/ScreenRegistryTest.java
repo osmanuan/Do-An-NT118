@@ -62,7 +62,7 @@ public class ScreenRegistryTest {
             assertTrue("designWidth/Height phai duong: " + id,
                     screen.getInt("designWidth") > 0 && screen.getInt("designHeight") > 0);
         }
-        assertEquals(21, ids.size());
+        assertEquals(74, ids.size());
     }
 
     @Test

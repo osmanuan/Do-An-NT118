@@ -10,6 +10,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.doan.studyy.R;
+import com.doan.studyy.core.navigation.NavRoutes;
 import com.doan.studyy.databinding.S01AuthRegisterFragmentBinding;
 import com.doan.studyy.features.auth.viewmodel.RegisterViewModel;
 
@@ -30,7 +31,7 @@ public final class RegisterFragment extends AuthFragment {
 
         // Nút quay lại và nút chuyển sang Đăng nhập
         binding.btnBack.setOnClickListener(v -> navController.navigateUp());
-        binding.btnAuthLogin.setOnClickListener(v -> navController.navigate(R.id.sv_auth_login_root));
+        binding.btnAuthLogin.setOnClickListener(v -> NavRoutes.navigate(navController, R.id.sv_auth_login_root));
 
         registerViewModel.getEmailFormatValid().observe(getViewLifecycleOwner(), isValid ->
                 binding.etAuthEmail.setError(Boolean.FALSE.equals(isValid) ? "Sai định dạng" : null));
@@ -45,7 +46,7 @@ public final class RegisterFragment extends AuthFragment {
             
             if (resource.isSuccess()) {
                 // Đăng ký thành công -> chuyển về màn hình Đăng nhập
-                navController.navigate(R.id.sv_auth_login_root);
+                NavRoutes.navigate(navController, R.id.sv_auth_login_root);
             } else if (resource.isError()) {
                 // Báo lỗi tổng quát khi API Đăng ký thất bại (ví dụ SĐT đã tồn tại)
                 binding.tvAuthTermsError.setText(resource.getErrorMessage());

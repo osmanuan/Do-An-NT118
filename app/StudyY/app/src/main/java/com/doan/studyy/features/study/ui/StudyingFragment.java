@@ -50,7 +50,7 @@ public final class StudyingFragment extends StudyFragment {
 
         // Back = nhac may len: dung dong ho truoc khi roi man hinh, neu khong
         // server van tinh gio trong khi nguoi dung da thoat.
-        onClick(binding.btnStudyoutBack, this::pauseAndGoToPause);
+        onClick(binding.btnBack, this::pauseAndGoToPause);
 
         requireActivity().getOnBackPressedDispatcher().addCallback(
                 getViewLifecycleOwner(),

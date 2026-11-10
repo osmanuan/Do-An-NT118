@@ -14,6 +14,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.doan.studyy.R;
 import com.doan.studyy.core.navigation.NavRoutes;
 import com.doan.studyy.core.navigation.ScreenRegistry;
+import com.doan.studyy.core.utils.ViewAnimationUtils;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -51,9 +52,13 @@ public class BaseScreenFragment extends Fragment {
                 return inflater.inflate(layoutId, container, false);
             }
         }
-        assert screenSpec != null;
+        if (screenSpec == null) {
+            throw new IllegalArgumentException(
+                    "Screen spec not found for destination: " + destName
+            );
+        }
         throw new IllegalArgumentException(
-                screenSpec.layout + "NOT FOUND"
+                screenSpec.layout + " NOT FOUND"
         );
     }
 
@@ -66,6 +71,7 @@ public class BaseScreenFragment extends Fragment {
         //handle if the button back is touched
         View btnBack = view.findViewById(R.id.btn_back);
         if (btnBack != null) {
+            ViewAnimationUtils.applyTouchScaleEffect(btnBack);
             btnBack.setOnClickListener(v -> controller.popBackStack());
         }
 
@@ -82,18 +88,21 @@ public class BaseScreenFragment extends Fragment {
         };
 
         //add the routes to Map
-        for (ScreenRegistry.route i : screenSpec.routes) {
-            if (!i.action.equals("navigate"))
-                continue;
-            @SuppressLint("DiscouragedApi")
-            Integer btnID = getResources().getIdentifier(i.view, "id", pkg);
-            @SuppressLint("DiscouragedApi")
-            Integer destID = getResources().getIdentifier(i.target, "id", pkg);
+        if (screenSpec != null && screenSpec.routes != null) {
+            for (ScreenRegistry.route i : screenSpec.routes) {
+                if (!i.action.equals("navigate"))
+                    continue;
+                @SuppressLint("DiscouragedApi")
+                Integer btnID = getResources().getIdentifier(i.view, "id", pkg);
+                @SuppressLint("DiscouragedApi")
+                Integer destID = getResources().getIdentifier(i.target, "id", pkg);
 
-            View btn = view.findViewById(btnID);
-            if (btn != null && destID != 0) {
-                layoutMap.put(btnID, destID);
-                btn.setOnClickListener(listener);
+                View btn = view.findViewById(btnID);
+                if (btn != null && destID != 0) {
+                    layoutMap.put(btnID, destID);
+                    ViewAnimationUtils.applyTouchScaleEffect(btn);
+                    btn.setOnClickListener(listener);
+                }
             }
         }
     }

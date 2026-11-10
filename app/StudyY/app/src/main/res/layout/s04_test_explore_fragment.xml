@@ -219,13 +219,21 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/node_422_1020"
-        app:layout_constraintBottom_toTopOf="@+id/node_422_990">
+        app:layout_constraintBottom_toBottomOf="parent">
 
         <LinearLayout
             android:id="@+id/ll_test_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:orientation="vertical">
+
+            <include
+                android:id="@+id/btn_test_explore_sample"
+                layout="@layout/s04_test_box_item"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/_10sdp" />
+        </LinearLayout>
     </ScrollView>
 
     <!-- Empty State Content: Center aligned between title and bottom bar -->
@@ -240,173 +248,10 @@
         android:textSize="@dimen/_12ssp"
         android:textColor="#ff5f6b84"
         android:fontFamily="@font/roboto"
-        android:visibility="visible"
+        android:visibility="gone"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/node_422_1020"
-        app:layout_constraintBottom_toTopOf="@+id/node_422_990" />
-
-    <!-- Bottom Navigation Bar Divider -->
-    <View
-        android:id="@+id/node_422_990"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@drawable/bg_rectangle_gray_border_light"
-        android:tag="422:990"
-        app:layout_constraintBottom_toTopOf="@+id/node_422_989" />
-
-    <!-- Bottom Navigation Bar -->
-    <LinearLayout
-        android:id="@+id/node_422_989"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/_54sdp"
-        android:background="@drawable/bg_rectangle_white"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:tag="422:989"
-        app:layout_constraintBottom_toBottomOf="parent">
-
-        <!-- Bottom nav: Trang chủ (route node_422_1021 -> 422:2507) -->
-        <LinearLayout
-            android:id="@+id/node_422_1021"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:tag="422:1021">
-
-            <ImageView
-                android:id="@+id/node_422_991"
-                android:layout_width="@dimen/_20sdp"
-                android:layout_height="@dimen/_20sdp"
-                android:src="@drawable/ic_nav_home"
-                android:scaleType="fitCenter"
-                android:tag="422:991"
-                android:contentDescription="Trang chủ" />
-
-            <TextView
-                android:id="@+id/node_422_993"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_2sdp"
-                android:text="Trang chủ"
-                android:textSize="@dimen/_8ssp"
-                android:textColor="#ff5f6b84"
-                android:fontFamily="@font/roboto"
-                android:includeFontPadding="false"
-                android:tag="422:993" />
-        </LinearLayout>
-
-        <!-- Bottom nav: Flashcard (route node_422_1031 -> 422:774) -->
-        <LinearLayout
-            android:id="@+id/node_422_1031"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:tag="422:1031">
-
-            <ImageView
-                android:id="@+id/node_422_1000"
-                android:layout_width="@dimen/_20sdp"
-                android:layout_height="@dimen/_20sdp"
-                android:src="@drawable/ic_star_bookmark"
-                android:scaleType="fitCenter"
-                android:tag="422:1000"
-                android:contentDescription="Flashcard" />
-
-            <TextView
-                android:id="@+id/node_422_1003"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_2sdp"
-                android:text="Flashcard"
-                android:textSize="@dimen/_8ssp"
-                android:textColor="#ff5f6b84"
-                android:fontFamily="@font/roboto"
-                android:includeFontPadding="false"
-                android:tag="422:1003" />
-        </LinearLayout>
-
-        <!-- Bottom nav: Luyện đề (Active) -->
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <FrameLayout
-                android:id="@+id/node_422_1004"
-                android:layout_width="@dimen/_38sdp"
-                android:layout_height="@dimen/_20sdp"
-                android:background="@drawable/bg_rectangle_14radius_blue_light"
-                android:tag="422:1004">
-
-                <ImageView
-                    android:id="@+id/node_422_1006"
-                    android:layout_width="@dimen/_18sdp"
-                    android:layout_height="@dimen/_18sdp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_checklist_clipboard_alt"
-                    android:scaleType="fitCenter"
-                    android:tag="422:1006"
-                    android:contentDescription="Luyện đề" />
-            </FrameLayout>
-
-            <TextView
-                android:id="@+id/node_422_1010"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_2sdp"
-                android:text="Luyện đề"
-                android:textSize="@dimen/_8ssp"
-                android:textColor="@color/study_blue"
-                android:fontFamily="@font/roboto"
-                android:textStyle="bold"
-                android:includeFontPadding="false"
-                android:tag="422:1010" />
-        </LinearLayout>
-
-        <!-- Bottom nav: Nhóm (route node_422_1022 -> 422:1251) -->
-        <LinearLayout
-            android:id="@+id/node_422_1022"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true"
-            android:tag="422:1022">
-
-            <ImageView
-                android:id="@+id/node_422_1027"
-                android:layout_width="@dimen/_20sdp"
-                android:layout_height="@dimen/_20sdp"
-                android:src="@drawable/ic_users_group"
-                android:scaleType="fitCenter"
-                android:tag="422:1027"
-                android:contentDescription="Nhóm" />
-
-            <TextView
-                android:id="@+id/node_422_1011"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_2sdp"
-                android:text="Nhóm"
-                android:textSize="@dimen/_8ssp"
-                android:textColor="#ff5f6b84"
-                android:fontFamily="@font/roboto"
-                android:includeFontPadding="false"
-                android:tag="422:1011" />
-        </LinearLayout>
-    </LinearLayout>
+        app:layout_constraintBottom_toBottomOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

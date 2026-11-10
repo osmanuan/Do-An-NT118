@@ -19,7 +19,7 @@
         android:paddingBottom="@dimen/_16sdp">
 
         <ImageView
-            android:id="@+id/btn_auth_back"
+            android:id="@+id/btn_back"
             android:layout_width="@dimen/_36sdp"
             android:layout_height="@dimen/_36sdp"
             android:padding="@dimen/_9sdp"
@@ -38,7 +38,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/_6sdp"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toEndOf="@id/btn_auth_back"
+            app:layout_constraintStart_toEndOf="@id/btn_back"
             app:layout_constraintEnd_toEndOf="parent"
             android:text="@string/tv_auth_otp_reset_title"
             android:textSize="@dimen/_18ssp"

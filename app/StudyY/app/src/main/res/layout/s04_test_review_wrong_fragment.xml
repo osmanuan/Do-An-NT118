@@ -11,9 +11,9 @@
     android:clipToPadding="true"
     android:focusableInTouchMode="true">
 
-    <!-- Header: Back Button (route node_422_1220 -> back, merged with icon node_422_1198) -->
+    <!-- Header: Back Button (route btn_back -> back, merged with icon node_422_1198) -->
     <ImageView
-        android:id="@+id/node_422_1220"
+        android:id="@+id/btn_back"
         android:layout_width="@dimen/_36sdp"
         android:layout_height="@dimen/_36sdp"
         android:padding="@dimen/_9sdp"
@@ -43,8 +43,8 @@
         android:textStyle="bold"
         android:includeFontPadding="false"
         android:tag="422:1200"
-        app:layout_constraintStart_toEndOf="@id/node_422_1220"
-        app:layout_constraintTop_toTopOf="@id/node_422_1220"
+        app:layout_constraintStart_toEndOf="@id/btn_back"
+        app:layout_constraintTop_toTopOf="@id/btn_back"
         app:layout_constraintEnd_toEndOf="parent" />
 
     <!-- Header: Subtitle (Start-aligned with Title, marginStart=0dp) -->

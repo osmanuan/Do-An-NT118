@@ -1,5 +1,18 @@
 [
   {
+    "id": "splash_root",
+    "name": "SCREEN 1 | View Splash Screen",
+    "module": 1,
+    "layout": "view_splash_screen",
+    "background": "#ffffffff",
+    "kind": "page",
+    "routes": [],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
     "id": "sv_auth_login_root",
     "name": "SCREEN 1 | 01 • Đăng nhập",
     "module": 1,
@@ -204,6 +217,12 @@
     "kind": "page",
     "routes": [
       {
+        "view": "btn_home_avatar",
+        "target": "sv_auth_profile_root",
+        "action": "navigate",
+        "label": "Hồ sơ cá nhân"
+      },
+      {
         "view": "btn_home_average_time",
         "target": "cl_statistics_total_time_root",
         "action": "navigate",
@@ -214,6 +233,30 @@
         "target": "cl_studyout_timing_root",
         "action": "navigate",
         "label": "Học ngoài app"
+      },
+      {
+        "view": "btn_home_schedule",
+        "target": "cl_calendar_events_root",
+        "action": "navigate",
+        "label": "Lịch học & sự kiện"
+      },
+      {
+        "view": "btn_home_goals",
+        "target": "rl_mission_goals_root",
+        "action": "navigate",
+        "label": "Mục tiêu & Nhiệm vụ"
+      },
+      {
+        "view": "btn_home_statistics",
+        "target": "cl_statistics_total_time_root",
+        "action": "navigate",
+        "label": "Thống kê"
+      },
+      {
+        "view": "btn_home_view_all",
+        "target": "cl_home_view_all_root",
+        "action": "navigate",
+        "label": "Xem tất cả"
       }
     ],
     "primary": true,
@@ -228,6 +271,1126 @@
     "layout": "s02_home_view_all_fragment",
     "background": "#fff6f8fc",
     "kind": "page",
+    "routes": [
+      {
+        "view": "btn_home_study_outside",
+        "target": "cl_studyout_timing_root",
+        "action": "navigate",
+        "label": "Học ngoài app"
+      },
+      {
+        "view": "btn_home_schedule",
+        "target": "cl_calendar_events_root",
+        "action": "navigate",
+        "label": "Lịch học"
+      },
+      {
+        "view": "btn_home_goals",
+        "target": "rl_mission_goals_root",
+        "action": "navigate",
+        "label": "Mục tiêu"
+      },
+      {
+        "view": "btn_home_statistics",
+        "target": "cl_statistics_total_time_root",
+        "action": "navigate",
+        "label": "Thống kê"
+      },
+      {
+        "view": "btn_home_notifications",
+        "target": "screen_root_422_2351",
+        "action": "navigate",
+        "label": "Thông báo"
+      },
+      {
+        "view": "btn_home_group_activity",
+        "target": "cl_state_members_root",
+        "action": "navigate",
+        "label": "Hoạt động nhóm"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_flashcard_lib_root",
+    "name": "SCREEN 3 | 01 • Thư viện flashcard",
+    "module": 3,
+    "layout": "s03_flashcard_lib_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_flashcard_create_set",
+        "target": "cl_flashcard_create_root",
+        "action": "navigate",
+        "label": "Tạo bộ flashcard"
+      },
+      {
+        "view": "cl_flashcard_set_root",
+        "target": "cl_flashcard_front_root",
+        "action": "navigate",
+        "label": "Học bộ thẻ flashcard"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_flashcard_create_root",
+    "name": "SCREEN 3 | 02 • Tạo bộ flashcard",
+    "module": 3,
+    "layout": "s03_flashcard_create_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "cl_flashcard_lib_root",
+        "action": "navigate",
+        "label": "Quay lại Thư viện flashcard"
+      },
+      {
+        "view": "btn_flashcard_import",
+        "target": "cl_flashcard_import_root",
+        "action": "navigate",
+        "label": "Nhập tệp flashcard"
+      },
+      {
+        "view": "btn_flashcard_save",
+        "target": "cl_flashcard_lib_root",
+        "action": "navigate",
+        "label": "Lưu bộ thẻ flashcard"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_flashcard_import_root",
+    "name": "SCREEN 3 | 03 • Nhập tệp flashcard",
+    "module": 3,
+    "layout": "s03_flashcard_import_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "cl_flashcard_create_root",
+        "action": "navigate",
+        "label": "Quay lại Tạo bộ thẻ"
+      },
+      {
+        "view": "btn_flashcard_choose_file",
+        "target": "cl_flashcard_create_root",
+        "action": "navigate",
+        "label": "Chọn tệp từ thiết bị và hoàn tất nhập"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_flashcard_front_root",
+    "name": "SCREEN 3 | 04 • Flashcard có hình ảnh",
+    "module": 3,
+    "layout": "s03_flashcard_front_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "cl_flashcard_lib_root",
+        "action": "navigate",
+        "label": "Quay lại Thư viện flashcard"
+      },
+      {
+        "view": "btn_flashcard_flip",
+        "target": "cl_flashcard_back_root",
+        "action": "navigate",
+        "label": "Lật thẻ xem đáp án"
+      },
+      {
+        "view": "btn_flashcard_next",
+        "target": "cl_flashcard_back_root",
+        "action": "navigate",
+        "label": "Thẻ tiếp theo"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_flashcard_back_root",
+    "name": "SCREEN 3 | 05 • Lật thẻ / Đáp án",
+    "module": 3,
+    "layout": "s03_flashcard_back_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "cl_flashcard_lib_root",
+        "action": "navigate",
+        "label": "Quay lại Thư viện flashcard"
+      },
+      {
+        "view": "btn_flashcard_previous_card",
+        "target": "cl_flashcard_front_root",
+        "action": "navigate",
+        "label": "Lật lại mặt trước"
+      },
+      {
+        "view": "btn_flashcard_rate_again",
+        "target": "cl_flashcard_front_root",
+        "action": "navigate",
+        "label": "Cần ôn lại (thẻ tiếp theo)"
+      },
+      {
+        "view": "btn_flashcard_rate_good",
+        "target": "cl_flashcard_lib_root",
+        "action": "navigate",
+        "label": "Đã thuộc (hoàn thành bộ thẻ)"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_flashcard_set_root",
+    "name": "SCREEN 3 | Flashcard Set",
+    "module": 3,
+    "layout": "s03_flashcard_set_item",
+    "background": "#ffffffff",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "cl_flashcard_set_root",
+        "target": "cl_flashcard_front_root",
+        "action": "navigate",
+        "label": "Học bộ thẻ flashcard"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_983",
+    "name": "SCREEN 4 | 01 • Khám phá đề",
+    "module": 4,
+    "layout": "s04_test_explore_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "node_422_1029",
+        "target": "screen_root_422_2959",
+        "action": "navigate",
+        "label": "Tab Bài của tôi"
+      },
+      {
+        "view": "node_422_1030",
+        "target": "screen_root_422_3003",
+        "action": "navigate",
+        "label": "Tab Đã làm"
+      },
+      {
+        "view": "btn_test_explore_sample",
+        "target": "screen_root_422_1033",
+        "action": "navigate",
+        "label": "Làm bài kiểm tra"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_2959",
+    "name": "SCREEN 4 | 02 • Bài của tôi",
+    "module": 4,
+    "layout": "s04_test_my_tests_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "node_422_2967",
+        "target": "screen_root_422_983",
+        "action": "navigate",
+        "label": "Tab Khám phá"
+      },
+      {
+        "view": "node_422_2971",
+        "target": "screen_root_422_3003",
+        "action": "navigate",
+        "label": "Tab Đã làm"
+      },
+      {
+        "view": "node_422_2999",
+        "target": "screen_root_422_2799",
+        "action": "navigate",
+        "label": "Tạo bộ kiểm tra"
+      },
+      {
+        "view": "node_i422_3002_422_3728",
+        "target": "screen_root_422_1186",
+        "action": "navigate",
+        "label": "Chi tiết bộ đề"
+      },
+      {
+        "view": "node_i422_3002_422_3754",
+        "target": "screen_root_422_1186",
+        "action": "navigate",
+        "label": "Chi tiết bộ đề (audit)"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_3003",
+    "name": "SCREEN 4 | 03 • Đã làm",
+    "module": 4,
+    "layout": "s04_test_completed_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "node_422_3010",
+        "target": "screen_root_422_983",
+        "action": "navigate",
+        "label": "Tab Khám phá"
+      },
+      {
+        "view": "node_422_3012",
+        "target": "screen_root_422_2959",
+        "action": "navigate",
+        "label": "Tab Bài của tôi"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_1033",
+    "name": "SCREEN 4 | 04 • Làm bài kiểm tra",
+    "module": 4,
+    "layout": "s04_test_taking_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "screen_root_422_300",
+        "action": "navigate",
+        "label": "Thoát bài kiểm tra"
+      },
+      {
+        "view": "node_422_1048",
+        "target": "screen_root_422_1052",
+        "action": "navigate",
+        "label": "Danh sách câu hỏi"
+      },
+      {
+        "view": "node_422_1046",
+        "target": "screen_root_422_1221",
+        "action": "navigate",
+        "label": "Tiếp theo / Nộp bài"
+      },
+      {
+        "view": "node_422_1049",
+        "target": "screen_root_422_1221",
+        "action": "navigate",
+        "label": "Tiếp theo / Nộp bài (audit)"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_1052",
+    "name": "SCREEN 4 | 05 • Danh sách câu hỏi",
+    "module": 4,
+    "layout": "s04_test_question_list_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "screen_root_422_1033",
+        "action": "navigate",
+        "label": "Quay lại bài làm"
+      },
+      {
+        "view": "node_422_1147",
+        "target": "screen_root_422_1033",
+        "action": "navigate",
+        "label": "Quay lại bài đang làm"
+      },
+      {
+        "view": "node_422_1064",
+        "target": "screen_root_422_1149",
+        "action": "navigate",
+        "label": "Xem các câu đánh dấu"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_1149",
+    "name": "SCREEN 4 | 06 • Câu đánh dấu",
+    "module": 4,
+    "layout": "s04_test_bookmarked_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "screen_root_422_1052",
+        "action": "navigate",
+        "label": "Quay lại danh sách câu hỏi"
+      },
+      {
+        "view": "node_422_1184",
+        "target": "screen_root_422_1033",
+        "action": "navigate",
+        "label": "Quay lại câu đang đánh dấu"
+      },
+      {
+        "view": "node_422_1158",
+        "target": "screen_root_422_1033",
+        "action": "navigate",
+        "label": "Chọn câu đánh dấu để làm"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_1196",
+    "name": "SCREEN 4 | 07 • Xem lại câu sai",
+    "module": 4,
+    "layout": "s04_test_review_wrong_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "screen_root_422_1221",
+        "action": "navigate",
+        "label": "Quay lại kết quả kiểm tra"
+      },
+      {
+        "view": "node_422_1219",
+        "target": "screen_root_422_1033",
+        "action": "navigate",
+        "label": "Làm lại các câu sai"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_1221",
+    "name": "SCREEN 4 | 08 • Kết quả kiểm tra",
+    "module": 4,
+    "layout": "s04_test_results_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "screen_root_422_983",
+        "action": "navigate",
+        "label": "Về trang khám phá"
+      },
+      {
+        "view": "node_422_1246",
+        "target": "screen_root_422_1196",
+        "action": "navigate",
+        "label": "Xem lại câu sai"
+      },
+      {
+        "view": "node_422_1249",
+        "target": "screen_root_422_1149",
+        "action": "navigate",
+        "label": "Xem lại các câu được đánh dấu"
+      },
+      {
+        "view": "node_422_1247",
+        "target": "screen_root_422_1033",
+        "action": "navigate",
+        "label": "Làm lại bài kiểm tra"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_2799",
+    "name": "SCREEN 4 | 09 • Nhập câu hỏi",
+    "module": 4,
+    "layout": "s04_test_enter_questions_fragment",
+    "background": "#fff6f8fc",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "screen_root_422_2959",
+        "action": "navigate",
+        "label": "Quay lại Bài của tôi"
+      },
+      {
+        "view": "node_422_2810",
+        "target": "screen_root_422_2853",
+        "action": "navigate",
+        "label": "Chọn tệp từ thiết bị và tiếp tục sang Cài đặt"
+      },
+      {
+        "view": "node_422_2820",
+        "target": "screen_root_422_95",
+        "action": "navigate",
+        "label": "Soạn câu hỏi thủ công"
+      },
+      {
+        "view": "node_422_2822",
+        "target": "screen_root_422_2853",
+        "action": "navigate",
+        "label": "Tiếp tục sang Cài đặt bộ kiểm tra"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_95",
+    "name": "SCREEN 4 | 09a • Nhập câu hỏi thủ công",
+    "module": 4,
+    "layout": "s04_test_enter_manual_fragment",
+    "background": "#fff6f8fc",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "screen_root_422_2799",
+        "action": "navigate",
+        "label": "Quay lại Nhập câu hỏi"
+      },
+      {
+        "view": "node_422_101",
+        "target": "screen_root_422_2853",
+        "action": "navigate",
+        "label": "Lưu câu hỏi và chuyển sang Cài đặt bộ kiểm tra"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_2853",
+    "name": "SCREEN 4 | 10 • Cài đặt bộ kiểm tra",
+    "module": 4,
+    "layout": "s04_test_settings_fragment",
+    "background": "#fff6f8fc",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "screen_root_422_2799",
+        "action": "navigate",
+        "label": "Quay lại Nhập câu hỏi"
+      },
+      {
+        "view": "node_422_2885",
+        "target": "screen_root_422_4101",
+        "action": "navigate",
+        "label": "Chỉnh sửa bộ kiểm tra"
+      },
+      {
+        "view": "node_422_2886",
+        "target": "screen_root_422_2959",
+        "action": "navigate",
+        "label": "Xuất bản bộ kiểm tra (Hoàn thành tạo đề -> Bài của tôi)"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_4101",
+    "name": "SCREEN 4 | 10b • Chỉnh sửa bộ kiểm tra",
+    "module": 4,
+    "layout": "s04_test_edit_settings_fragment",
+    "background": "#fff6f8fc",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "screen_root_422_2853",
+        "action": "navigate",
+        "label": "Quay lại Cài đặt bộ kiểm tra"
+      },
+      {
+        "view": "node_422_4108",
+        "target": "screen_root_422_2959",
+        "action": "navigate",
+        "label": "Lưu thay đổi bộ kiểm tra"
+      },
+      {
+        "view": "node_422_4122",
+        "target": "screen_root_422_95",
+        "action": "navigate",
+        "label": "Chỉnh sửa câu hỏi thủ công"
+      },
+      {
+        "view": "node_422_4143",
+        "target": "screen_root_422_2959",
+        "action": "navigate",
+        "label": "Xuất bản bộ kiểm tra (Hoàn thành tạo đề -> Bài của tôi)"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_1186",
+    "name": "SCREEN 4 | 11 • Chi tiết bộ đề",
+    "module": 4,
+    "layout": "s04_test_details_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "screen_root_422_983",
+        "action": "navigate",
+        "label": "Quay lại Khám phá đề"
+      },
+      {
+        "view": "node_422_1193",
+        "target": "screen_root_422_983",
+        "action": "navigate",
+        "label": "Quay lại Khám phá đề (audit)"
+      },
+      {
+        "view": "node_422_1191",
+        "target": "screen_root_422_1033",
+        "action": "navigate",
+        "label": "Bắt đầu làm bài"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_300",
+    "name": "SCREEN 4 | 12 • Xác nhận thoát bài",
+    "module": 4,
+    "layout": "s04_test_exit_dialog",
+    "background": "#ffffffff",
+    "kind": "dialog",
+    "routes": [
+      {
+        "view": "node_422_335",
+        "target": "screen_root_422_1033",
+        "action": "navigate",
+        "label": "Tiếp tục làm bài"
+      },
+      {
+        "view": "node_422_337",
+        "target": "screen_root_422_983",
+        "action": "navigate",
+        "label": "Thoát bài"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "node_i422_1032_422_3916",
+    "name": "SCREEN 4 | Test Box",
+    "module": 4,
+    "layout": "s04_test_box_item",
+    "background": "#ffffffff",
+    "kind": "page",
+    "routes": [],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "tv_question_number",
+    "name": "SCREEN 4 | Test Small Box",
+    "module": 4,
+    "layout": "s04_test_small_box_item",
+    "background": "#ffffffff",
+    "kind": "page",
+    "routes": [],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_group_rooms_root",
+    "name": "SCREEN 5 | 01 • Danh sách phòng học",
+    "module": 5,
+    "layout": "s05_group_rooms_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_group_create_room",
+        "target": "cl_group_create_root",
+        "action": "navigate",
+        "label": "Tạo phòng học mới"
+      },
+      {
+        "view": "cl_group_set_root",
+        "target": "cl_group_join_pass_root",
+        "action": "navigate",
+        "label": "Tham gia phòng học (nhập mật khẩu)"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_group_create_root",
+    "name": "SCREEN 5 | 03 • Tạo nhóm",
+    "module": 5,
+    "layout": "s05_group_create_fragment",
+    "background": "#fff6f8fc",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "cl_group_rooms_root",
+        "action": "navigate",
+        "label": "Quay lại danh sách phòng học"
+      },
+      {
+        "view": "btn_group_create",
+        "target": "cl_group_details_root",
+        "action": "navigate",
+        "label": "Tạo nhóm và mở Chi tiết phòng học"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_group_details_root",
+    "name": "SCREEN 5 | 04 • Chi tiết phòng học",
+    "module": 5,
+    "layout": "s05_group_details_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "cl_group_rooms_root",
+        "action": "navigate",
+        "label": "Quay lại danh sách phòng học"
+      },
+      {
+        "view": "btn_group_chat",
+        "target": "screen_root_422_2038",
+        "action": "navigate",
+        "label": "Kênh chat"
+      },
+      {
+        "view": "btn_group_members",
+        "target": "cl_group_members_root",
+        "action": "navigate",
+        "label": "Thành viên trong nhóm"
+      },
+      {
+        "view": "btn_group_blocked_list",
+        "target": "cl_group_blocks_root",
+        "action": "navigate",
+        "label": "Danh sách chặn"
+      },
+      {
+        "view": "btn_group_leave",
+        "target": "cl_group_rooms_root",
+        "action": "navigate",
+        "label": "Rời nhóm"
+      },
+      {
+        "view": "btn_group_join",
+        "target": "screen_root_422_1840",
+        "action": "navigate",
+        "label": "Tham gia phòng họp video"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_group_members_root",
+    "name": "SCREEN 5 | 06 • Thành viên & quyền",
+    "module": 5,
+    "layout": "s05_group_members_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "cl_group_details_root",
+        "action": "navigate",
+        "label": "Quay lại Chi tiết phòng học"
+      },
+      {
+        "view": "cl_group_member_box_root",
+        "target": "cl_group_blocks_root",
+        "action": "navigate",
+        "label": "Quản lý thành viên / Mở danh sách chặn"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_group_blocks_root",
+    "name": "SCREEN 5 | 08 • Danh sách chặn",
+    "module": 5,
+    "layout": "s05_group_blocks_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "cl_group_details_root",
+        "action": "navigate",
+        "label": "Quay lại Chi tiết phòng học"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_group_join_pass_root",
+    "name": "SCREEN 5 | 09 • Tham gia phòng",
+    "module": 5,
+    "layout": "s05_group_join_pass_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "cl_group_rooms_root",
+        "action": "navigate",
+        "label": "Quay lại danh sách phòng học"
+      },
+      {
+        "view": "btn_group_join_confirm",
+        "target": "cl_group_details_root",
+        "action": "navigate",
+        "label": "Vào phòng học / Chi tiết phòng"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_group_member_box_root",
+    "name": "SCREEN 5 | Group Member Box",
+    "module": 5,
+    "layout": "s05_group_member_box_item",
+    "background": "#ffffffff",
+    "kind": "page",
+    "routes": [],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_group_set_root",
+    "name": "SCREEN 5 | Group Set",
+    "module": 5,
+    "layout": "s05_group_set_item",
+    "background": "#ffffffff",
+    "kind": "page",
+    "routes": [],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_calendar_events_root",
+    "name": "SCREEN 6 | 01 • Lịch học & sự kiện",
+    "module": 6,
+    "layout": "s06_calendar_events_fragment",
+    "background": "#fff6f8fc",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_calendar_create_event",
+        "target": "cl_calendar_create_event_root",
+        "action": "navigate",
+        "label": "Tạo sự kiện"
+      },
+      {
+        "view": "tv_calendar_empty_events",
+        "target": "cl_calendar_adjust_root",
+        "action": "navigate",
+        "label": "Chi tiết sự kiện"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_calendar_create_event_root",
+    "name": "SCREEN 6 | 02 • Tạo sự kiện",
+    "module": 6,
+    "layout": "s06_calendar_create_event_fragment",
+    "background": "#fff6f8fc",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "cl_calendar_events_root",
+        "action": "navigate",
+        "label": "Quay lại lịch học & sự kiện"
+      },
+      {
+        "view": "btn_calendar_start_time",
+        "target": "cl_calendar_adjust_time_root",
+        "action": "navigate",
+        "label": "Chọn giờ bắt đầu"
+      },
+      {
+        "view": "btn_calendar_end_time",
+        "target": "cl_calendar_adjust_time_root",
+        "action": "navigate",
+        "label": "Chọn giờ kết thúc"
+      },
+      {
+        "view": "btn_calendar_recurrence",
+        "target": "cl_calendar_recurrence_root",
+        "action": "navigate",
+        "label": "Lặp lại sự kiện/mục tiêu"
+      },
+      {
+        "view": "btn_calendar_save",
+        "target": "cl_calendar_events_root",
+        "action": "navigate",
+        "label": "Lưu sự kiện/mục tiêu"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_calendar_adjust_root",
+    "name": "SCREEN 6 | 05 • Điều chỉnh sự kiện/mục tiêu",
+    "module": 6,
+    "layout": "s06_calendar_adjust_fragment",
+    "background": "#fff6f8fc",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "cl_calendar_events_root",
+        "action": "navigate",
+        "label": "Quay lại lịch học & sự kiện"
+      },
+      {
+        "view": "btn_calendar_start_time",
+        "target": "cl_calendar_adjust_time_root",
+        "action": "navigate",
+        "label": "Chỉnh giờ bắt đầu"
+      },
+      {
+        "view": "btn_calendar_end_time",
+        "target": "cl_calendar_adjust_time_root",
+        "action": "navigate",
+        "label": "Chỉnh giờ kết thúc"
+      },
+      {
+        "view": "btn_calendar_recurrence",
+        "target": "cl_calendar_recurrence_root",
+        "action": "navigate",
+        "label": "Lặp lại sự kiện/mục tiêu"
+      },
+      {
+        "view": "btn_calendar_save",
+        "target": "cl_calendar_events_root",
+        "action": "navigate",
+        "label": "Lưu sự kiện/mục tiêu"
+      },
+      {
+        "view": "btn_calendar_delete",
+        "target": "cl_calendar_events_root",
+        "action": "navigate",
+        "label": "Xóa sự kiện/mục tiêu"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_calendar_adjust_time_root",
+    "name": "SCREEN 6 | Calendar Adjust Time",
+    "module": 6,
+    "layout": "s06_calendar_adjust_time_fragment",
+    "background": "#ffffffff",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_calendar_save",
+        "target": "cl_calendar_create_event_root",
+        "action": "navigate",
+        "label": "Lưu thời gian"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_calendar_recurrence_root",
+    "name": "SCREEN 6 | Calendar Recurrence",
+    "module": 6,
+    "layout": "s06_calendar_recurrence_fragment",
+    "background": "#fff6f8fc",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "cl_calendar_create_event_root",
+        "action": "navigate",
+        "label": "Quay lại tạo sự kiện"
+      },
+      {
+        "view": "btn_calendar_save_recurrence",
+        "target": "cl_calendar_create_event_root",
+        "action": "navigate",
+        "label": "Lưu tùy chọn lặp lại"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "rl_mission_goals_root",
+    "name": "SCREEN 7 | Mission Goals Sheet",
+    "module": 7,
+    "layout": "s07_mission_goals_sheet",
+    "background": "#ffffffff",
+    "kind": "sheet",
+    "routes": [
+      {
+        "view": "btn_mission_drag_handle",
+        "target": "cl_home_root",
+        "action": "navigate",
+        "label": "Đóng sheet mục tiêu và về Trang chủ"
+      },
+      {
+        "view": "btn_mission_save",
+        "target": "cl_home_root",
+        "action": "navigate",
+        "label": "Lưu mục tiêu và về Trang chủ"
+      },
+      {
+        "view": "btn_mission_month",
+        "target": "cl_calendar_events_root",
+        "action": "navigate",
+        "label": "Xem lịch học và sự kiện"
+      },
+      {
+        "view": "btn_mission_add_goal",
+        "target": "cl_calendar_create_event_root",
+        "action": "navigate",
+        "label": "Thêm mục tiêu vào lịch học"
+      },
+      {
+        "view": "btn_mission_empty_state",
+        "target": "cl_calendar_create_event_root",
+        "action": "navigate",
+        "label": "Thiết lập mục tiêu mới trên lịch học"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "ll_mission_recurrence_root",
+    "name": "SCREEN 7 | Mission Recurrence Sheet",
+    "module": 7,
+    "layout": "s07_mission_recurrence_item",
+    "background": "#ffffffff",
+    "kind": "sheet",
     "routes": [],
     "primary": true,
     "designWidth": 393,
@@ -301,6 +1464,114 @@
     "background": "#fff6f8fd",
     "kind": "page",
     "routes": [],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_state_members_root",
+    "name": "SCREEN 9 | 01 • Trạng thái thành viên",
+    "module": 9,
+    "layout": "s09_state_members_fragment",
+    "background": "#fff6f8fc",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_state_member_1",
+        "target": "cl_state_member_info_root",
+        "action": "navigate",
+        "label": "Chi tiết thông tin thành viên 1"
+      },
+      {
+        "view": "btn_state_member_2",
+        "target": "cl_state_member_info_root",
+        "action": "navigate",
+        "label": "Chi tiết thông tin thành viên 2"
+      },
+      {
+        "view": "btn_state_member_3",
+        "target": "cl_state_member_info_root",
+        "action": "navigate",
+        "label": "Chi tiết thông tin thành viên 3"
+      },
+      {
+        "view": "btn_state_member_4",
+        "target": "cl_state_member_info_root",
+        "action": "navigate",
+        "label": "Chi tiết thông tin thành viên 4"
+      },
+      {
+        "view": "tv_state_online_count",
+        "target": "ll_state_member_state_root",
+        "action": "navigate",
+        "label": "Lọc trạng thái thành viên trực tuyến"
+      },
+      {
+        "view": "tv_state_subtitle",
+        "target": "ll_state_member_state_root",
+        "action": "navigate",
+        "label": "Xem danh sách trạng thái thành viên"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "cl_state_member_info_root",
+    "name": "SCREEN 9 | 02 • Thông tin học viên",
+    "module": 9,
+    "layout": "s09_state_member_info_fragment",
+    "background": "#fff6f8fc",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "cl_state_members_root",
+        "action": "navigate",
+        "label": "Quay lại danh sách trạng thái thành viên"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "ll_state_member_state_root",
+    "name": "SCREEN 9 | State Member State",
+    "module": 9,
+    "layout": "s09_state_member_state_fragment",
+    "background": "#ffffffff",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "v_state_route_second",
+        "target": "cl_state_members_root",
+        "action": "navigate",
+        "label": "Quay lại danh sách thành viên (Preserved route node_422_1509)"
+      },
+      {
+        "view": "ll_state_member_state_root",
+        "target": "cl_state_members_root",
+        "action": "navigate",
+        "label": "Quay lại danh sách thành viên"
+      },
+      {
+        "view": "iv_state_chevron_right",
+        "target": "cl_state_members_root",
+        "action": "navigate",
+        "label": "Quay lại danh sách thành viên"
+      },
+      {
+        "view": "v_state_route_first",
+        "target": "cl_state_member_info_root",
+        "action": "navigate",
+        "label": "Chi tiết thông tin học viên (Preserved route node_422_1490)"
+      }
+    ],
     "primary": true,
     "designWidth": 393,
     "designHeight": 852,
@@ -460,6 +1731,394 @@
     "background": "#fff6f8fc",
     "kind": "page",
     "routes": [],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_2038",
+    "name": "SCREEN 11 | 01 • Kênh trò chuyện",
+    "module": 11,
+    "layout": "s11_message_chat_fragment",
+    "background": "#fff6f8fc",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "cl_group_details_root",
+        "action": "navigate",
+        "label": "Quay lại chi tiết phòng học"
+      },
+      {
+        "view": "node_422_2044",
+        "target": "screen_root_422_1840",
+        "action": "navigate",
+        "label": "Cuộc gọi nhóm"
+      },
+      {
+        "view": "node_422_2076",
+        "target": "screen_root_422_2081",
+        "action": "navigate",
+        "label": "Đính kèm tệp & trả lời"
+      },
+      {
+        "view": "node_422_2054",
+        "target": "screen_root_422_2081",
+        "action": "navigate",
+        "label": "Xem tệp & trả lời tin nhắn"
+      },
+      {
+        "view": "node_422_2062",
+        "target": "screen_root_422_2081",
+        "action": "navigate",
+        "label": "Mở menu ảnh trong nhóm"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "node_422_184",
+    "name": "SCREEN 11 | 01a • Menu nhóm",
+    "module": 11,
+    "layout": "s11_message_state_item",
+    "background": "#ffffffff",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "node_422_145",
+        "target": "screen_root_422_2038",
+        "action": "navigate",
+        "label": "Quay lại kênh trò chuyện"
+      },
+      {
+        "view": "node_422_186",
+        "target": "cl_group_details_root",
+        "action": "navigate",
+        "label": "Xóa nhóm"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_2081",
+    "name": "SCREEN 11 | 02 • Tệp & trả lời",
+    "module": 11,
+    "layout": "s11_message_reply_fragment",
+    "background": "#fff6f8fc",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "screen_root_422_2038",
+        "action": "navigate",
+        "label": "Quay lại kênh trò chuyện"
+      },
+      {
+        "view": "node_422_2117",
+        "target": "screen_root_422_2038",
+        "action": "navigate",
+        "label": "Quay lại kênh trò chuyện"
+      },
+      {
+        "view": "node_422_2116",
+        "target": "screen_root_422_2038",
+        "action": "navigate",
+        "label": "Xác nhận"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "node_422_2157",
+    "name": "SCREEN 11 | 03 • Gửi ảnh & trạng thái đã xem",
+    "module": 11,
+    "layout": "s11_message_send_item",
+    "background": "#fff6f8fc",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "node_422_2121",
+        "target": "screen_root_422_2038",
+        "action": "navigate",
+        "label": "Quay lại kênh trò chuyện"
+      },
+      {
+        "view": "node_422_2158",
+        "target": "screen_root_422_2081",
+        "action": "navigate",
+        "label": "Ảnh/video"
+      },
+      {
+        "view": "node_422_2160",
+        "target": "screen_root_422_2081",
+        "action": "navigate",
+        "label": "File"
+      },
+      {
+        "view": "node_422_2162",
+        "target": "screen_root_422_2081",
+        "action": "navigate",
+        "label": "Âm thanh"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_1840",
+    "name": "SCREEN 12 | 02 • Khách tham gia",
+    "module": 12,
+    "layout": "s12_meeting_room_fragment",
+    "background": "#ff090e1f",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "cl_group_rooms_root",
+        "action": "navigate",
+        "label": "Rời phòng họp / Quay lại danh sách phòng"
+      },
+      {
+        "view": "node_422_1845",
+        "target": "screen_root_422_1992",
+        "action": "navigate",
+        "label": "Cài đặt thiết bị & kết nối"
+      },
+      {
+        "view": "node_422_1905",
+        "target": "screen_root_422_2038",
+        "action": "navigate",
+        "label": "Kênh trò chuyện"
+      },
+      {
+        "view": "node_422_1906",
+        "target": "screen_root_422_2038",
+        "action": "navigate",
+        "label": "Icon / Chat (audit)"
+      },
+      {
+        "view": "node_422_1911",
+        "target": "cl_group_rooms_root",
+        "action": "navigate",
+        "label": "Thoát phòng họp"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "node_422_1925",
+    "name": "SCREEN 12 | 03 • Chia sẻ màn hình",
+    "module": 12,
+    "layout": "s12_meeting_screen_share_item",
+    "background": "#ff090e1f",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "node_422_1921",
+        "target": "screen_root_422_1992",
+        "action": "navigate",
+        "label": "Cài đặt thiết bị & kết nối"
+      },
+      {
+        "view": "node_422_1933",
+        "target": "screen_root_422_1840",
+        "action": "navigate",
+        "label": "Dừng chia sẻ / Quay lại phòng họp"
+      },
+      {
+        "view": "node_422_1942",
+        "target": "screen_root_422_2038",
+        "action": "navigate",
+        "label": "Kênh trò chuyện"
+      },
+      {
+        "view": "node_422_1943",
+        "target": "screen_root_422_2038",
+        "action": "navigate",
+        "label": "Icon / Chat (audit)"
+      },
+      {
+        "view": "node_422_1952",
+        "target": "cl_group_rooms_root",
+        "action": "navigate",
+        "label": "Thoát phòng họp"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_1992",
+    "name": "SCREEN 12 | 04 • Thiết bị & kết nối",
+    "module": 12,
+    "layout": "s12_meeting_devices_fragment",
+    "background": "#ff090e1f",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "btn_back",
+        "target": "screen_root_422_1840",
+        "action": "navigate",
+        "label": "Quay lại phòng họp"
+      },
+      {
+        "view": "node_422_2035",
+        "target": "screen_root_422_1840",
+        "action": "navigate",
+        "label": "Lưu và quay lại phòng họp"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "node_422_293",
+    "name": "SCREEN 12 | 05 • Menu cài đặt",
+    "module": 12,
+    "layout": "s12_meeting_menu_item",
+    "background": "#ff090e1f",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "node_422_295",
+        "target": "cl_group_members_root",
+        "action": "navigate",
+        "label": "Thành viên & quyền"
+      },
+      {
+        "view": "node_422_297",
+        "target": "screen_root_422_1992",
+        "action": "navigate",
+        "label": "Thiết bị & kết nối"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "node_422_1849",
+    "name": "SCREEN 12 | Meeting Participant1",
+    "module": 12,
+    "layout": "s12_meeting_participant1_item",
+    "background": "#ff1f1c4a",
+    "kind": "page",
+    "routes": [],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "node_422_1853",
+    "name": "SCREEN 12 | Meeting Participant2",
+    "module": 12,
+    "layout": "s12_meeting_participant2_item",
+    "background": "#ff1f1c4a",
+    "kind": "page",
+    "routes": [],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_2351",
+    "name": "SCREEN 13 | 01 • Trung tâm thông báo",
+    "module": 13,
+    "layout": "s13_notifications_center_fragment",
+    "background": "#fff6f8fc",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "node_422_2353",
+        "target": "screen_root_422_2450",
+        "action": "navigate",
+        "label": "Cài đặt thông báo"
+      },
+      {
+        "view": "btn_back",
+        "target": "screen_root_422_2450",
+        "action": "navigate",
+        "label": "Cài đặt thông báo"
+      },
+      {
+        "view": "node_422_2404",
+        "target": "screen_root_422_1840",
+        "action": "navigate",
+        "label": "Cuộc gọi nhóm đang diễn ra"
+      },
+      {
+        "view": "node_422_2396",
+        "target": "screen_root_422_2038",
+        "action": "navigate",
+        "label": "Tin nhắn mới"
+      },
+      {
+        "view": "card_notification_message",
+        "target": "screen_root_422_2038",
+        "action": "navigate",
+        "label": "Tin nhắn mới"
+      }
+    ],
+    "primary": true,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": ""
+  },
+  {
+    "id": "screen_root_422_2450",
+    "name": "SCREEN 13 | 03 • Cài đặt thông báo",
+    "module": 13,
+    "layout": "s13_notifications_settings_fragment",
+    "background": "#fff6f8fc",
+    "kind": "page",
+    "routes": [
+      {
+        "view": "node_422_2506",
+        "target": "screen_root_422_2351",
+        "action": "navigate",
+        "label": "Quay lại trung tâm thông báo"
+      },
+      {
+        "view": "btn_back",
+        "target": "screen_root_422_2351",
+        "action": "navigate",
+        "label": "Quay lại trung tâm thông báo"
+      },
+      {
+        "view": "node_422_2458",
+        "target": "screen_root_422_2038",
+        "action": "navigate",
+        "label": "Tin nhắn nhóm"
+      },
+      {
+        "view": "node_422_2456",
+        "target": "screen_root_422_2038",
+        "action": "navigate",
+        "label": "Tin nhắn nhóm"
+      }
+    ],
     "primary": true,
     "designWidth": 393,
     "designHeight": 852,

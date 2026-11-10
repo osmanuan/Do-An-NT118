@@ -16,6 +16,7 @@ import com.doan.studyy.core.network.body.ResetPasswordBody;
 import com.doan.studyy.core.network.body.StartStudySessionBody;
 import com.doan.studyy.core.network.body.TotpConfirmBody;
 import com.doan.studyy.core.network.body.TotpSetupBody;
+import com.doan.studyy.core.network.body.UpdateProfileBody;
 import com.doan.studyy.data.model.AuthSession;
 import com.doan.studyy.data.model.GoogleLoginResult;
 import com.doan.studyy.data.model.GooglePhoneLinkResult;
@@ -35,6 +36,7 @@ import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.HTTP;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Path;
 
 /**
@@ -143,6 +145,11 @@ public interface StudyYApi {
     Call<ApiResponse<GoogleRegisterResult>> confirmGooglePhoneLink(@NonNull @Body GooglePhoneConfirmBody body);
 
     // =============================================================== tai khoan
+
+    /** {@code PUT /users/me} — cap nhat ho so nguoi dung (ten, anh dai dien). */
+    @NonNull
+    @PUT("users/me")
+    Call<ApiResponse<User>> updateProfile(@NonNull @Body UpdateProfileBody body);
 
     /** {@code DELETE /users/me} — xoa vinh vien tai khoan. */
     @NonNull

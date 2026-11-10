@@ -402,6 +402,7 @@ public class AuthService {
                 user.getEmail(),
                 user.getFirstName(),
                 user.getLastName(),
+                user.getAvatarUrl(),
                 user.isPhoneVerified(),
                 user.isTotpEnabled(),
                 user.getPasswordHash() != null

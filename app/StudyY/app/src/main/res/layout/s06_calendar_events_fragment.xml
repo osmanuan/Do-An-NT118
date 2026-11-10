@@ -36,7 +36,7 @@
 
                 <!-- Nút Back (route node_422_1682 -> back) -->
                 <ImageView
-                    android:id="@+id/btn_calendar_back"
+                    android:id="@+id/btn_back"
                     android:layout_width="@dimen/_24sdp"
                     android:layout_height="@dimen/_24sdp"
                     android:src="@drawable/ic_chevron_left_dark"

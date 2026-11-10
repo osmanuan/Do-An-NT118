@@ -7,6 +7,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.doan.studyy.core.network.body.LoginBody;
+import com.doan.studyy.data.model.User;
 import com.doan.studyy.core.network.body.RegisterBody;
 import com.doan.studyy.data.model.AuthSession;
 import com.doan.studyy.data.model.RegisterResult;
@@ -280,6 +281,30 @@ public class ApiServiceTest {
     }
 
     // ------------------------------------------------------------- tai khoan
+
+    @Test
+    public void updateProfileSendsPutAndBearerToken() throws Exception {
+        enqueueOk("{\"id\":12,\"phoneNumber\":\"0901234567\",\"email\":\"an@example.com\","
+                + "\"firstName\":\"Bình\",\"lastName\":\"Trần\",\"avatarUrl\":\"https://example.com/a.png\","
+                + "\"phoneVerified\":true,\"totpEnabled\":true,\"hasPassword\":true}");
+
+        User user = api.updateProfile("Bình", "Trần", "https://example.com/a.png").execute();
+
+        assertNotNull(user);
+        assertEquals("Bình", user.getFirstName());
+        assertEquals("Trần", user.getLastName());
+        assertEquals("https://example.com/a.png", user.getAvatarUrl());
+
+        RecordedRequest request = server.takeRequest();
+        assertEquals("PUT", request.getMethod());
+        assertEquals("/api/v1/users/me", request.getPath());
+        assertEquals("Bearer token-1", request.getHeader("Authorization"));
+
+        JSONObject body = new JSONObject(request.getBody().readUtf8());
+        assertEquals("Bình", body.getString("firstName"));
+        assertEquals("Trần", body.getString("lastName"));
+        assertEquals("https://example.com/a.png", body.getString("avatarUrl"));
+    }
 
     @Test
     public void deleteAccountSendsPassword() throws Exception {

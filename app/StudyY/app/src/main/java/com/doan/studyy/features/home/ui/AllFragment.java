@@ -1,19 +1,17 @@
 package com.doan.studyy.features.home.ui;
 
-import com.doan.studyy.R;
-import com.doan.studyy.core.base.BaseScreenFragment;
-import com.doan.studyy.databinding.S02HomeViewAllFragmentBinding;
-
 import android.os.Bundle;
 import android.view.View;
-import android.content.Intent;
 
-import androidx.navigation.NavOptions;
-import androidx.navigation.fragment.NavHostFragment;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-public final class AllFragment extends HomeFragment {
+import com.doan.studyy.core.base.BaseScreenFragment;
+import com.doan.studyy.databinding.S02HomeViewAllFragmentBinding;
+
+public final class AllFragment extends BaseScreenFragment {
+
+    private S02HomeViewAllFragmentBinding binding;
 
     public AllFragment() {
     }
@@ -21,5 +19,12 @@ public final class AllFragment extends HomeFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        binding = S02HomeViewAllFragmentBinding.bind(view);
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 }

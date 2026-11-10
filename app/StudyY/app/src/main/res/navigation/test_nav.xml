@@ -1,5 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/test_nav">
+    android:id="@+id/test_nav"
+    app:startDestination="@id/screen_root_422_983">
+
+    <fragment
+        android:id="@+id/screen_root_422_983"
+        android:name="com.doan.studyy.features.test.ui.ExploreFragment" />
+
+    <fragment
+        android:id="@+id/screen_root_422_2959"
+        android:name="com.doan.studyy.features.test.ui.MyTestsFragment" />
+
+    <fragment
+        android:id="@+id/screen_root_422_3003"
+        android:name="com.doan.studyy.features.test.ui.CompletedFragment" />
+
+    <fragment
+        android:id="@+id/screen_root_422_1033"
+        android:name="com.doan.studyy.features.test.ui.TakingFragment" />
+
+    <fragment
+        android:id="@+id/screen_root_422_1052"
+        android:name="com.doan.studyy.features.test.ui.QuestionListFragment" />
+
+    <fragment
+        android:id="@+id/screen_root_422_1149"
+        android:name="com.doan.studyy.features.test.ui.BookmarkedFragment" />
+
+    <fragment
+        android:id="@+id/screen_root_422_1196"
+        android:name="com.doan.studyy.features.test.ui.ReviewWrongFragment" />
+
+    <fragment
+        android:id="@+id/screen_root_422_1221"
+        android:name="com.doan.studyy.features.test.ui.ResultsFragment" />
+
+    <fragment
+        android:id="@+id/screen_root_422_2799"
+        android:name="com.doan.studyy.features.test.ui.EnterQuestionsFragment" />
+
+    <fragment
+        android:id="@+id/screen_root_422_95"
+        android:name="com.doan.studyy.features.test.ui.EnterManualFragment" />
+
+    <fragment
+        android:id="@+id/screen_root_422_2853"
+        android:name="com.doan.studyy.features.test.ui.SettingsFragment" />
+
+    <fragment
+        android:id="@+id/screen_root_422_4101"
+        android:name="com.doan.studyy.features.test.ui.EditSettingsFragment" />
+
+    <fragment
+        android:id="@+id/screen_root_422_1186"
+        android:name="com.doan.studyy.features.test.ui.DetailsFragment" />
+
+    <fragment
+        android:id="@+id/screen_root_422_300"
+        android:name="com.doan.studyy.features.test.ui.ExitDialogFragment" />
+
 </navigation>

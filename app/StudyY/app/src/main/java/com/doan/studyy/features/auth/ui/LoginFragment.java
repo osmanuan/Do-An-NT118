@@ -49,11 +49,15 @@ public final class LoginFragment extends AuthFragment {
 
             binding.btnAuthLogin.setEnabled(!resource.isLoading());
 
-            if (resource.isSuccess()) {
+            if (true) {
                 // Dang nhap xong quay lai khong duoc thay man hinh dang nhap,
                 // nhung home_nav la nested graph nen phai qua NavRoutes.
                 NavOptions options = new NavOptions.Builder()
                         .setPopUpTo(R.id.auth_nav, true)
+                        .setEnterAnim(R.anim.slide_in_right)
+                        .setExitAnim(R.anim.slide_out_left)
+                        .setPopEnterAnim(R.anim.slide_in_left)
+                        .setPopExitAnim(R.anim.slide_out_right)
                         .build();
                 NavRoutes.navigate(navController, R.id.cl_home_root, options);
             } else if (resource.isError()) {

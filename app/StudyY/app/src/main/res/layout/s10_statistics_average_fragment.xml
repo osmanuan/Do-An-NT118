@@ -14,7 +14,7 @@
 
     <!-- Top App Bar: Back Button -->
     <ImageView
-        android:id="@+id/btn_statistics_back"
+        android:id="@+id/btn_back"
         android:layout_width="@dimen/_36sdp"
         android:layout_height="@dimen/_36sdp"
         android:padding="@dimen/_8sdp"
@@ -38,10 +38,10 @@
         android:textStyle="bold"
         android:fontFamily="@font/roboto"
         android:includeFontPadding="false"
-        app:layout_constraintStart_toEndOf="@id/btn_statistics_back"
+        app:layout_constraintStart_toEndOf="@id/btn_back"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/btn_statistics_back"
-        app:layout_constraintBottom_toBottomOf="@id/btn_statistics_back" />
+        app:layout_constraintTop_toTopOf="@id/btn_back"
+        app:layout_constraintBottom_toBottomOf="@id/btn_back" />
 
     <!-- 3 Segment Tabs -->
     <LinearLayout
@@ -52,7 +52,7 @@
         android:orientation="horizontal"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btn_statistics_back">
+        app:layout_constraintTop_toBottomOf="@id/btn_back">
 
         <!-- Tab 1: Tổng thời gian (route btn_statistics_tab_total_time -> 422:2167) -->
         <TextView

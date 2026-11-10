@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/state_nav">
+    android:id="@+id/state_nav"
+    app:startDestination="@id/cl_state_members_root">
+
+    <fragment
+        android:id="@+id/cl_state_members_root"
+        android:name="com.doan.studyy.features.state.ui.MembersFragment" />
+
+    <fragment
+        android:id="@+id/cl_state_member_info_root"
+        android:name="com.doan.studyy.features.state.ui.MemberInfoFragment" />
+
+    <fragment
+        android:id="@+id/ll_state_member_state_root"
+        android:name="com.doan.studyy.features.state.ui.MemberStateFragment" />
+
 </navigation>

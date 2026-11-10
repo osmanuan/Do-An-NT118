@@ -40,7 +40,7 @@ public final class TimingFragment extends StudyFragment {
             goTo(R.id.cl_studyout_root);
         });
 
-        onClick(binding.btnStudyoutBack, this::exitToHome);
+        onClick(binding.btnBack, this::exitToHome);
 
         viewModel.getError().observe(getViewLifecycleOwner(), error -> {
             if (error != null) {

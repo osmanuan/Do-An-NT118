@@ -1,5 +1,6 @@
 package com.doan.studyy.features.home.ui;
 
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 
@@ -44,6 +45,18 @@ public class HomeFragment extends BaseScreenFragment {
         // Observe user avatar initials
         homeViewModel.getAvatar().observe(getViewLifecycleOwner(), avatar ->
                 binding.btnHomeAvatar.setText(avatar));
+
+        // Observe user avatar URL
+        homeViewModel.getAvatarUrl().observe(getViewLifecycleOwner(), url -> {
+            if (url != null && !url.isEmpty()) {
+                binding.ivHomeAvatarImage.setImageURI(Uri.parse(url));
+                binding.ivHomeAvatarImage.setVisibility(View.VISIBLE);
+                binding.btnHomeAvatar.setVisibility(View.GONE);
+            } else {
+                binding.ivHomeAvatarImage.setVisibility(View.GONE);
+                binding.btnHomeAvatar.setVisibility(View.VISIBLE);
+            }
+        });
     }
 
     // Clear view binding reference when view is destroyed

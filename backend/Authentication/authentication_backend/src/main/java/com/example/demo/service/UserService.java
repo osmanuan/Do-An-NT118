@@ -1,6 +1,8 @@
 package com.example.demo.service;
 
 import com.example.demo.dto.DeleteAccountRequest;
+import com.example.demo.dto.UpdateProfileRequest;
+import com.example.demo.dto.UserProfileResponse;
 import com.example.demo.entity.User;
 import com.example.demo.repository.AuthSessionRepository;
 import com.example.demo.repository.RecoveryCodeRepository;
@@ -32,6 +34,55 @@ public class UserService {
         this.authSessionRepository = authSessionRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.recoveryCodeRepository = recoveryCodeRepository;
+    }
+
+    @Transactional
+    public UserProfileResponse updateProfile(
+            Long userId,
+            UpdateProfileRequest request
+    ) {
+        User user = userRepository
+                .findByIdForUpdate(userId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Tài khoản không hợp lệ"
+                        )
+                );
+
+        if (request.firstName() != null) {
+            String trimmed = request.firstName().trim();
+            if (trimmed.isEmpty()) {
+                throw new IllegalArgumentException("Tên không được để trống");
+            }
+            user.setFirstName(trimmed);
+        }
+
+        if (request.lastName() != null) {
+            String trimmed = request.lastName().trim();
+            if (trimmed.isEmpty()) {
+                throw new IllegalArgumentException("Họ không được để trống");
+            }
+            user.setLastName(trimmed);
+        }
+
+        if (request.avatarUrl() != null) {
+            String trimmed = request.avatarUrl().trim();
+            user.setAvatarUrl(trimmed.isEmpty() ? null : trimmed);
+        }
+
+        userRepository.save(user);
+
+        return new UserProfileResponse(
+                user.getId(),
+                user.getPhoneNumber(),
+                user.getEmail(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getAvatarUrl(),
+                user.isPhoneVerified(),
+                user.isTotpEnabled(),
+                user.getPasswordHash() != null
+        );
     }
 
     @Transactional

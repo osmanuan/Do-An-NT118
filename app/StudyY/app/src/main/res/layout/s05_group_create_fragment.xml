@@ -27,7 +27,7 @@
 
         <!-- Nút Back (route node_422_1343 -> back) -->
         <ImageView
-            android:id="@+id/btn_group_back"
+            android:id="@+id/btn_back"
             android:layout_width="@dimen/_36sdp"
             android:layout_height="@dimen/_36sdp"
             android:padding="@dimen/_8sdp"

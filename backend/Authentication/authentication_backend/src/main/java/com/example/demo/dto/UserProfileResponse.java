@@ -17,6 +17,7 @@ public record UserProfileResponse(
         String email,
         String firstName,
         String lastName,
+        String avatarUrl,
         boolean phoneVerified,
         boolean totpEnabled,
         boolean hasPassword

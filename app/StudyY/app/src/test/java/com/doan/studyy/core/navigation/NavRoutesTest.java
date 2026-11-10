@@ -65,10 +65,52 @@ public class NavRoutesTest {
     private static final Set<String> CROSS_GRAPH_ALLOWED = new HashSet<>(java.util.Arrays.asList(
             // Dang nhap xong -> trang chu (auth_nav -> home_nav)
             "sv_auth_login_root -> cl_home_root",
+            // Trang chu -> ho so (home_nav -> auth_nav)
+            "cl_home_root -> sv_auth_profile_root",
             // Trang chu -> thong ke (home_nav -> statistics_nav)
             "cl_home_root -> cl_statistics_total_time_root",
             // Trang chu -> hoc ngoai app (home_nav -> studyout_nav)
-            "cl_home_root -> cl_studyout_timing_root"
+            "cl_home_root -> cl_studyout_timing_root",
+            // Trang chu (tien ich hoc tap) -> lich hoc (home_nav -> calendar_nav)
+            "cl_home_root -> cl_calendar_events_root",
+            // Trang chu (tien ich hoc tap) -> muc tieu (home_nav -> mission_nav)
+            "cl_home_root -> rl_mission_goals_root",
+            // Xem tat ca -> hoc ngoai app (home_nav -> studyout_nav)
+            "cl_home_view_all_root -> cl_studyout_timing_root",
+            // Xem tat ca -> lich hoc (home_nav -> calendar_nav)
+            "cl_home_view_all_root -> cl_calendar_events_root",
+            // Xem tat ca -> muc tieu (home_nav -> mission_nav)
+            "cl_home_view_all_root -> rl_mission_goals_root",
+            // Xem tat ca -> thong ke (home_nav -> statistics_nav)
+            "cl_home_view_all_root -> cl_statistics_total_time_root",
+            // Xem tat ca -> thong bao (home_nav -> notifications_nav)
+            "cl_home_view_all_root -> screen_root_422_2351",
+            // Xem tat ca -> hoat dong nhom (home_nav -> state_nav)
+            "cl_home_view_all_root -> cl_state_members_root",
+            // Chi tiet phong -> chat (group_nav -> message_nav)
+            "cl_group_details_root -> screen_root_422_2038",
+            // Chi tiet phong -> phong hop (group_nav -> meeting_nav)
+            "cl_group_details_root -> screen_root_422_1840",
+            // Muc tieu -> trang chu (mission_nav -> home_nav)
+            "rl_mission_goals_root -> cl_home_root",
+            // Muc tieu -> lich hoc (mission_nav -> calendar_nav)
+            "rl_mission_goals_root -> cl_calendar_events_root",
+            // Muc tieu -> tao su kien (mission_nav -> calendar_nav)
+            "rl_mission_goals_root -> cl_calendar_create_event_root",
+            // Chat -> chi tiet phong (message_nav -> group_nav)
+            "screen_root_422_2038 -> cl_group_details_root",
+            // Chat -> cuoc goi phong hop (message_nav -> meeting_nav)
+            "screen_root_422_2038 -> screen_root_422_1840",
+            // Phong hop -> danh sach phong (meeting_nav -> group_nav)
+            "screen_root_422_1840 -> cl_group_rooms_root",
+            // Phong hop -> chat (meeting_nav -> message_nav)
+            "screen_root_422_1840 -> screen_root_422_2038",
+            // Thong bao -> phong hop (notifications_nav -> meeting_nav)
+            "screen_root_422_2351 -> screen_root_422_1840",
+            // Thong bao -> chat (notifications_nav -> message_nav)
+            "screen_root_422_2351 -> screen_root_422_2038",
+            // Cai dat thong bao -> chat (notifications_nav -> message_nav)
+            "screen_root_422_2450 -> screen_root_422_2038" 
     ));
 
     @Test
@@ -184,6 +226,12 @@ public class NavRoutesTest {
 
         assertTrue("main_nav phai include home_nav",
                 includes.get("main_nav").contains("home_nav"));
+        assertTrue("main_nav phai include flashcard_nav",
+                includes.get("main_nav").contains("flashcard_nav"));
+        assertTrue("main_nav phai include test_nav",
+                includes.get("main_nav").contains("test_nav"));
+        assertTrue("main_nav phai include group_nav",
+                includes.get("main_nav").contains("group_nav"));
         assertTrue("main_nav phai include studyout_nav",
                 includes.get("main_nav").contains("studyout_nav"));
         assertTrue("main_nav phai include statistics_nav",

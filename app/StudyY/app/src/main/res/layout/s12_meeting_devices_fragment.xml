@@ -22,7 +22,7 @@
 
         <!-- Back Button (route node_422_2037 -> 422:1764) -->
         <FrameLayout
-            android:id="@+id/node_422_2037"
+            android:id="@+id/btn_back"
             android:layout_width="@dimen/_32sdp"
             android:layout_height="@dimen/_32sdp"
             android:clickable="true"

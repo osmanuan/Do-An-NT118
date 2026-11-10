@@ -64,7 +64,7 @@ public final class WaitFragment extends StudyFragment {
             exitToHome();
         });
 
-        onClick(binding.btnStudyoutBack, this::exitToHome);
+        onClick(binding.btnBack, this::exitToHome);
 
         viewModel.getError().observe(getViewLifecycleOwner(), error -> {
             if (error != null) {

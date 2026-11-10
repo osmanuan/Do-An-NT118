@@ -1,5 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/flashcard_nav">
+    android:id="@+id/flashcard_nav"
+    app:startDestination="@id/cl_flashcard_lib_root">
+
+    <fragment
+        android:id="@+id/cl_flashcard_lib_root"
+        android:name="com.doan.studyy.features.flashcard.ui.LibFragment" />
+
+    <fragment
+        android:id="@+id/cl_flashcard_create_root"
+        android:name="com.doan.studyy.features.flashcard.ui.CreateFragment" />
+
+    <fragment
+        android:id="@+id/cl_flashcard_import_root"
+        android:name="com.doan.studyy.features.flashcard.ui.ImportFragment" />
+
+    <fragment
+        android:id="@+id/cl_flashcard_front_root"
+        android:name="com.doan.studyy.features.flashcard.ui.FrontFragment" />
+
+    <fragment
+        android:id="@+id/cl_flashcard_back_root"
+        android:name="com.doan.studyy.features.flashcard.ui.BackFragment" />
+
 </navigation>

@@ -1,5 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/calendar_nav">
+    android:id="@+id/calendar_nav"
+    app:startDestination="@id/cl_calendar_events_root">
+
+    <fragment
+        android:id="@+id/cl_calendar_events_root"
+        android:name="com.doan.studyy.features.calendar.ui.EventsFragment" />
+
+    <fragment
+        android:id="@+id/cl_calendar_create_event_root"
+        android:name="com.doan.studyy.features.calendar.ui.CreateEventFragment" />
+
+    <fragment
+        android:id="@+id/cl_calendar_adjust_root"
+        android:name="com.doan.studyy.features.calendar.ui.AdjustFragment" />
+
+    <fragment
+        android:id="@+id/cl_calendar_adjust_time_root"
+        android:name="com.doan.studyy.features.calendar.ui.AdjustTimeFragment" />
+
+    <fragment
+        android:id="@+id/cl_calendar_recurrence_root"
+        android:name="com.doan.studyy.features.calendar.ui.RecurrenceFragment" />
+
 </navigation>

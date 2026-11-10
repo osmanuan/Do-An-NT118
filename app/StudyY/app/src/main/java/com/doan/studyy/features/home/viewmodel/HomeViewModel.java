@@ -23,6 +23,7 @@ public class HomeViewModel extends BaseViewModel {
     private final MutableLiveData<String> averageTimer = new MutableLiveData<>("01 giờ 48 phút");
     private final MutableLiveData<String> subtitle = new MutableLiveData<>("");
     private final MutableLiveData<String> avatar = new MutableLiveData<>("");
+    private final MutableLiveData<String> avatarUrl = new MutableLiveData<>("");
 
     public HomeViewModel() {
         super();
@@ -38,6 +39,9 @@ public class HomeViewModel extends BaseViewModel {
                     User user = value.getData();
                     subtitle.setValue("Chào buổi sáng, " + user.getFirstName() + "!");
                     avatar.setValue(user.getInitials());
+                    if (user.getAvatarUrl() != null && !user.getAvatarUrl().isEmpty()) {
+                        avatarUrl.setValue(user.getAvatarUrl());
+                    }
                 }
             }
         });
@@ -66,6 +70,11 @@ public class HomeViewModel extends BaseViewModel {
     // Returns user avatar initials LiveData
     public LiveData<String> getAvatar() {
         return avatar;
+    }
+
+    // Returns user avatar URL LiveData
+    public LiveData<String> getAvatarUrl() {
+        return avatarUrl;
     }
 
     // Chuyển đổi tổng số giây thành định dạng HH:mm:ss

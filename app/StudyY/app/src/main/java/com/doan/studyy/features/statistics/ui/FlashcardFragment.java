@@ -27,7 +27,7 @@ public final class FlashcardFragment extends StatisticsFragment {
         binding = S10StatisticsFlashcardFragmentBinding.bind(view);
 
         //handle back button to return to the previous statistics screen
-        binding.btnStatisticsBack.setOnClickListener(v -> {
+        binding.btnBack.setOnClickListener(v -> {
             NavHostFragment.findNavController(this).popBackStack();
         });
 

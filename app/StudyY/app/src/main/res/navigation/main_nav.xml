@@ -5,7 +5,16 @@
 
     <include app:graph="@navigation/auth_nav" />
     <include app:graph="@navigation/home_nav" />
+    <include app:graph="@navigation/flashcard_nav" />
+    <include app:graph="@navigation/test_nav" />
+    <include app:graph="@navigation/group_nav" />
     <include app:graph="@navigation/studyout_nav" />
     <include app:graph="@navigation/statistics_nav" />
+    <include app:graph="@navigation/calendar_nav" />
+    <include app:graph="@navigation/meeting_nav" />
+    <include app:graph="@navigation/message_nav" />
+    <include app:graph="@navigation/mission_nav" />
+    <include app:graph="@navigation/notifications_nav" />
+    <include app:graph="@navigation/state_nav" />
 
 </navigation>

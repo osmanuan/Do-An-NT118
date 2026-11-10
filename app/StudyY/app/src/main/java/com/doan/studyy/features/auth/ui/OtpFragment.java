@@ -13,6 +13,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.doan.studyy.R;
+import com.doan.studyy.core.navigation.NavRoutes;
 import com.doan.studyy.databinding.S01AuthOtpResetFragmentBinding;
 import com.doan.studyy.features.auth.viewmodel.OtpViewModel;
 import com.doan.studyy.features.auth.viewmodel.TimerViewModel;
@@ -49,7 +50,7 @@ public final class OtpFragment extends AuthFragment {
         timerViewModel = new ViewModelProvider(this).get(TimerViewModel.class);
 
         // Nút back
-        binding.btnAuthBack.setOnClickListener(v -> navController.navigateUp());
+        binding.btnBack.setOnClickListener(v -> navController.navigateUp());
 
         // Lắng nghe thời gian đếm ngược từ TimerViewModel
         timerViewModel.getTimeLeft().observe(getViewLifecycleOwner(), seconds -> {
@@ -68,7 +69,7 @@ public final class OtpFragment extends AuthFragment {
             binding.btnAuthConfirmReset.setEnabled(!resource.isLoading());
 
             if (resource.isSuccess()) {
-                navController.navigate(R.id.sv_auth_login_root);
+                NavRoutes.navigate(navController, R.id.sv_auth_login_root);
             } else if (resource.isError()) {
                 binding.etConfirmPassword.setError(resource.getErrorMessage());
             }

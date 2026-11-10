@@ -13,7 +13,7 @@
 
     <!-- Top App Bar: Back button -->
     <ImageView
-        android:id="@+id/node_422_2070"
+        android:id="@+id/btn_back"
         android:layout_width="@dimen/_24sdp"
         android:layout_height="@dimen/_24sdp"
         android:layout_marginStart="@dimen/_16sdp"
@@ -39,9 +39,9 @@
         android:textStyle="bold"
         android:fontFamily="@font/roboto"
         android:includeFontPadding="false"
-        app:layout_constraintStart_toEndOf="@id/node_422_2070"
+        app:layout_constraintStart_toEndOf="@id/btn_back"
         app:layout_constraintEnd_toStartOf="@id/node_422_2044"
-        app:layout_constraintTop_toTopOf="@id/node_422_2070" />
+        app:layout_constraintTop_toTopOf="@id/btn_back" />
 
     <!-- Subtitle: Member status -->
     <TextView
@@ -72,7 +72,7 @@
         android:clickable="true"
         android:focusable="true"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/node_422_2070"
+        app:layout_constraintTop_toTopOf="@id/btn_back"
         app:layout_constraintBottom_toBottomOf="@id/node_422_2043" />
 
     <!-- Messages list: ScrollView + LinearLayout -->

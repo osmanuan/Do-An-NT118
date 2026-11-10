@@ -255,6 +255,18 @@ public final class AuthRepository {
 
     // ------------------------------------------------------------- tai khoan
 
+    /**
+     * {@code PUT /users/me} — cap nhat ho so nguoi dung (ten, anh dai dien).
+     */
+    @NonNull
+    public ApiCall<User> updateProfile(
+            @Nullable String firstName,
+            @Nullable String lastName,
+            @Nullable String avatarUrl
+    ) {
+        return api.updateProfile(firstName, lastName, avatarUrl);
+    }
+
     /** {@code DELETE /users/me} — xoa tai khoan va xoa phien cuc bo. */
     @NonNull
     public ApiCall<Void> deleteAccount(@Nullable String password) {

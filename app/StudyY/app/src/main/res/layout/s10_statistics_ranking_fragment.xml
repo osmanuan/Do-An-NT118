@@ -22,9 +22,9 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Header App Bar: Back Button (route btn_statistics_back -> back) -->
+    <!-- Header App Bar: Back Button (route btn_back -> back) -->
     <ImageView
-        android:id="@+id/btn_statistics_back"
+        android:id="@+id/btn_back"
         android:layout_width="@dimen/_36sdp"
         android:layout_height="@dimen/_36sdp"
         android:layout_marginStart="@dimen/_12sdp"
@@ -51,9 +51,9 @@
         android:textStyle="bold"
         android:fontFamily="@font/roboto"
         android:includeFontPadding="false"
-        app:layout_constraintStart_toEndOf="@id/btn_statistics_back"
+        app:layout_constraintStart_toEndOf="@id/btn_back"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/btn_statistics_back" />
+        app:layout_constraintTop_toTopOf="@id/btn_back" />
 
     <!-- Subtitle (Start-aligned with Title per Rule B2) -->
     <TextView
