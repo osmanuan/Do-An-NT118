@@ -36,7 +36,8 @@ public class TestProxyController {
             "/api/v1/public/tests"
     };
 
-    static final int MAX_BODY_SIZE = 256 * 1024;
+    // Cho phep payload bai thi lon hon, van gioi han de tranh request qua lon.
+    static final int MAX_BODY_SIZE = 5 * 1024 * 1024;
 
     private final RestClient restClient;
 
