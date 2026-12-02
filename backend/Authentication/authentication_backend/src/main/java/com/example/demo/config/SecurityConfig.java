@@ -206,6 +206,22 @@ public class SecurityConfig {
                                 "/.well-known/assetlinks.json"
                         ).permitAll()
 
+                        // Tim kiem va xem bai kiem tra cong khai.
+                        // Test Service van chi cho phep cac endpoint GET tuong ung.
+                        .requestMatchers(
+                                "/api/v1/public/tests",
+                                "/api/v1/public/tests/**"
+                        ).permitAll()
+
+                        // Proxy sang Test Service: cac thao tac quan ly bai thi
+                        // va lich su lam bai deu can Access Token.
+                        .requestMatchers(
+                                "/api/v1/tests",
+                                "/api/v1/tests/**",
+                                "/api/v1/attempts",
+                                "/api/v1/attempts/**"
+                        ).authenticated()
+
                         // Proxy sang Study Service. Van phai xac thuc: Study
                         // Service tu kiem tra lai token qua /auth/me, nhung
                         // chan o day som hon va tra 401 dung dinh dang.
