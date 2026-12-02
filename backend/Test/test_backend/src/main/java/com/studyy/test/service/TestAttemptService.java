@@ -553,7 +553,7 @@ public class TestAttemptService {
     ) {
 
         return studyTestRepository
-                .findByIdAndDeletedAtIsNull(
+                .findByIdAndDeletedAtIsNullForUpdate(
                         testId
                 )
                 .filter(
