@@ -16,6 +16,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -136,7 +137,7 @@ class TestAttemptConcurrencyIntegrationTest {
     private StudyTest createPublishedTestWithOneQuestion() {
         StudyTest test = new StudyTest();
         test.setOwnerUserId(70001L);
-        test.setCode("CONC" + System.nanoTime());
+        test.setCode("C" + UUID.randomUUID().toString().replace("-", "").substring(0, 15));
         test.setTitle("Concurrency integration test");
         test.setDescription("Test fixture");
         test.setDurationSeconds(600);
