@@ -1,5 +1,6 @@
 package com.studyy.test.controller;
 
+import com.studyy.test.dto.ApiResponse;
 import com.studyy.test.dto.request.SaveAnswerRequest;
 import com.studyy.test.dto.response.AttemptAnswerResponse;
 import com.studyy.test.dto.response.AttemptResultResponse;
@@ -28,16 +29,8 @@ public class TestAttemptController {
         this.attemptService = attemptService;
     }
 
-    /*
-     * =========================================================
-     * START / RESUME ATTEMPT
-     * =========================================================
-     */
-
-    @PostMapping(
-            "/tests/{testId}/attempts"
-    )
-    public ResponseEntity<AttemptStartResponse> startAttempt(
+    @PostMapping("/tests/{testId}/attempts")
+    public ResponseEntity<ApiResponse<AttemptStartResponse>> startAttempt(
 
             @PathVariable
             Long testId,
@@ -54,19 +47,11 @@ public class TestAttemptController {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(response);
+                .body(ApiResponse.success("Bắt đầu bài kiểm tra thành công", response));
     }
 
-    /*
-     * =========================================================
-     * SAVE / CHANGE ANSWER
-     * =========================================================
-     */
-
-    @PutMapping(
-            "/attempts/{attemptId}/answer"
-    )
-    public AttemptAnswerResponse saveAnswer(
+    @PutMapping("/attempts/{attemptId}/answer")
+    public ApiResponse<AttemptAnswerResponse> saveAnswer(
 
             @PathVariable
             Long attemptId,
@@ -79,23 +64,18 @@ public class TestAttemptController {
             SaveAnswerRequest request
     ) {
 
-        return attemptService.saveAnswer(
-                attemptId,
-                user.userId(),
-                request
+        return ApiResponse.success(
+                "Lưu câu trả lời thành công",
+                attemptService.saveAnswer(
+                        attemptId,
+                        user.userId(),
+                        request
+                )
         );
     }
 
-    /*
-     * =========================================================
-     * SUBMIT ATTEMPT
-     * =========================================================
-     */
-
-    @PostMapping(
-            "/attempts/{attemptId}/submit"
-    )
-    public AttemptResultResponse submitAttempt(
+    @PostMapping("/attempts/{attemptId}/submit")
+    public ApiResponse<AttemptResultResponse> submitAttempt(
 
             @PathVariable
             Long attemptId,
@@ -104,22 +84,17 @@ public class TestAttemptController {
             AuthenticatedUser user
     ) {
 
-        return attemptService.submitAttempt(
-                attemptId,
-                user.userId()
+        return ApiResponse.success(
+                "Nộp bài kiểm tra thành công",
+                attemptService.submitAttempt(
+                        attemptId,
+                        user.userId()
+                )
         );
     }
 
-    /*
-     * =========================================================
-     * GET RESULT
-     * =========================================================
-     */
-
-    @GetMapping(
-            "/attempts/{attemptId}/result"
-    )
-    public AttemptResultResponse getResult(
+    @GetMapping("/attempts/{attemptId}/result")
+    public ApiResponse<AttemptResultResponse> getResult(
 
             @PathVariable
             Long attemptId,
@@ -128,9 +103,12 @@ public class TestAttemptController {
             AuthenticatedUser user
     ) {
 
-        return attemptService.getResult(
-                attemptId,
-                user.userId()
+        return ApiResponse.success(
+                "Lấy kết quả bài kiểm tra thành công",
+                attemptService.getResult(
+                        attemptId,
+                        user.userId()
+                )
         );
     }
 }
