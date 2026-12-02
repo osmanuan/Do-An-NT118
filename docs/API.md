@@ -869,7 +869,7 @@ Bản release ký bằng keystore khác nên phải thêm origin tương ứng.
    `com.doan.studyy`, SHA-256 chứng chỉ ký và quan hệ
    `delegate_permission/common.get_login_creds`. Không có file này, Credential
    Manager từ chối ngay trên thiết bị.
-3. Chạy `database/migrate_v7_passkeys.sql` bằng role `studyy_app`.
+3. Bảng `passkey_credentials` đã có sẵn trong `database/schema.sql`.
 4. Kho challenge nằm **trong bộ nhớ** của tiến trình: đúng với một instance (VPS hiện
    tại). Chạy nhiều instance phải chuyển sang Redis hoặc bảng DB; khởi động lại server
    chỉ làm người dùng phải thử lại.

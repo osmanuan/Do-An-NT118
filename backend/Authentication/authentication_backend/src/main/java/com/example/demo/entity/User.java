@@ -29,7 +29,7 @@ public class User {
     /**
      * Email Google da xac minh, hoac email nguoi dung nhap khi dang ky.
      * Tu v5 day la dinh danh dang nhap thu hai (unique, khong phan biet
-     * hoa/thuong); xem migrate_v5_email.sql.
+     * hoa/thuong); xem database/schema.sql.
      */
     @Column(name = "email", length = 255)
     private String email;

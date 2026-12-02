@@ -23,7 +23,7 @@ public class GoogleJwksProvider {
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(8);
 
-    private final HttpClient httpClient;
+    private volatile HttpClient httpClient;
     private final URI jwksUri;
 
     public GoogleJwksProvider(
@@ -31,10 +31,30 @@ public class GoogleJwksProvider {
             String jwksUri
     ) {
         this.jwksUri = URI.create(jwksUri);
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(CONNECT_TIMEOUT)
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .build();
+    }
+
+    /**
+     * Khoi tao HttpClient khi that su can tai JWKS, khong lam hong startup
+     * cua service neu moi truong chay khong cho phep Java mo kenh loopback.
+     */
+    private HttpClient httpClient() {
+
+        HttpClient client = httpClient;
+
+        if (client != null) {
+            return client;
+        }
+
+        synchronized (this) {
+            if (httpClient == null) {
+                httpClient = HttpClient.newBuilder()
+                        .connectTimeout(CONNECT_TIMEOUT)
+                        .followRedirects(HttpClient.Redirect.NORMAL)
+                        .build();
+            }
+
+            return httpClient;
+        }
     }
 
     /**
@@ -51,7 +71,7 @@ public class GoogleJwksProvider {
                 .build();
 
         try {
-            HttpResponse<String> response = httpClient.send(
+            HttpResponse<String> response = httpClient().send(
                     request,
                     HttpResponse.BodyHandlers.ofString()
             );

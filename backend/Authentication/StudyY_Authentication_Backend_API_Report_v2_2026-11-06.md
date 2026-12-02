@@ -431,8 +431,9 @@ JWT vẫn có `exp` sau Logout/Change/Reset, nhưng JWT Filter tra trạng thái
 | Bảng | Các trường tiêu biểu | Vai trò |
 |---|---|---|
 | `users` | `id`, `phone_number`, `password_hash`, `first_name`, `last_name`, `phone_verified`, `created_at` | Tài khoản và trạng thái xác minh |
-| `auth_sessions` | `id`, `user_id`, `expires_at`, `revoked_at` | Quản lý phiên đăng nhập, thu hồi |
-| `refresh_tokens` | `id`, `session_id`, `token_hash`, `created_at`, `expires_at`, `revoked_at` | Token rotation và hết hạn |
+| `auth_sessions` | `id`, `user_id`, `refresh_token_hash`, `created_at`, `expires_at`, `revoked_at` | Quản lý phiên đăng nhập, thu hồi, token rotation |
+| `recovery_codes` | `id`, `user_id`, `code_hash`, `used_at`, `created_at` | Mã khôi phục dùng một lần |
+| `passkey_credentials` | `id`, `user_id`, `credential_id`, `public_key`, `sign_count`, ... | Khoá WebAuthn (v7) |
 | `otp_challenges` | `id` UUID, `user_id`, `phone_number`, `purpose`, `otp_hash`, `created_at`, `expires_at`, `verified_at`, `attempt_count` | OTP đăng ký/khôi phục mật khẩu |
 | `password_reset_tokens` | Chưa được cung cấp cấu trúc cột | Bảng có FK đến User; luồng Reset Password đã viết hiện dùng `otp_challenges`, **không khẳng định bảng này được sử dụng** |
 
@@ -454,9 +455,15 @@ FK đã đối chiếu khi chuẩn bị Delete Account:
 | `auth_sessions` | `users` | CASCADE |
 | `otp_challenges` | `users` | CASCADE |
 | `password_reset_tokens` | `users` | CASCADE |
-| `refresh_tokens` | `auth_sessions` | CASCADE |
+| `password_reset_tokens` | `users` | CASCADE |
 
-**Hệ quả:** xóa một User sẽ kéo theo xóa các AuthSession, Refresh Token qua AuthSession, OTP và Password Reset Token được liên kết. Chỉ xác nhận những FK trong phạm vi câu SQL đã chạy; dữ liệu học tập, hồ sơ, nội dung do người dùng tạo hoặc các bảng ngoài phạm vi cần được thiết kế chính sách riêng.
+> **Cập nhật (v8):** bảng `refresh_tokens` đã bị bỏ. Refresh token hiện lưu dưới dạng
+> SHA-256 hex trong `auth_sessions.refresh_token_hash` (UNIQUE, NOT NULL) và được
+> xoay tại chỗ trên cùng một row. Xem
+> `StudyY_Authentication_Refactor_6_to_5_Tables.md`.
+
+**Hệ quả:** xóa một User sẽ kéo theo xóa các AuthSession (kèm refresh token hiện hành),
+OTP và Password Reset Token được liên kết. Chỉ xác nhận những FK trong phạm vi câu SQL đã chạy; dữ liệu học tập, hồ sơ, nội dung do người dùng tạo hoặc các bảng ngoài phạm vi cần được thiết kế chính sách riêng.
 
 ---
 

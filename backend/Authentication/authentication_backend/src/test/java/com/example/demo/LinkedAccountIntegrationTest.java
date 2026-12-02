@@ -254,6 +254,10 @@ class LinkedAccountIntegrationTest {
         com.example.demo.entity.AuthSession session =
                 new com.example.demo.entity.AuthSession();
         session.setUser(user);
+        // Gia tri 64 ky tu hex, dung dinh dang SHA-256 cua cot that.
+        session.setRefreshTokenHash(
+                String.format("%064x", user.getId())
+        );
         session.setExpiresAt(java.time.OffsetDateTime.now().plusDays(1));
         session = authSessionRepository.saveAndFlush(session);
 

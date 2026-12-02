@@ -69,7 +69,9 @@ PY
 echo "=== 1. Register ==="
 code=$(status POST /api/v1/auth/register "{
   \"lastName\": \"Nguyen\", \"firstName\": \"An\",
-  \"phoneNumber\": \"$PHONE\", \"password\": \"$PASSWORD\",
+  \"phoneNumber\": \"$PHONE\",
+  \"email\": \"smoke-$PHONE@example.com\",
+  \"password\": \"$PASSWORD\",
   \"confirmPassword\": \"$PASSWORD\", \"acceptedTerms\": true
 }")
 if [ "$code" = "201" ]; then
@@ -155,12 +157,30 @@ if [ -n "${SECRET:-}" ] && [ "$SECRET" != "None" ]; then
 fi
 
 echo "=== 8. Change password ==="
+# Buoc 7 chi doi mat khau khi co SECRET. Khong co SECRET thi mat khau
+# hien tai van la $PASSWORD, nen phai xac dinh dung gia tri dang dung
+# thay vi luon gia dinh la $NEW_PASSWORD.
+if [ -n "${SECRET:-}" ] && [ "$SECRET" != "None" ]; then
+    CUR="$NEW_PASSWORD"
+    TARGET="$PASSWORD"
+else
+    CUR="$PASSWORD"
+    TARGET="$NEW_PASSWORD"
+fi
+
 code=$(status POST /api/v1/auth/password/change "{
-  \"currentPassword\": \"$NEW_PASSWORD\",
-  \"newPassword\": \"$PASSWORD\",
-  \"confirmPassword\": \"$PASSWORD\"
+  \"currentPassword\": \"$CUR\",
+  \"newPassword\": \"$TARGET\",
+  \"confirmPassword\": \"$TARGET\"
 }" "$ACCESS")
 check "password/change" 200 "$code"
+
+# Doi mat khau thu hoi toan bo phien cu (dung thiet ke), nen phai
+# dang nhap lai de co token cho buoc logout.
+code=$(status POST /api/v1/auth/login "{\"phoneNumber\": \"$PHONE\", \"password\": \"$TARGET\"}")
+check "login sau doi mat khau" 200 "$code"
+ACCESS=$(json_field "['data']['accessToken']")
+NEW_REFRESH=$(json_field "['data']['refreshToken']")
 
 echo "=== 9. Logout ==="
 code=$(status POST /api/v1/auth/logout "{\"refreshToken\": \"$NEW_REFRESH\"}")

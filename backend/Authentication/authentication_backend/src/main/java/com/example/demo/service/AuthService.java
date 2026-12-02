@@ -9,13 +9,10 @@ import com.example.demo.dto.UpdateProfileRequest;
 import com.example.demo.dto.UserProfileResponse;
 
 import com.example.demo.entity.AuthSession;
-import com.example.demo.entity.RefreshToken;
-
 import com.example.demo.entity.User;
 
 import com.example.demo.repository.UserRepository;
 import com.example.demo.repository.AuthSessionRepository;
-import com.example.demo.repository.RefreshTokenRepository;
 
 import com.example.demo.exception.AccountLockedException;
 import com.example.demo.exception.InvalidCredentialsException;
@@ -42,7 +39,6 @@ public class AuthService {
     private final JwtService jwtService;
 
     private final AuthSessionRepository authSessionRepository;
-    private final RefreshTokenRepository refreshTokenRepository;
     private final RefreshTokenService refreshTokenService;
     private final TotpService totpService;
     private final TotpEnrollmentService totpEnrollmentService;
@@ -51,7 +47,6 @@ public class AuthService {
             UserRepository userRepository,
             JwtService jwtService,
             AuthSessionRepository authSessionRepository,
-            RefreshTokenRepository refreshTokenRepository,
             RefreshTokenService refreshTokenService,
             TotpService totpService,
             TotpEnrollmentService totpEnrollmentService
@@ -60,7 +55,6 @@ public class AuthService {
         this.jwtService = jwtService;
 
         this.authSessionRepository = authSessionRepository;
-        this.refreshTokenRepository = refreshTokenRepository;
         this.refreshTokenService = refreshTokenService;
         this.totpService = totpService;
         this.totpEnrollmentService = totpEnrollmentService;
@@ -179,29 +173,19 @@ public class AuthService {
         OffsetDateTime now =
                 OffsetDateTime.now(ZoneOffset.UTC);
 
-        // Tạo phiên đăng nhập
-        AuthSession session = new AuthSession();
-
-        session.setUser(user);
-        session.setExpiresAt(now.plusDays(7));
-
-        AuthSession savedSession =
-                authSessionRepository.save(session);
-
         String refreshToken =
                 refreshTokenService.generateRefreshToken();
 
         String tokenHash =
                 refreshTokenService.hashRefreshToken(refreshToken);
 
-        // Tạo bản ghi Refresh Token
-        RefreshToken tokenEntity = new RefreshToken();
+        AuthSession session = new AuthSession();
+        session.setUser(user);
+        session.setRefreshTokenHash(tokenHash);
+        session.setExpiresAt(now.plusDays(7));
 
-        tokenEntity.setSession(savedSession);
-        tokenEntity.setTokenHash(tokenHash);
-        tokenEntity.setExpiresAt(now.plusDays(7));
-
-        refreshTokenRepository.save(tokenEntity);
+        AuthSession savedSession =
+                authSessionRepository.save(session);
 
         String accessToken =
                 jwtService.generateAccessToken(
@@ -288,9 +272,8 @@ public class AuthService {
         String tokenHash = refreshTokenService
                 .hashRefreshToken(request.refreshToken());
 
-        // Tìm token trong PostgreSQL
-        RefreshToken oldToken = refreshTokenRepository
-                .findByTokenHash(tokenHash)
+        AuthSession session = authSessionRepository
+                .findByRefreshTokenHash(tokenHash)
                 .orElseThrow(() -> new InvalidRefreshTokenException(
                         "Refresh Token không hợp lệ hoặc đã hết hạn"
                 ));
@@ -298,11 +281,7 @@ public class AuthService {
         OffsetDateTime now =
                 OffsetDateTime.now(ZoneOffset.UTC);
 
-        AuthSession session = oldToken.getSession();
-
-        if (oldToken.getRevokedAt() != null
-                || !now.isBefore(oldToken.getExpiresAt())
-                || session.getRevokedAt() != null
+        if (session.getRevokedAt() != null
                 || !now.isBefore(session.getExpiresAt())) {
 
             throw new InvalidRefreshTokenException(
@@ -316,27 +295,16 @@ public class AuthService {
             );
         }
 
-        //  Thu hồi Refresh Token cũ
-        oldToken.setRevokedAt(now);
-
-        // Gia hạn phiên đăng nhập
         OffsetDateTime newExpiration = now.plusDays(7);
-        session.setExpiresAt(newExpiration);
-
         String newRefreshToken =
                 refreshTokenService.generateRefreshToken();
 
-        RefreshToken newToken = new RefreshToken();
-
-        newToken.setSession(session);
-        newToken.setTokenHash(
-                refreshTokenService.hashRefreshToken(
-                        newRefreshToken
-                )
+        session.setRefreshTokenHash(
+                refreshTokenService.hashRefreshToken(newRefreshToken)
         );
-        newToken.setExpiresAt(newExpiration);
+        session.setExpiresAt(newExpiration);
 
-        refreshTokenRepository.save(newToken);
+        authSessionRepository.save(session);
 
         //  Cấp Access Token mới
         String newAccessToken =
@@ -345,7 +313,7 @@ public class AuthService {
                         session.getId()
                 );
 
-                return new LoginResponse(
+        return new LoginResponse(
                 newAccessToken,
                 newRefreshToken,
                 "Bearer",
@@ -359,8 +327,8 @@ public class AuthService {
         String tokenHash = refreshTokenService
                 .hashRefreshToken(request.refreshToken());
 
-        RefreshToken token = refreshTokenRepository
-                .findByTokenHash(tokenHash)
+        AuthSession session = authSessionRepository
+                .findByRefreshTokenHash(tokenHash)
                 .orElseThrow(() -> new InvalidRefreshTokenException(
                         "Refresh Token không hợp lệ hoặc đã hết hạn"
                 ));
@@ -368,20 +336,14 @@ public class AuthService {
         OffsetDateTime now =
                 OffsetDateTime.now(ZoneOffset.UTC);
 
-        AuthSession session = token.getSession();
-        if (token.getRevokedAt() != null
-                || !now.isBefore(token.getExpiresAt())
-                || session.getRevokedAt() != null
+        if (session.getRevokedAt() != null
                 || !now.isBefore(session.getExpiresAt())) {
 
             throw new InvalidRefreshTokenException(
                     "Refresh Token không hợp lệ hoặc đã hết hạn"
             );
         }
-        // Thu hồi Refresh Token
-        token.setRevokedAt(now);
 
-        // Thu hồi phiên đăng nhập
         session.setRevokedAt(now);
     }
 

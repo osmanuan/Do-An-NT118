@@ -378,7 +378,7 @@ public class GoogleAuthService {
         User user = new User();
 
         // Tai khoan Google khong co mat khau. Cot password_hash
-        // duoc phep NULL tu migrate_v4_google.sql.
+        // duoc phep NULL (xem database/schema.sql).
         user.setPasswordHash(null);
 
         user.setGoogleSub(identity.subject());

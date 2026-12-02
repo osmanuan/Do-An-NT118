@@ -5,7 +5,6 @@ import com.example.demo.entity.User;
 import com.example.demo.repository.AuthSessionRepository;
 import com.example.demo.repository.PasskeyCredentialRepository;
 import com.example.demo.repository.RecoveryCodeRepository;
-import com.example.demo.repository.RefreshTokenRepository;
 import com.example.demo.repository.UserRepository;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -17,7 +16,6 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final AuthSessionRepository authSessionRepository;
-    private final RefreshTokenRepository refreshTokenRepository;
     private final RecoveryCodeRepository recoveryCodeRepository;
     private final PasskeyCredentialRepository passkeyCredentialRepository;
 
@@ -27,13 +25,11 @@ public class UserService {
     public UserService(
             UserRepository userRepository,
             AuthSessionRepository authSessionRepository,
-            RefreshTokenRepository refreshTokenRepository,
             RecoveryCodeRepository recoveryCodeRepository,
             PasskeyCredentialRepository passkeyCredentialRepository
     ) {
         this.userRepository = userRepository;
         this.authSessionRepository = authSessionRepository;
-        this.refreshTokenRepository = refreshTokenRepository;
         this.recoveryCodeRepository = recoveryCodeRepository;
         this.passkeyCredentialRepository = passkeyCredentialRepository;
     }
@@ -69,7 +65,6 @@ public class UserService {
 
         // Xóa tường minh theo thứ tự phụ thuộc để không phụ thuộc
         // vào ON DELETE CASCADE của từng loại database.
-        refreshTokenRepository.deleteAllByUserId(userId);
         authSessionRepository.deleteAllByUserId(userId);
         recoveryCodeRepository.deleteAllByUser_Id(userId);
         passkeyCredentialRepository.deleteAllByUser_Id(userId);

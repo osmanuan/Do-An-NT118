@@ -1,5 +1,5 @@
 -- ==============================================================
--- StudyY Authentication Backend - Database schema (v4, TOTP + Google)
+-- StudyY Authentication Backend - Database schema (v8, TOTP + Google + passkeys)
 -- Target: PostgreSQL 16
 --
 -- v2 thay the OTP qua SMS bang TOTP (RFC 6238) de tuong thich
@@ -107,6 +107,9 @@ CREATE TABLE IF NOT EXISTS auth_sessions (
 
     user_id BIGINT NOT NULL,
 
+    -- SHA-256 hex cua refresh token, khong luu gia tri goc
+    refresh_token_hash VARCHAR(64) NOT NULL UNIQUE,
+
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     expires_at TIMESTAMPTZ NOT NULL,
@@ -128,34 +131,6 @@ CREATE INDEX IF NOT EXISTS idx_auth_sessions_user
 CREATE INDEX IF NOT EXISTS idx_auth_sessions_active
     ON auth_sessions (user_id, expires_at)
     WHERE revoked_at IS NULL;
-
-
-CREATE TABLE IF NOT EXISTS refresh_tokens (
-    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-
-    session_id BIGINT NOT NULL,
-
-    -- SHA-256 hex cua token, khong luu gia tri goc
-    token_hash VARCHAR(64) NOT NULL UNIQUE,
-
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    expires_at TIMESTAMPTZ NOT NULL,
-
-    revoked_at TIMESTAMPTZ,
-
-    CONSTRAINT fk_refresh_tokens_session
-        FOREIGN KEY (session_id)
-        REFERENCES auth_sessions(id)
-        ON DELETE CASCADE,
-
-    CONSTRAINT chk_refresh_token_expiry
-        CHECK (expires_at > created_at)
-);
-
-CREATE INDEX IF NOT EXISTS idx_refresh_tokens_session
-    ON refresh_tokens (session_id);
-
 
 -- ==============================================================
 -- Ma khoi phuc (recovery codes): chi dung khi nguoi dung mat

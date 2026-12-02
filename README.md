@@ -246,7 +246,7 @@ Màn đăng nhập của app dùng nút "Đăng nhập bằng mã khóa" thay ch
 tạo mã khóa trong **Hồ sơ → Mã khóa** sau khi đăng nhập bằng mật khẩu. Tính năng **tắt
 (503)** cho đến khi cấu hình đủ:
 
-1. Chạy `database/migrate_v7_passkeys.sql` bằng role `studyy_app`.
+1. Bảng `passkey_credentials` đã có sẵn trong `database/schema.sql`.
 2. Đặt trong `.env` / `application.properties`: `PASSKEY_RP_ID` (domain bạn kiểm soát,
    không dùng IP hay `10.0.2.2`) và `PASSKEY_ORIGINS`, ví dụ
    `android:apk-key-hash:IDyoG8CCIYDva2aCpHK0vatgfmEsxErPxTMhA_AhFRc` (bản debug; bản release
@@ -259,21 +259,15 @@ tạo mã khóa trong **Hồ sơ → Mã khóa** sau khi đăng nhập bằng m�
 Kho challenge nằm trong bộ nhớ, chỉ đúng khi chạy một instance. Chi tiết ở
 [`docs/API.md`](docs/API.md) mục 3.1.1.
 
-### Chạy migration
+### Khởi tạo database
 
-Các file trong `backend/Authentication/authentication_backend/database/` phải chạy
-**bằng role `studyy_app`, không phải `postgres`** — nếu chạy bằng `postgres`, các
-bảng mới thuộc sở hữu của `postgres` và ứng dụng sẽ nhận
-`permission denied for table ...`:
+Chỉ có một file `backend/Authentication/authentication_backend/database/schema.sql`
+(5 bảng). Chạy **bằng role `studyy_app`, không phải `postgres`**, nếu không bảng sẽ
+thuộc `postgres` và ứng dụng nhận `permission denied for table ...`:
 
 ```bash
-su - postgres -c "psql -d studyy_dtb -f /root/migrate_v4_google.sql"   # SAI
-psql -U studyy_app -d studyy_dtb -f /root/migrate_v4_google.sql        # ĐÚNG
+psql -U studyy_app -d studyy_dtb -f schema.sql
 ```
-
-`migrate_v4_google.sql` làm `users.phone_number` cho phép `NULL`, thêm
-`google_sub`/`email`/`avatar_url`, unique index bộ phận trên `google_sub` và ràng
-buộc `chk_user_has_identity`.
 
 Xem log và trạng thái:
 

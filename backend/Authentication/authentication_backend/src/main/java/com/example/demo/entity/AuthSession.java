@@ -15,6 +15,10 @@ public class AuthSession {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @Column(name = "refresh_token_hash",
+            nullable = false, unique = true, length = 64)
+    private String refreshTokenHash;
+
     @Column(name = "created_at",
             nullable = false,
             updatable = false)
@@ -46,6 +50,14 @@ public class AuthSession {
 
     public void setUser(User user) {
         this.user = user;
+    }
+
+    public String getRefreshTokenHash() {
+        return refreshTokenHash;
+    }
+
+    public void setRefreshTokenHash(String refreshTokenHash) {
+        this.refreshTokenHash = refreshTokenHash;
     }
 
     public OffsetDateTime getCreatedAt() {

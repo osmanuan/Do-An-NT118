@@ -9,7 +9,7 @@
 #   1. backup jar hien tai
 #   2. cai jar moi (giu 3 ban gan nhat)
 #   3. restart systemd unit
-#   4. doi health check toi da 90s
+#   4. doi health check toi da 90s (GET /api/v1/health)
 #   5. tu rollback neu that bai
 # ==============================================================
 
@@ -18,7 +18,7 @@ set -euo pipefail
 NEW_JAR="${1:-}"
 APP_DIR=/opt/studyy
 UNIT=studyy-auth
-HEALTH_URL=http://127.0.0.1:8081/api/v1/auth/login
+HEALTH_URL=http://127.0.0.1:8081/api/v1/health
 KEEP_RELEASES=3
 
 if [ "$(id -u)" -ne 0 ]; then
@@ -60,12 +60,10 @@ log "5. Health check (toi da 90s)"
 HEALTHY=0
 for i in $(seq 1 30); do
     CODE=$(curl -s -o /dev/null -w '%{http_code}' \
-        -X POST "$HEALTH_URL" \
-        -H 'Content-Type: application/json' \
-        -d '{}' || true)
+        "$HEALTH_URL" || true)
 
-    # 400 = app song va validation dang chay
-    if [ "$CODE" = "400" ] || [ "$CODE" = "401" ]; then
+    # 200 = endpoint health tra ve thanh cong
+    if [ "$CODE" = "200" ]; then
         HEALTHY=1
         echo "OK sau ${i}x3s (HTTP $CODE)"
         break
