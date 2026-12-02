@@ -20,6 +20,28 @@ public class GlobalExceptionHandler {
 
     /*
      * =========================================================
+     * 503 - DEPENDENCY UNAVAILABLE
+     * =========================================================
+     */
+
+    @ExceptionHandler(
+            AuthServiceUnavailableException.class
+    )
+    public ResponseEntity<ApiErrorResponse> handleAuthServiceUnavailable(
+            AuthServiceUnavailableException exception
+    ) {
+
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(
+                        ApiErrorResponse.of(
+                                "Dịch vụ xác thực tạm thời không khả dụng"
+                        )
+                );
+    }
+
+    /*
+     * =========================================================
      * 404 - NOT FOUND
      * =========================================================
      */
