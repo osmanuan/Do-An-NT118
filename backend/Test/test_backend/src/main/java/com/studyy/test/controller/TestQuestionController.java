@@ -1,5 +1,6 @@
 package com.studyy.test.controller;
 
+import com.studyy.test.dto.ApiResponse;
 import com.studyy.test.dto.request.CreateOptionRequest;
 import com.studyy.test.dto.request.CreateQuestionRequest;
 import com.studyy.test.dto.request.UpdateOptionRequest;
@@ -32,14 +33,8 @@ public class TestQuestionController {
         this.questionService = questionService;
     }
 
-    /*
-     * =========================================================
-     * GET QUESTIONS FOR OWNER
-     * =========================================================
-     */
-
     @GetMapping
-    public List<QuestionResponse> getQuestions(
+    public ApiResponse<List<QuestionResponse>> getQuestions(
 
             @PathVariable
             Long testId,
@@ -48,21 +43,17 @@ public class TestQuestionController {
             AuthenticatedUser user
     ) {
 
-        return questionService
-                .getQuestionsForOwner(
+        return ApiResponse.success(
+                "Lấy danh sách câu hỏi thành công",
+                questionService.getQuestionsForOwner(
                         testId,
                         user.userId()
-                );
+                )
+        );
     }
 
-    /*
-     * =========================================================
-     * ADD QUESTION
-     * =========================================================
-     */
-
     @PostMapping
-    public ResponseEntity<QuestionResponse> addQuestion(
+    public ResponseEntity<ApiResponse<QuestionResponse>> addQuestion(
 
             @PathVariable
             Long testId,
@@ -84,17 +75,11 @@ public class TestQuestionController {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(response);
+                .body(ApiResponse.success("Thêm câu hỏi thành công", response));
     }
 
-    /*
-     * =========================================================
-     * UPDATE QUESTION
-     * =========================================================
-     */
-
     @PatchMapping("/{questionId}")
-    public QuestionResponse updateQuestion(
+    public ApiResponse<QuestionResponse> updateQuestion(
 
             @PathVariable
             Long testId,
@@ -110,19 +95,16 @@ public class TestQuestionController {
             UpdateQuestionRequest request
     ) {
 
-        return questionService.updateQuestion(
-                testId,
-                questionId,
-                user.userId(),
-                request
+        return ApiResponse.success(
+                "Cập nhật câu hỏi thành công",
+                questionService.updateQuestion(
+                        testId,
+                        questionId,
+                        user.userId(),
+                        request
+                )
         );
     }
-
-    /*
-     * =========================================================
-     * DELETE QUESTION
-     * =========================================================
-     */
 
     @DeleteMapping("/{questionId}")
     public ResponseEntity<Void> deleteQuestion(
@@ -148,14 +130,8 @@ public class TestQuestionController {
                 .build();
     }
 
-    /*
-     * =========================================================
-     * ADD OPTION
-     * =========================================================
-     */
-
     @PostMapping("/{questionId}/options")
-    public ResponseEntity<OptionResponse> addOption(
+    public ResponseEntity<ApiResponse<OptionResponse>> addOption(
 
             @PathVariable
             Long testId,
@@ -181,19 +157,11 @@ public class TestQuestionController {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(response);
+                .body(ApiResponse.success("Thêm đáp án thành công", response));
     }
 
-    /*
-     * =========================================================
-     * UPDATE OPTION
-     * =========================================================
-     */
-
-    @PatchMapping(
-            "/{questionId}/options/{optionId}"
-    )
-    public OptionResponse updateOption(
+    @PatchMapping("/{questionId}/options/{optionId}")
+    public ApiResponse<OptionResponse> updateOption(
 
             @PathVariable
             Long testId,
@@ -212,24 +180,19 @@ public class TestQuestionController {
             UpdateOptionRequest request
     ) {
 
-        return questionService.updateOption(
-                testId,
-                questionId,
-                optionId,
-                user.userId(),
-                request
+        return ApiResponse.success(
+                "Cập nhật đáp án thành công",
+                questionService.updateOption(
+                        testId,
+                        questionId,
+                        optionId,
+                        user.userId(),
+                        request
+                )
         );
     }
 
-    /*
-     * =========================================================
-     * DELETE OPTION
-     * =========================================================
-     */
-
-    @DeleteMapping(
-            "/{questionId}/options/{optionId}"
-    )
+    @DeleteMapping("/{questionId}/options/{optionId}")
     public ResponseEntity<Void> deleteOption(
 
             @PathVariable
