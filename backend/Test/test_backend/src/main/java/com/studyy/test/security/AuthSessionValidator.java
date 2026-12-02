@@ -1,18 +1,15 @@
+
 package com.studyy.test.security;
 
 import com.studyy.test.exception.AuthServiceUnavailableException;
 
 import org.springframework.beans.factory.annotation.Value;
-
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
 @Component
 public class AuthSessionValidator {
@@ -21,93 +18,77 @@ public class AuthSessionValidator {
 
     public AuthSessionValidator(
             @Value("${app.auth.base-url}")
-            String authBaseUrl
+            String authBaseUrl,
+
+            @Value("${app.auth.connect-timeout-ms:2000}")
+            int connectTimeoutMs,
+
+            @Value("${app.auth.read-timeout-ms:3000}")
+            int readTimeoutMs
     ) {
 
-        this.restClient =
-                RestClient
-                        .builder()
-                        .baseUrl(authBaseUrl)
-                        .build();
+        if (connectTimeoutMs <= 0 || readTimeoutMs <= 0) {
+            throw new IllegalArgumentException(
+                    "Auth timeout phải lớn hơn 0"
+            );
+        }
+
+        SimpleClientHttpRequestFactory requestFactory =
+                new SimpleClientHttpRequestFactory();
+
+        requestFactory.setConnectTimeout(connectTimeoutMs);
+        requestFactory.setReadTimeout(readTimeoutMs);
+
+        this.restClient = RestClient.builder()
+                .baseUrl(authBaseUrl)
+                .requestFactory(requestFactory)
+                .build();
     }
 
-    /*
-     * =========================================================
-     * VALIDATE AUTH SESSION
-     * =========================================================
+    /**
+     * Kiểm tra Access Token có còn session hợp lệ trong Auth hay không.
      *
-     * JWT hợp lệ chưa đủ.
+     * Auth trả 2xx:
+     *      Session hợp lệ.
      *
-     * Ta gọi Auth Service:
+     * Auth trả 401/403:
+     *      Token/session không còn hợp lệ.
      *
-     * GET /api/v1/auth/me
-     *
-     * với chính Bearer Access Token.
-     *
-     * Nếu Auth trả 2xx:
-     *      session vẫn active.
-     *
-     * Nếu Auth trả 401 / 403:
-     *      token/session không còn hợp lệ.
-     *
-     * Nếu Auth Service bị down:
-     *      trả lỗi dependency riêng.
+     * Auth trả lỗi khác hoặc không kết nối được:
+     *      Auth Service không khả dụng.
      */
-
-    public boolean isSessionActive(
-            String accessToken
-    ) {
+    public boolean isSessionActive(String accessToken) {
 
         try {
 
             restClient
                     .get()
                     .uri("/api/v1/auth/me")
-                    .header(
-                            HttpHeaders.AUTHORIZATION,
-                            "Bearer " + accessToken
+                    .headers(headers ->
+                            headers.setBearerAuth(accessToken)
                     )
                     .retrieve()
                     .toBodilessEntity();
 
             return true;
 
-        } catch (
-                HttpClientErrorException exception
-        ) {
+        } catch (RestClientResponseException exception) {
 
-            /*
-             * 401:
-             * token/session không hợp lệ.
-             *
-             * 403:
-             * Auth từ chối quyền truy cập.
-             */
-            if (
-                    exception.getStatusCode()
-                            == HttpStatus.UNAUTHORIZED
-                            ||
-                            exception.getStatusCode()
-                                    == HttpStatus.FORBIDDEN
-            ) {
+            int status = exception.getStatusCode().value();
 
+            if (status == 401 || status == 403) {
                 return false;
             }
 
-            throw new AuthServiceUnavailableException();
+            throw new AuthServiceUnavailableException(
+                    exception
+            );
 
-        } catch (
-                HttpServerErrorException
-                |
-                ResourceAccessException exception
-        ) {
+        } catch (RestClientException exception) {
 
-            /*
-             * Auth Service 5xx hoặc không kết nối được.
-             *
-             * Đây không phải lỗi user.
-             */
-            throw new AuthServiceUnavailableException();
+            throw new AuthServiceUnavailableException(
+                    exception
+            );
         }
     }
 }

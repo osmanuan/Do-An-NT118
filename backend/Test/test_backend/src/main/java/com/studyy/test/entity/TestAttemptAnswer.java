@@ -48,19 +48,11 @@ public class TestAttemptAnswer {
             fetch = FetchType.LAZY,
             optional = false
     )
-    @JoinColumns({
-            @JoinColumn(
-                    name = "selected_option_id",
-                    referencedColumnName = "id",
-                    nullable = false
-            ),
-            @JoinColumn(
-                    name = "question_id",
-                    referencedColumnName = "question_id",
-                    insertable = false,
-                    updatable = false
-            )
-    })
+    @JoinColumn(
+            name = "selected_option_id",
+            referencedColumnName = "id",
+            nullable = false
+    )
     private TestQuestionOption selectedOption;
 
     @Column(name = "is_correct")
