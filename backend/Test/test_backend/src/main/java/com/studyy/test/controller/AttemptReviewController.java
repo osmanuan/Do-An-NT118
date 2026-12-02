@@ -1,5 +1,6 @@
 package com.studyy.test.controller;
 
+import com.studyy.test.dto.ApiResponse;
 import com.studyy.test.dto.response.AttemptReviewResponse;
 import com.studyy.test.security.AuthenticatedUser;
 import com.studyy.test.service.AttemptReviewService;
@@ -20,20 +21,8 @@ public class AttemptReviewController {
         this.reviewService = reviewService;
     }
 
-    /*
-     * =========================================================
-     * REVIEW ATTEMPT
-     * =========================================================
-     *
-     * filter:
-     *
-     * all
-     * correct
-     * wrong
-     */
-
     @GetMapping("/{attemptId}/review")
-    public AttemptReviewResponse reviewAttempt(
+    public ApiResponse<AttemptReviewResponse> reviewAttempt(
 
             @PathVariable
             Long attemptId,
@@ -48,9 +37,9 @@ public class AttemptReviewController {
             String filter
     ) {
 
-        return switch (
+        AttemptReviewResponse response = switch (
                 filter.trim().toLowerCase()
-                ) {
+        ) {
 
             case "correct" ->
                     reviewService.reviewCorrect(
@@ -75,5 +64,10 @@ public class AttemptReviewController {
                             "filter chỉ nhận all, correct hoặc wrong"
                     );
         };
+
+        return ApiResponse.success(
+                "Lấy nội dung xem lại bài kiểm tra thành công",
+                response
+        );
     }
 }
