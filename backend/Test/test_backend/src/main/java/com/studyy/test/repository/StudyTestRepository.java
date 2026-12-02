@@ -31,6 +31,12 @@ public interface StudyTestRepository
             Pageable pageable
     );
 
+    Page<StudyTest> findByOwnerUserIdAndStatusAndDeletedAtIsNull(
+            Long ownerUserId,
+            TestStatus status,
+            Pageable pageable
+    );
+
     Page<StudyTest>
     findByStatusAndDeletedAtIsNullAndTitleContainingIgnoreCase(
             TestStatus status,
