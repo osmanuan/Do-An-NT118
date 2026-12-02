@@ -2,6 +2,7 @@ package com.studyy.test.controller;
 
 import com.studyy.test.dto.ApiResponse;
 import com.studyy.test.dto.request.CreateOptionRequest;
+import com.studyy.test.dto.request.BulkCreateQuestionsRequest;
 import com.studyy.test.dto.request.CreateQuestionRequest;
 import com.studyy.test.dto.request.UpdateOptionRequest;
 import com.studyy.test.dto.request.UpdateQuestionRequest;
@@ -76,6 +77,22 @@ public class TestQuestionController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Thêm câu hỏi thành công", response));
+    }
+
+    @PostMapping("/bulk")
+    public ResponseEntity<ApiResponse<List<QuestionResponse>>> addQuestionsBulk(
+            @PathVariable Long testId,
+            @AuthenticationPrincipal AuthenticatedUser user,
+            @Valid @RequestBody BulkCreateQuestionsRequest request
+    ) {
+        List<QuestionResponse> response = questionService.addQuestionsBulk(
+                testId,
+                user.userId(),
+                request
+        );
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Tạo danh sách câu hỏi thành công", response));
     }
 
     @PatchMapping("/{questionId}")

@@ -5,6 +5,7 @@ import com.studyy.test.dto.request.SaveAnswerRequest;
 import com.studyy.test.dto.response.AttemptAnswerResponse;
 import com.studyy.test.dto.response.AttemptResultResponse;
 import com.studyy.test.dto.response.AttemptStartResponse;
+import com.studyy.test.dto.response.AttemptMineItemResponse;
 import com.studyy.test.security.AuthenticatedUser;
 import com.studyy.test.service.TestAttemptService;
 
@@ -12,6 +13,10 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
@@ -27,6 +32,18 @@ public class TestAttemptController {
             TestAttemptService attemptService
     ) {
         this.attemptService = attemptService;
+    }
+
+    @GetMapping("/attempts/mine")
+    public ApiResponse<Page<AttemptMineItemResponse>> getMySubmittedAttempts(
+            @AuthenticationPrincipal AuthenticatedUser user,
+            @PageableDefault(size = 10, sort = "submittedAt", direction = Sort.Direction.DESC)
+            Pageable pageable
+    ) {
+        return ApiResponse.success(
+                "Lấy danh sách bài kiểm tra đã hoàn thành thành công",
+                attemptService.getMySubmittedAttempts(user.userId(), pageable)
+        );
     }
 
     @PostMapping("/tests/{testId}/attempts")

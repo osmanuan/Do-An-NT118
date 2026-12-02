@@ -9,6 +9,8 @@ public record ApiErrorResponse(
 
         String message,
 
+        Object data,
+
         Map<String, String> errors,
 
         Instant timestamp
@@ -21,6 +23,7 @@ public record ApiErrorResponse(
                 false,
                 message,
                 null,
+                null,
                 Instant.now()
         );
     }
@@ -32,6 +35,7 @@ public record ApiErrorResponse(
         return new ApiErrorResponse(
                 false,
                 message,
+                null,
                 errors,
                 Instant.now()
         );
