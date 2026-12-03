@@ -17,16 +17,19 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.doan.studyy.R;
 import com.doan.studyy.core.navigation.NavRoutes;
-import com.doan.studyy.features.test.data.TestSampleData;
-import com.doan.studyy.features.test.data.TestSampleData.Exam;
+import com.doan.studyy.data.model.TestAttemptMineRemote;
+import com.doan.studyy.data.model.TestSummaryRemote;
+import com.doan.studyy.features.test.data.TestSession;
+import com.doan.studyy.features.test.viewmodel.TestFlowViewModel;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 /**
  * Dùng chung cho ba tab Khám phá / Bài của tôi / Đã làm. Cả ba màn cùng inflate
  * {@code s04_test_base_fragment}, trong đó có đủ ba trang tab; mỗi màn chỉ hiện
- * trang của mình và đổ danh sách đề vào đó.
+ * trang của mình và đổ danh sách lấy từ server vào đó.
  */
 final class TestListBinder {
 
@@ -42,11 +45,100 @@ final class TestListBinder {
     private TestListBinder() {
     }
 
-    static void bind(@NonNull Fragment fragment, @NonNull View view, int tab,
-                     @NonNull List<Exam> source) {
+    /** Một dòng trong danh sách. {@code openable} false với đề nháp (chưa có trang chi tiết công khai). */
+    static final class Row {
+        final long testId;
+        final String title;
+        final String subtitle;
+        final String code;
+        final boolean openable;
+
+        Row(long testId, @NonNull String title, @NonNull String subtitle,
+            @NonNull String code, boolean openable) {
+            this.testId = testId;
+            this.title = title;
+            this.subtitle = subtitle;
+            this.code = code;
+            this.openable = openable;
+        }
+    }
+
+    static final class Binder {
+        private final Fragment fragment;
+        private final View view;
+        private final LinearLayout list;
+        private final View empty;
+        private List<Row> rows = new ArrayList<>();
+
+        Binder(Fragment fragment, View view, LinearLayout list, View empty) {
+            this.fragment = fragment;
+            this.view = view;
+            this.list = list;
+            this.empty = empty;
+        }
+
+        void setRows(@NonNull List<Row> value) {
+            rows = value;
+            render();
+        }
+
+        void render() {
+            if (list == null) {
+                return;
+            }
+            EditText search = view.findViewById(R.id.et_test_test_search_2);
+            String q = search == null ? ""
+                    : search.getText().toString().trim().toLowerCase(Locale.ROOT);
+
+            list.removeAllViews();
+            LayoutInflater inflater = LayoutInflater.from(list.getContext());
+            int gap = (int) (8 * list.getResources().getDisplayMetrics().density);
+            int shown = 0;
+
+            for (Row row : rows) {
+                if (!q.isEmpty() && !row.title.toLowerCase(Locale.ROOT).contains(q)) {
+                    continue;
+                }
+                View item = inflater.inflate(R.layout.s04_test_box_item, list, false);
+                ((TextView) item.findViewById(R.id.tv_test_item)).setText(row.title);
+                ((TextView) item.findViewById(R.id.tv_test_item_2)).setText(row.subtitle);
+
+                LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) item.getLayoutParams();
+                lp.bottomMargin = gap;
+                item.setLayoutParams(lp);
+
+                item.setOnClickListener(v -> {
+                    if (!row.openable) {
+                        Toast.makeText(v.getContext(),
+                                "Đề này chưa xuất bản nên chưa xem chi tiết được.",
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    TestSession.select(row.testId);
+                    NavRoutes.navigate(NavHostFragment.findNavController(fragment),
+                            R.id.cl_test_details_root);
+                });
+                View share = item.findViewById(R.id.btn_test_share);
+                if (share != null) {
+                    share.setOnClickListener(v -> Toast.makeText(v.getContext(),
+                            row.code.isEmpty() ? "Đề chưa có mã" : "Mã đề: " + row.code,
+                            Toast.LENGTH_SHORT).show());
+                }
+                list.addView(item);
+                shown++;
+            }
+
+            if (empty != null) {
+                empty.setVisibility(shown == 0 ? View.VISIBLE : View.GONE);
+            }
+        }
+    }
+
+    @NonNull
+    static Binder bind(@NonNull Fragment fragment, @NonNull View view, int tab) {
         ViewGroup content = view.findViewById(R.id.fl_test_content);
         if (content == null || content.getChildCount() <= tab) {
-            return;
+            return new Binder(fragment, view, null, null);
         }
 
         for (int i = 0; i < content.getChildCount(); i++) {
@@ -55,18 +147,9 @@ final class TestListBinder {
         styleTabs(view, tab);
 
         View page = content.getChildAt(tab);
-        LinearLayout list = page.findViewById(R.id.ll_test_list);
-        View empty = page.findViewById(EMPTY_IDS[tab]);
-        if (list == null) {
-            return;
-        }
-
-        Runnable render = () -> {
-            EditText search = view.findViewById(R.id.et_test_test_search_2);
-            String query = search == null ? "" : search.getText().toString();
-            fill(fragment, list, empty, source, query, tab);
-        };
-        render.run();
+        Binder binder = new Binder(fragment, view,
+                page.findViewById(R.id.ll_test_list), page.findViewById(EMPTY_IDS[tab]));
+        binder.render();
 
         EditText search = view.findViewById(R.id.et_test_test_search_2);
         if (search != null) {
@@ -81,10 +164,11 @@ final class TestListBinder {
 
                 @Override
                 public void afterTextChanged(Editable s) {
-                    render.run();
+                    binder.render();
                 }
             });
         }
+        return binder;
     }
 
     private static void styleTabs(@NonNull View view, int selected) {
@@ -102,55 +186,42 @@ final class TestListBinder {
         }
     }
 
-    private static void fill(@NonNull Fragment fragment, @NonNull LinearLayout list,
-                             View empty, @NonNull List<Exam> source, @NonNull String query,
-                             int tab) {
-        list.removeAllViews();
-        String q = query.trim().toLowerCase(Locale.ROOT);
-        LayoutInflater inflater = LayoutInflater.from(list.getContext());
-        int gap = (int) (8 * list.getResources().getDisplayMetrics().density);
-        int shown = 0;
-
-        for (Exam exam : source) {
-            if (!q.isEmpty()
-                    && !exam.title.toLowerCase(Locale.ROOT).contains(q)
-                    && !exam.subject.toLowerCase(Locale.ROOT).contains(q)) {
-                continue;
-            }
-            View item = inflater.inflate(R.layout.s04_test_box_item, list, false);
-            ((TextView) item.findViewById(R.id.tv_test_item)).setText(exam.title);
-            ((TextView) item.findViewById(R.id.tv_test_item_2)).setText(subtitle(exam, tab));
-
-            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) item.getLayoutParams();
-            lp.bottomMargin = gap;
-            item.setLayoutParams(lp);
-
-            item.setOnClickListener(v -> {
-                TestSampleData.select(exam.id);
-                NavRoutes.navigate(NavHostFragment.findNavController(fragment),
-                        R.id.cl_test_details_root);
-            });
-            View share = item.findViewById(R.id.btn_test_share);
-            if (share != null) {
-                share.setOnClickListener(v -> Toast.makeText(v.getContext(),
-                        "Đã sao chép mã đề: " + exam.subject + "-" + exam.id,
-                        Toast.LENGTH_SHORT).show());
-            }
-            list.addView(item);
-            shown++;
-        }
-
-        if (empty != null) {
-            empty.setVisibility(shown == 0 ? View.VISIBLE : View.GONE);
-        }
+    @NonNull
+    static String info(int questionCount, int durationSeconds) {
+        return questionCount + " câu · " + Math.max(1, durationSeconds / 60) + " phút";
     }
 
     @NonNull
-    static String subtitle(@NonNull Exam exam, int tab) {
-        String base = exam.questionCount + " câu · " + exam.minutes + " phút · " + exam.subject;
-        if (tab == COMPLETED && exam.score >= 0) {
-            return "Điểm gần nhất " + exam.score + "% · " + exam.questionCount + " câu";
+    static List<Row> fromTests(@NonNull List<TestSummaryRemote> tests) {
+        List<Row> out = new ArrayList<>();
+        for (TestSummaryRemote t : tests) {
+            boolean published = !TestSummaryRemote.DRAFT.equals(t.getStatus());
+            String subtitle = info(t.getQuestionCount(), t.getDurationSeconds())
+                    + (published ? "" : " · Bản nháp");
+            out.add(new Row(t.getId(), t.getTitle(), subtitle, t.getCode(), published));
         }
-        return base;
+        return out;
+    }
+
+    @NonNull
+    static List<Row> fromAttempts(@NonNull List<TestAttemptMineRemote> attempts) {
+        List<Row> out = new ArrayList<>();
+        for (TestAttemptMineRemote a : attempts) {
+            out.add(new Row(a.getTestId(), a.getTitle(),
+                    "Điểm " + a.getPercent() + "% · " + a.getCorrectCount() + "/"
+                            + a.getTotalQuestions() + " câu đúng", "", true));
+        }
+        return out;
+    }
+
+    /** Báo lỗi mạng bằng Toast, rồi xóa để không hiện lại khi Fragment tạo lại view. */
+    static void bindErrors(@NonNull Fragment fragment, @NonNull TestFlowViewModel viewModel) {
+        viewModel.getError().observe(fragment.getViewLifecycleOwner(), error -> {
+            if (error != null) {
+                Toast.makeText(fragment.requireContext(), error.getUserMessage(),
+                        Toast.LENGTH_LONG).show();
+                viewModel.clearError();
+            }
+        });
     }
 }

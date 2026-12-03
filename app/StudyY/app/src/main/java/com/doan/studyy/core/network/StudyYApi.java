@@ -522,4 +522,86 @@ public interface StudyYApi {
     @NonNull
     @DELETE("flashcards/folders/{id}")
     Call<ApiResponse<Void>> deleteFlashcardFolder(@Path("id") long id);
+
+    // ================================================================== luyen de
+    //
+    // Test service (:8083) di qua proxy cua auth. Du lieu tra ve cung boc
+    // {success, message, data}; Page nam trong data.
+
+    /** {@code GET /public/tests?q=&page=&size=} - tim de da xuat ban (khong can token). */
+    @NonNull
+    @GET("public/tests")
+    Call<ApiResponse<com.doan.studyy.data.model.TestPage<com.doan.studyy.data.model.TestSummaryRemote>>> publicTests(
+            @Nullable @Query("q") String query,
+            @Query("page") int page,
+            @Query("size") int size
+    );
+
+    /** {@code GET /public/tests/{id}} - de kem cau hoi, khong lo dap an dung. */
+    @NonNull
+    @GET("public/tests/{id}")
+    Call<ApiResponse<com.doan.studyy.data.model.TestDetailRemote>> publicTest(@Path("id") long id);
+
+    /** {@code GET /tests/mine?status=&page=&size=} - de do minh tao (ca ban nhap). */
+    @NonNull
+    @GET("tests/mine")
+    Call<ApiResponse<com.doan.studyy.data.model.TestPage<com.doan.studyy.data.model.TestSummaryRemote>>> myTests(
+            @Nullable @Query("status") String status,
+            @Query("page") int page,
+            @Query("size") int size
+    );
+
+    /** {@code POST /tests} - tao de (ban nhap). */
+    @NonNull
+    @POST("tests")
+    Call<ApiResponse<com.doan.studyy.data.model.TestSummaryRemote>> createTest(
+            @NonNull @Body com.doan.studyy.core.network.body.CreateTestBody body
+    );
+
+    /** {@code POST /tests/{id}/questions/bulk} - tao nhieu cau mot lan, tat ca hoac khong. */
+    @NonNull
+    @POST("tests/{id}/questions/bulk")
+    Call<ApiResponse<com.google.gson.JsonElement>> addQuestionsBulk(
+            @Path("id") long id,
+            @NonNull @Body com.doan.studyy.core.network.body.BulkQuestionsBody body
+    );
+
+    /** {@code POST /tests/{id}/publish} - xuat ban de (de tro thanh cong khai). */
+    @NonNull
+    @POST("tests/{id}/publish")
+    Call<ApiResponse<com.doan.studyy.data.model.TestSummaryRemote>> publishTest(@Path("id") long id);
+
+    /** {@code POST /tests/{id}/attempts} - bat dau (hoac tiep tuc) mot luot lam bai (201). */
+    @NonNull
+    @POST("tests/{id}/attempts")
+    Call<ApiResponse<com.doan.studyy.data.model.TestAttemptRemote>> startTestAttempt(@Path("id") long id);
+
+    /** {@code PUT /attempts/{id}/answer} - luu hoac doi dap an mot cau. */
+    @NonNull
+    @PUT("attempts/{id}/answer")
+    Call<ApiResponse<com.google.gson.JsonElement>> saveTestAnswer(
+            @Path("id") long id,
+            @NonNull @Body com.doan.studyy.core.network.body.SaveAnswerBody body
+    );
+
+    /** {@code POST /attempts/{id}/submit} - nop bai, tra so cau dung/sai. */
+    @NonNull
+    @POST("attempts/{id}/submit")
+    Call<ApiResponse<com.doan.studyy.data.model.TestAttemptRemote>> submitTestAttempt(@Path("id") long id);
+
+    /** {@code GET /attempts/mine?page=&size=} - cac luot da nop. */
+    @NonNull
+    @GET("attempts/mine")
+    Call<ApiResponse<com.doan.studyy.data.model.TestPage<com.doan.studyy.data.model.TestAttemptMineRemote>>> myTestAttempts(
+            @Query("page") int page,
+            @Query("size") int size
+    );
+
+    /** {@code GET /attempts/{id}/review?filter=all|correct|wrong}. */
+    @NonNull
+    @GET("attempts/{id}/review")
+    Call<ApiResponse<com.doan.studyy.data.model.TestReviewRemote>> reviewTestAttempt(
+            @Path("id") long id,
+            @NonNull @Query("filter") String filter
+    );
 }

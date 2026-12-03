@@ -748,6 +748,81 @@ public final class ApiService {
         }
     }
 
+    // ============================================================== luyen de
+
+    /** {@code GET /public/tests} - tim de cong khai theo tieu de. */
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.TestPage<com.doan.studyy.data.model.TestSummaryRemote>> publicTests(
+            @Nullable String query, int page, int size) {
+        return call("GET public/tests", true, true, () -> api.publicTests(query, page, size));
+    }
+
+    /** {@code GET /public/tests/{id}} - de kem cau hoi. */
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.TestDetailRemote> publicTest(long id) {
+        return call("GET public/tests/" + id, true, true, () -> api.publicTest(id));
+    }
+
+    /** {@code GET /tests/mine} - {@code status}: DRAFT | PUBLISHED | null (tat ca). */
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.TestPage<com.doan.studyy.data.model.TestSummaryRemote>> myTests(
+            @Nullable String status, int page, int size) {
+        return call("GET tests/mine", true, true, () -> api.myTests(status, page, size));
+    }
+
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.TestSummaryRemote> createTest(
+            @NonNull com.doan.studyy.core.network.body.CreateTestBody body) {
+        return call("POST tests", true, true, () -> api.createTest(body));
+    }
+
+    @NonNull
+    public ApiCall<com.google.gson.JsonElement> addQuestionsBulk(
+            long testId, @NonNull com.doan.studyy.core.network.body.BulkQuestionsBody body) {
+        return call("POST tests/" + testId + "/questions/bulk", true, true,
+                () -> api.addQuestionsBulk(testId, body));
+    }
+
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.TestSummaryRemote> publishTest(long testId) {
+        return call("POST tests/" + testId + "/publish", true, true, () -> api.publishTest(testId));
+    }
+
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.TestAttemptRemote> startTestAttempt(long testId) {
+        return call("POST tests/" + testId + "/attempts", true, true,
+                () -> api.startTestAttempt(testId));
+    }
+
+    @NonNull
+    public ApiCall<com.google.gson.JsonElement> saveTestAnswer(
+            long attemptId, long questionId, long optionId) {
+        com.doan.studyy.core.network.body.SaveAnswerBody body =
+                new com.doan.studyy.core.network.body.SaveAnswerBody(questionId, optionId);
+        return call("PUT attempts/" + attemptId + "/answer", true, true,
+                () -> api.saveTestAnswer(attemptId, body));
+    }
+
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.TestAttemptRemote> submitTestAttempt(long attemptId) {
+        return call("POST attempts/" + attemptId + "/submit", true, true,
+                () -> api.submitTestAttempt(attemptId));
+    }
+
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.TestPage<com.doan.studyy.data.model.TestAttemptMineRemote>> myTestAttempts(
+            int page, int size) {
+        return call("GET attempts/mine", true, true, () -> api.myTestAttempts(page, size));
+    }
+
+    /** {@code filter}: all | correct | wrong. */
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.TestReviewRemote> reviewTestAttempt(
+            long attemptId, @NonNull String filter) {
+        return call("GET attempts/" + attemptId + "/review", true, true,
+                () -> api.reviewTestAttempt(attemptId, filter));
+    }
+
     @NonNull
     private static <T> ApiCall<T> call(
             @NonNull String description,

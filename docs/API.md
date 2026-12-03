@@ -880,9 +880,11 @@ Bản release ký bằng keystore khác nên phải thêm origin tương ứng.
 
 ### 3.2. Nhóm học tập — study service
 
-Ba nhóm dưới đây chạy ở study service (cổng 8082). App vẫn gọi qua cùng Base URL
-production: auth backend chuyển tiếp `/study-goals`, `/schedule-events` và
-`/flashcards/**` sang study service và giữ nguyên header `Authorization`. Mọi
+Mục tiêu và Lịch chạy ở Time service (`backend/Time`, cổng 8082); Flashcard chạy ở
+Flashcard service (`backend/Flashcard`, cổng 8084, đã tách khỏi Time). App vẫn gọi
+qua cùng Base URL production: auth backend chuyển tiếp `/study-goals`,
+`/schedule-events` và `/flashcards/**` sang service tương ứng (proxy hiện vẫn trỏ
+`/flashcards/**` tới 8082, cần đổi sang 8084 khi deploy Flashcard) và giữ nguyên header `Authorization`. Mọi
 endpoint đều cần token. Response dùng envelope ở mục 1.1. Request `DELETE` thành
 công trả `204`, không có body.
 

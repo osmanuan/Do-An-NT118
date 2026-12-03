@@ -2,6 +2,7 @@ package com.example.demo.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -51,9 +52,17 @@ public class StudyProxyController {
     };
 
     private final RestClient restClient;
+    private final RestClient flashcardClient;
 
+    /** Test: flashcard di cung dich voi study. */
+    StudyProxyController(String studyBaseUrl, int connectTimeoutMs, int readTimeoutMs) {
+        this(studyBaseUrl, studyBaseUrl, connectTimeoutMs, readTimeoutMs);
+    }
+
+    @Autowired
     public StudyProxyController(
             @Value("${app.study.base-url:http://127.0.0.1:8082}") String studyBaseUrl,
+            @Value("${app.flashcard.base-url:http://127.0.0.1:8084}") String flashcardBaseUrl,
             @Value("${app.study.proxy.connect-timeout-ms:2000}") int connectTimeoutMs,
             @Value("${app.study.proxy.read-timeout-ms:15000}") int readTimeoutMs
     ) {
@@ -71,6 +80,18 @@ public class StudyProxyController {
                 .baseUrl(studyBaseUrl)
                 .requestFactory(factory)
                 .build();
+
+        this.flashcardClient = RestClient.builder()
+                .baseUrl(flashcardBaseUrl)
+                .requestFactory(factory)
+                .build();
+    }
+
+    /** Flashcard la service rieng (:8084); phan con lai van o Study (:8082). */
+    private RestClient clientFor(String path) {
+        return path != null && path.contains("/api/v1/flashcards")
+                ? flashcardClient
+                : restClient;
     }
 
     /**
@@ -107,7 +128,7 @@ public class StudyProxyController {
         URI target = buildTargetUri(request);
 
         try {
-            RestClient.RequestBodySpec spec = restClient
+            RestClient.RequestBodySpec spec = clientFor(request.getRequestURI())
                     .method(method)
                     .uri(target)
                     .headers(headers -> {

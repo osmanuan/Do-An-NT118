@@ -14,8 +14,8 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.doan.studyy.R;
 import com.doan.studyy.core.base.BaseScreenFragment;
 import com.doan.studyy.core.navigation.NavRoutes;
-import com.doan.studyy.features.test.data.TestSampleData.Question;
 import com.doan.studyy.features.test.data.TestSession;
+import com.doan.studyy.features.test.data.TestSession.Question;
 
 import java.util.List;
 

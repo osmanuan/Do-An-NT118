@@ -77,17 +77,27 @@ Không cần tạo tất cả service ngay từ đầu. Kiến trúc này là đ
 
 ## 3. Giai đoạn hiện tại
 
-Hiện tại chỉ cần hai Spring Boot application:
+Hiện tại có bốn Spring Boot application chạy riêng, cùng dùng một PostgreSQL (`studyy_dtb`, mỗi service một schema) và một base URL qua Authentication:
 
 ```text
 backend/
 │
 ├── Authentication/
-│   └── authentication_backend/
+│   └── authentication_backend/      :8081  (cổng vào duy nhất, proxy sang các service dưới)
 │
-└── Study/
-    └── study_backend/
+├── Time/
+│   └── outside_study+summary_time/  :8082  (schema study)
+│
+├── Test/
+│   └── test_backend/                :8083  (schema test)
+│
+├── Flashcard/
+│   └── flashcard_backend/           :8084  (schema study, tách từ Time)
+│
+└── Meeting/                         (chưa có code, xem mục 4.5)
 ```
+
+Thư mục `backend/Study/` không còn. Phần tính giờ học nằm ở `Time/`, phần flashcard nằm ở `Flashcard/`.
 
 ### `authentication_backend`
 
@@ -106,9 +116,9 @@ Logout / Revoke Session
 Delete Account
 ```
 
-### `study_backend`
+### `outside_study+summary_time` (package `com.studyy.study`)
 
-Là service tiếp theo cần xây dựng:
+Đã có, chịu trách nhiệm tính giờ học, mục tiêu và lịch:
 
 ```text
 StudySessionAPI
@@ -118,9 +128,18 @@ Outside Study
 Study Time Tracking
 Study Session Segment
 Daily Study Time
+ScheduleEvent
 ```
 
-Sau khi hai service hoạt động ổn định mới mở rộng tiếp các service khác.
+### `flashcard_backend` (package `com.studyy.flashcard`)
+
+Đã tách khỏi Time. Cổng mặc định 8084. Chỉ phụ thuộc Authentication (`app.auth.*`, `app.jwt.*`), không đọc bảng phiên học của Time. `studySessionId` trong kết quả học chỉ được lưu, không còn kiểm tra tồn tại.
+
+### `test_backend`
+
+Đã có (PR #27). Cổng 8083, schema `test`. Chưa nối proxy và chưa có `deploy/` (xem issue #30).
+
+Mở rộng thêm service khác khi các service trên chạy ổn định.
 
 ---
 
@@ -165,7 +184,7 @@ localhost:8081
 Đề xuất:
 
 ```text
-backend/Study/study_backend/
+backend/Time/outside_study+summary_time/
 ```
 
 Trách nhiệm:
@@ -207,15 +226,16 @@ localhost:8082
 
 ---
 
-### 4.3. Learning Service
+### 4.3. Flashcard và Test (đã tách riêng)
 
-Đề xuất:
+Thiết kế ban đầu gộp thành một Learning Service. Thực tế đã tách thành hai service:
 
 ```text
-backend/Learning/learning_backend/
+backend/Flashcard/flashcard_backend/   :8084
+backend/Test/test_backend/             :8083
 ```
 
-Gom các domain học trực tiếp trong ứng dụng:
+Nội dung hai domain:
 
 ```text
 FlashCardAPI
@@ -237,19 +257,30 @@ TestAPI
 └── Retry
 ```
 
-Lý do Flashcard và Test được đặt chung trong giai đoạn đầu:
-- cùng thuộc nhóm learning content;
-- có liên hệ nghiệp vụ với nhau;
-- Flashcard có thể sinh bài kiểm tra;
-- chưa cần tách thành hai deployment riêng.
-
-Ví dụ port:
-
-```text
-localhost:8083
-```
+Lý do tách: hai nhóm làm việc độc lập, deploy riêng, và Test không phụ thuộc dữ liệu Flashcard ở v1.
 
 ---
+
+### 4.3.1. Meeting Service (đề xuất, chưa có code)
+
+Thư mục `backend/Meeting/` đã tạo nhưng còn trống. Quy mô nhỏ (khoảng 2 đến 6 người mỗi phòng):
+
+```text
+Android (livekit-android SDK)
+   │  1. POST /api/v1/meetings/{code}/join   (Bearer token)
+   ▼
+Authentication :8081 ──proxy──▶ Meeting :8085   (kiểm tra user, tạo token)
+   │  2. trả { wsUrl, token }
+   ▼
+Android ══ WebRTC (wss + UDP) ══▶ LiveKit server trên VPS
+```
+
+- **Media:** LiveKit self-host (một binary hoặc Docker) trên VPS. SFU lo audio, video, chia sẻ màn hình, chất lượng mạng.
+- **Meeting Service:** Spring Boot nhỏ. Tạo phòng (`code`), kiểm tra quyền vào phòng, ký token LiveKit (JWT bằng API key/secret). Không xử lý media.
+- **Cổng cần mở trên VPS:** `443` (wss, qua Caddy), `7881/tcp`, và một dải UDP hẹp (ví dụ `50000-50100`). UDP phải trỏ thẳng vào IP VPS, không đi qua proxy Cloudflare.
+- **Bảng dự kiến (schema `meeting`):** `meetings(id, code, owner_id, title, created_at, ended_at)`. Danh sách người tham gia lấy từ LiveKit, không cần bảng riêng ở v1.
+
+Phương án đã loại: mesh P2P tự viết signaling (tốn băng thông thiết bị, cần TURN, khó ổn định quá 3 người) và nhúng Jitsi (không khớp giao diện app).
 
 ### 4.4. Collaboration Service
 
@@ -434,11 +465,15 @@ API Gateway :8080
    │
    ├── /api/v1/auth/**              → Authentication :8081
    ├── /api/v1/users/**             → Authentication :8081
-   ├── /api/v1/study-sessions/**    → Study :8082
-   ├── /api/v1/study-actions/**     → Study :8082
-   ├── /api/v1/study-goals/**       → Study :8082
-   ├── /api/v1/flashcards/**        → Learning :8083
-   ├── /api/v1/tests/**             → Learning :8083
+   ├── /api/v1/study-sessions/**    → Time :8082
+   ├── /api/v1/study-actions/**     → Time :8082
+   ├── /api/v1/study-goals/**       → Time :8082
+   ├── /api/v1/schedule-events/**   → Time :8082
+   ├── /api/v1/tests/**             → Test :8083       (chưa nối, issue #30)
+   ├── /api/v1/attempts/**          → Test :8083       (chưa nối)
+   ├── /api/v1/public/tests/**      → Test :8083       (chưa nối)
+   ├── /api/v1/flashcards/**        → Flashcard :8084  (proxy hiện vẫn trỏ 8082, cần đổi)
+   ├── /api/v1/meetings/**          → Meeting :8085    (đề xuất)
    ├── /api/v1/groups/**            → Collaboration :8084
    ├── /api/v1/messages/**          → Collaboration :8084
    ├── /api/v1/rooms/**             → Collaboration :8084
@@ -766,8 +801,10 @@ Business rule của nguồn vẫn thuộc service tạo event.
 ```text
 8080  API Gateway
 8081  Authentication Service
-8082  Study Service
-8083  Learning Service
+8082  Time Service (backend/Time)
+8083  Test Service
+8084  Flashcard Service
+8085  Meeting Service (đề xuất)
 8084  Collaboration Service
 8085  Planning Service
 8086  Notification Service
@@ -787,7 +824,7 @@ Ví dụ debug Outside Study:
 ```text
 Run:
 Authentication :8081
-Study          :8082
+Time           :8082
 ```
 
 Không cần chạy:
@@ -804,7 +841,7 @@ Debug Flashcard:
 
 ```text
 Authentication
-Learning
+Flashcard
 ```
 
 Debug Group / Chat:

@@ -4,17 +4,27 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import com.doan.studyy.features.test.data.TestSampleData;
-import com.doan.studyy.features.test.data.TestSampleData.Exam;
 import com.doan.studyy.features.test.data.TestSession;
+import com.doan.studyy.features.test.data.TestSession.Question;
 
 import org.junit.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class TestSessionTest {
 
+    private static List<Question> questions() {
+        List<Question> list = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            list.add(new Question(i, "Câu " + i, new String[]{"A", "B", "C", "D"},
+                    new long[]{i * 10L, i * 10L + 1, i * 10L + 2, i * 10L + 3}, i % 4));
+        }
+        return list;
+    }
+
     private TestSession newSession() {
-        Exam exam = TestSampleData.byId(0);
-        return TestSession.start(exam, TestSampleData.questionsFor(exam), 0L);
+        return TestSession.startLocal(1, "De", 600, questions(), 0L);
     }
 
     @Test
@@ -57,34 +67,19 @@ public class TestSessionTest {
     }
 
     @Test
-    public void durationAndRemainingUseGivenClock() {
+    public void remainingUsesGivenClock() {
         TestSession s = newSession();
-        s.finish(90_000L);
-        assertEquals(90L, s.durationSeconds());
-        s.finish(500_000L);
-        assertEquals(90L, s.durationSeconds());
-        assertEquals(s.exam().minutes * 60L - 30, s.remainingSeconds(30_000L));
+        assertEquals(600L - 30, s.remainingSeconds(30_000L));
         assertEquals(0L, s.remainingSeconds(Long.MAX_VALUE / 2));
     }
 
     @Test
-    public void retrySessionIsMarked() {
+    public void retrySessionIsMarkedAndLocal() {
         TestSession first = newSession();
         assertFalse(first.isRetry());
-        TestSession retry = TestSession.startRetry(first.exam(),
-                TestSampleData.questionsFor(first.exam()).subList(0, 2));
+        TestSession retry = TestSession.startRetry(first, first.questions().subList(0, 2), 0L);
         assertTrue(retry.isRetry());
         assertEquals(2, retry.size());
-    }
-
-    @Test
-    public void recordScoreMovesExamToCompleted() {
-        Exam exam = TestSampleData.byId(1);
-        int before = TestSampleData.completed().size();
-        boolean wasDone = exam.score >= 0;
-        TestSampleData.recordScore(1, 80);
-        assertTrue(TestSampleData.completed().contains(exam));
-        assertEquals(wasDone ? before : before + 1, TestSampleData.completed().size());
-        exam.score = -1;
+        assertEquals(0L, retry.attemptId());
     }
 }

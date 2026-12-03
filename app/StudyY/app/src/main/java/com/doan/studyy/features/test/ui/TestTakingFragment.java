@@ -7,18 +7,23 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.doan.studyy.R;
 import com.doan.studyy.core.base.BaseScreenFragment;
 import com.doan.studyy.core.navigation.NavRoutes;
-import com.doan.studyy.features.test.data.TestSampleData.Question;
 import com.doan.studyy.features.test.data.TestSession;
+import com.doan.studyy.features.test.data.TestSession.Question;
+import com.doan.studyy.features.test.viewmodel.TestFlowViewModel;
 
 import java.util.Locale;
 
-/** Màn "Đang làm bài": một câu mỗi lần, chọn đáp án, đánh dấu, đếm ngược. */
+/**
+ * Màn "Đang làm bài": một câu mỗi lần, chọn đáp án (lưu lên server ngay), đánh
+ * dấu, đếm ngược. Lượt "làm lại câu sai" chạy cục bộ, không gọi server.
+ */
 public final class TestTakingFragment extends BaseScreenFragment {
 
     private static final int[] OPTION_IDS = {
@@ -26,7 +31,9 @@ public final class TestTakingFragment extends BaseScreenFragment {
             R.id.tv_test_option_c, R.id.tv_test_option_d};
 
     private TestSession session;
+    private TestFlowViewModel viewModel;
     private View root;
+    private boolean submitting;
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
@@ -50,12 +57,23 @@ public final class TestTakingFragment extends BaseScreenFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         root = view;
-        session = TestSession.current();
+        session = TestSession.currentOrNull();
+        if (session == null) {
+            // Process bị hủy giữa chừng: không còn lượt nào để làm tiếp.
+            NavHostFragment.findNavController(this).popBackStack();
+            return;
+        }
+        viewModel = new ViewModelProvider(this).get(TestFlowViewModel.class);
 
         for (int i = 0; i < OPTION_IDS.length; i++) {
             final int option = i;
             view.findViewById(OPTION_IDS[i]).setOnClickListener(v -> {
-                session.select(session.index(), option);
+                int at = session.index();
+                session.select(at, option);
+                Question q = session.question(at);
+                if (session.attemptId() != 0 && option < q.optionIds.length) {
+                    viewModel.saveAnswer(session.attemptId(), q.id, q.optionIds[option]);
+                }
                 render();
             });
         }
@@ -73,6 +91,21 @@ public final class TestTakingFragment extends BaseScreenFragment {
                 finishAndShowResults();
             }
         });
+
+        viewModel.getSubmitted().observe(getViewLifecycleOwner(), r -> {
+            if (r == null) {
+                return;
+            }
+            if (r.isError()) {
+                submitting = false;
+            } else if (r.isSuccess() && r.getData() != null) {
+                session.setResult(r.getData());
+                session.finish(System.currentTimeMillis());
+                viewModel.clearSubmitted();
+                showResults();
+            }
+        });
+        TestListBinder.bindErrors(this, viewModel);
 
         render();
         if (!session.isFinished()) {
@@ -131,7 +164,19 @@ public final class TestTakingFragment extends BaseScreenFragment {
     }
 
     private void finishAndShowResults() {
-        session.finish(System.currentTimeMillis());
+        if (submitting) {
+            return;
+        }
+        if (session.attemptId() == 0) {
+            session.finish(System.currentTimeMillis());
+            showResults();
+            return;
+        }
+        submitting = true;
+        viewModel.submit(session.attemptId());
+    }
+
+    private void showResults() {
         NavController controller = NavHostFragment.findNavController(this);
         NavRoutes.navigate(controller, R.id.cl_test_results_root);
     }
