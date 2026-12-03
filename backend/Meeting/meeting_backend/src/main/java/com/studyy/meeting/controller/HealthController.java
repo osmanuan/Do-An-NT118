@@ -22,7 +22,7 @@ public class HealthController {
 
         return ResponseEntity.ok(Map.of(
                 "status", "ok",
-                "service", "study",
+                "service", "meeting",
                 "time", Instant.now().toString()
         ));
     }
