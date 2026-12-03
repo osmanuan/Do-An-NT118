@@ -38,6 +38,12 @@ public interface TestAttemptRepository
             Pageable pageable
     );
 
+    Page<TestAttempt> findByUserIdAndStatusOrderBySubmittedAtDesc(
+            Long userId,
+            TestAttemptStatus status,
+            Pageable pageable
+    );
+
     boolean existsByTest_Id(
             Long testId
     );

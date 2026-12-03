@@ -13,6 +13,8 @@ import com.studyy.test.repository.StudyTestRepository;
 import com.studyy.test.repository.TestQuestionOptionRepository;
 import com.studyy.test.repository.TestQuestionRepository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,6 +54,33 @@ public class StudyTestService {
 
         this.optionRepository =
                 optionRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public Page<StudyTestResponse> getMyTests(
+            Long ownerUserId,
+            TestStatus status,
+            Pageable pageable
+    ) {
+
+        Page<StudyTest> tests;
+
+        if (status == null) {
+            tests = studyTestRepository
+                    .findByOwnerUserIdAndDeletedAtIsNull(
+                            ownerUserId,
+                            pageable
+                    );
+        } else {
+            tests = studyTestRepository
+                    .findByOwnerUserIdAndStatusAndDeletedAtIsNull(
+                            ownerUserId,
+                            status,
+                            pageable
+                    );
+        }
+
+        return tests.map(this::toResponse);
     }
 
     @Transactional

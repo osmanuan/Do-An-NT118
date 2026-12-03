@@ -1,8 +1,14 @@
 package com.studyy.test.controller;
 
+import com.studyy.test.dto.ApiResponse;
 import com.studyy.test.dto.request.CreateTestRequest;
 import com.studyy.test.dto.request.UpdateTestRequest;
 import com.studyy.test.dto.response.StudyTestResponse;
+import com.studyy.test.enums.TestStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import com.studyy.test.security.AuthenticatedUser;
 import com.studyy.test.service.StudyTestService;
 
@@ -29,7 +35,7 @@ public class TestController {
     }
 
     @PostMapping
-    public ResponseEntity<StudyTestResponse> createTest(
+    public ResponseEntity<ApiResponse<StudyTestResponse>> createTest(
 
             @AuthenticationPrincipal
             AuthenticatedUser user,
@@ -47,11 +53,38 @@ public class TestController {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(response);
+                .body(ApiResponse.success("Tạo bài kiểm tra thành công", response));
+    }
+
+    @GetMapping("/mine")
+    public ApiResponse<Page<StudyTestResponse>> getMyTests(
+
+            @AuthenticationPrincipal
+            AuthenticatedUser user,
+
+            @RequestParam(required = false)
+            TestStatus status,
+
+            @PageableDefault(
+                    size = 10,
+                    sort = "createdAt",
+                    direction = Sort.Direction.DESC
+            )
+            Pageable pageable
+    ) {
+
+        return ApiResponse.success(
+                "Lấy danh sách bài kiểm tra thành công",
+                studyTestService.getMyTests(
+                        user.userId(),
+                        status,
+                        pageable
+                )
+        );
     }
 
     @GetMapping("/{testId}")
-    public StudyTestResponse getOwnedTest(
+    public ApiResponse<StudyTestResponse> getOwnedTest(
 
             @PathVariable
             Long testId,
@@ -60,14 +93,17 @@ public class TestController {
             AuthenticatedUser user
     ) {
 
-        return studyTestService.getOwnedTest(
-                testId,
-                user.userId()
+        return ApiResponse.success(
+                "Lấy thông tin bài kiểm tra thành công",
+                studyTestService.getOwnedTest(
+                        testId,
+                        user.userId()
+                )
         );
     }
 
     @PatchMapping("/{testId}")
-    public StudyTestResponse updateTest(
+    public ApiResponse<StudyTestResponse> updateTest(
 
             @PathVariable
             Long testId,
@@ -80,10 +116,13 @@ public class TestController {
             UpdateTestRequest request
     ) {
 
-        return studyTestService.updateTest(
-                testId,
-                user.userId(),
-                request
+        return ApiResponse.success(
+                "Cập nhật bài kiểm tra thành công",
+                studyTestService.updateTest(
+                        testId,
+                        user.userId(),
+                        request
+                )
         );
     }
 
@@ -108,7 +147,7 @@ public class TestController {
     }
 
     @PostMapping("/{testId}/publish")
-    public StudyTestResponse publishTest(
+    public ApiResponse<StudyTestResponse> publishTest(
 
             @PathVariable
             Long testId,
@@ -117,9 +156,12 @@ public class TestController {
             AuthenticatedUser user
     ) {
 
-        return studyTestService.publishTest(
-                testId,
-                user.userId()
+        return ApiResponse.success(
+                "Xuất bản bài kiểm tra thành công",
+                studyTestService.publishTest(
+                        testId,
+                        user.userId()
+                )
         );
     }
 }

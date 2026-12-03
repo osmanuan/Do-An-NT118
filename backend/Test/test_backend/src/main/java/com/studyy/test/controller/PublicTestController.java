@@ -1,5 +1,6 @@
 package com.studyy.test.controller;
 
+import com.studyy.test.dto.ApiResponse;
 import com.studyy.test.dto.response.PublicTestDetailResponse;
 import com.studyy.test.dto.response.TestSummaryResponse;
 import com.studyy.test.service.PublicTestService;
@@ -23,7 +24,7 @@ public class PublicTestController {
     }
 
     @GetMapping
-    public Page<TestSummaryResponse> searchTests(
+    public ApiResponse<Page<TestSummaryResponse>> searchTests(
             @RequestParam(
                     name = "q",
                     required = false,
@@ -34,31 +35,36 @@ public class PublicTestController {
             Pageable pageable
     ) {
 
-        return publicTestService.searchByTitle(
-                keyword,
-                pageable
+        return ApiResponse.success(
+                "Tìm kiếm bài kiểm tra thành công",
+                publicTestService.searchByTitle(
+                        keyword,
+                        pageable
+                )
         );
     }
 
     @GetMapping("/{testId}")
-    public PublicTestDetailResponse getTestById(
+    public ApiResponse<PublicTestDetailResponse> getTestById(
             @PathVariable
             Long testId
     ) {
 
-        return publicTestService.getById(
-                testId
+        return ApiResponse.success(
+                "Lấy chi tiết bài kiểm tra thành công",
+                publicTestService.getById(testId)
         );
     }
 
     @GetMapping("/code/{code}")
-    public PublicTestDetailResponse getTestByCode(
+    public ApiResponse<PublicTestDetailResponse> getTestByCode(
             @PathVariable
             String code
     ) {
 
-        return publicTestService.getByCode(
-                code
+        return ApiResponse.success(
+                "Lấy bài kiểm tra bằng mã chia sẻ thành công",
+                publicTestService.getByCode(code)
         );
     }
 }

@@ -4,6 +4,7 @@ import com.studyy.test.dto.request.SaveAnswerRequest;
 import com.studyy.test.dto.response.AttemptAnswerResponse;
 import com.studyy.test.dto.response.AttemptResultResponse;
 import com.studyy.test.dto.response.AttemptStartResponse;
+import com.studyy.test.dto.response.AttemptMineItemResponse;
 import com.studyy.test.entity.StudyTest;
 import com.studyy.test.entity.TestAttempt;
 import com.studyy.test.entity.TestAttemptAnswer;
@@ -24,6 +25,8 @@ import com.studyy.test.repository.TestAttemptRepository;
 import com.studyy.test.repository.TestQuestionOptionRepository;
 import com.studyy.test.repository.TestQuestionRepository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -447,6 +450,33 @@ public class TestAttemptService {
 
     /*
      * =========================================================
+     * LIST MY SUBMITTED ATTEMPTS
+     * =========================================================
+     */
+
+    @Transactional(readOnly = true)
+    public Page<AttemptMineItemResponse> getMySubmittedAttempts(
+            Long userId,
+            Pageable pageable
+    ) {
+        return attemptRepository
+                .findByUserIdAndStatusOrderBySubmittedAtDesc(
+                        userId,
+                        TestAttemptStatus.SUBMITTED,
+                        pageable
+                )
+                .map(attempt -> new AttemptMineItemResponse(
+                        attempt.getId(),
+                        attempt.getTest().getId(),
+                        attempt.getTest().getTitle(),
+                        attempt.getCorrectCount(),
+                        attempt.getTotalQuestions(),
+                        attempt.getSubmittedAt()
+                ));
+    }
+
+    /*
+     * =========================================================
      * FINALIZE / GRADE
      * =========================================================
      */
@@ -553,7 +583,7 @@ public class TestAttemptService {
     ) {
 
         return studyTestRepository
-                .findByIdAndDeletedAtIsNull(
+                .findByIdAndDeletedAtIsNullForUpdate(
                         testId
                 )
                 .filter(

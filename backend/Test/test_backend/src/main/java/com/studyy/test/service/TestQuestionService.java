@@ -2,6 +2,9 @@ package com.studyy.test.service;
 
 import com.studyy.test.dto.request.CreateOptionRequest;
 import com.studyy.test.dto.request.CreateQuestionRequest;
+import com.studyy.test.dto.request.BulkCreateQuestionsRequest;
+import com.studyy.test.dto.request.BulkQuestionRequest;
+import com.studyy.test.dto.request.BulkOptionRequest;
 import com.studyy.test.dto.request.UpdateOptionRequest;
 import com.studyy.test.dto.request.UpdateQuestionRequest;
 import com.studyy.test.dto.response.OptionResponse;
@@ -23,6 +26,7 @@ import com.studyy.test.repository.TestQuestionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -82,6 +86,79 @@ public class TestQuestionService {
         studyTestRepository.save(test);
 
         return toResponse(savedQuestion);
+    }
+
+    @Transactional
+    public List<QuestionResponse> addQuestionsBulk(
+            Long testId,
+            Long ownerUserId,
+            BulkCreateQuestionsRequest request
+    ) {
+        StudyTest test = getEditableTest(testId, ownerUserId);
+
+        if (request == null || request.questions() == null || request.questions().isEmpty()) {
+            throw new IllegalArgumentException("Danh sách câu hỏi không được để trống");
+        }
+
+        // Validate toàn bộ payload trước khi ghi dữ liệu.
+        for (BulkQuestionRequest questionRequest : request.questions()) {
+            if (questionRequest == null || questionRequest.content() == null
+                    || questionRequest.content().isBlank()) {
+                throw new IllegalArgumentException("Nội dung câu hỏi không được để trống");
+            }
+            if (questionRequest.options() == null || questionRequest.options().size() < 2) {
+                throw new IllegalArgumentException("Mỗi câu hỏi phải có ít nhất 2 đáp án");
+            }
+            for (BulkOptionRequest option : questionRequest.options()) {
+                if (option == null || option.content() == null || option.content().isBlank()
+                        || option.correct() == null) {
+                    throw new IllegalArgumentException("Nội dung và trạng thái đáp án không được để trống");
+                }
+            }
+            long correctCount = questionRequest.options().stream()
+                    .filter(option -> Boolean.TRUE.equals(option.correct()))
+                    .count();
+            if (correctCount != 1) {
+                throw new IllegalArgumentException("Mỗi câu hỏi phải có đúng 1 đáp án đúng");
+            }
+        }
+
+        int nextQuestionOrder = questionRepository
+                .findTopByTest_IdOrderByQuestionOrderDesc(testId)
+                .map(question -> question.getQuestionOrder() + 1)
+                .orElse(1);
+
+        List<QuestionResponse> responses = new ArrayList<>();
+        for (BulkQuestionRequest questionRequest : request.questions()) {
+            TestQuestion question = new TestQuestion();
+            question.setTest(test);
+            question.setQuestionOrder(nextQuestionOrder++);
+            question.setContent(questionRequest.content().trim());
+            TestQuestion savedQuestion = questionRepository.save(question);
+
+            List<OptionResponse> optionResponses = new ArrayList<>();
+            int optionOrder = 1;
+            for (BulkOptionRequest optionRequest : questionRequest.options()) {
+                TestQuestionOption option = new TestQuestionOption();
+                option.setQuestion(savedQuestion);
+                option.setOptionOrder(optionOrder++);
+                option.setContent(optionRequest.content().trim());
+                option.setCorrect(optionRequest.correct());
+                TestQuestionOption savedOption = optionRepository.save(option);
+                optionResponses.add(toOptionResponse(savedOption));
+            }
+
+            responses.add(new QuestionResponse(
+                    savedQuestion.getId(),
+                    savedQuestion.getQuestionOrder(),
+                    savedQuestion.getContent(),
+                    optionResponses
+            ));
+        }
+
+        test.setQuestionCount(test.getQuestionCount() + responses.size());
+        studyTestRepository.save(test);
+        return responses;
     }
 
     @Transactional

@@ -8,4 +8,11 @@ public class AuthServiceUnavailableException
                 "Authentication service tạm thời không khả dụng"
         );
     }
+
+    public AuthServiceUnavailableException(Throwable cause) {
+        super(
+                "Authentication service tạm thời không khả dụng",
+                cause
+        );
+    }
 }
