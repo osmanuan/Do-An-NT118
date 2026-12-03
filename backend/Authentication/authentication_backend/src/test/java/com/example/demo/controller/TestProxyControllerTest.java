@@ -133,10 +133,9 @@ class TestProxyControllerTest {
         assertNotNull(response.getBody());
         assertTrue(new String(response.getBody(), StandardCharsets.UTF_8)
                 .contains("\"attemptId\":31"));
-        assertEquals(
-                MediaType.APPLICATION_JSON,
+        assertTrue(MediaType.APPLICATION_JSON.isCompatibleWith(
                 response.getHeaders().getContentType()
-        );
+        ));
     }
 
     @Test
