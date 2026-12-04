@@ -81,6 +81,7 @@ android {
         }
     }
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
@@ -119,6 +120,7 @@ dependencies {
     // cua he dieu hanh bi kill (may vivo). Di thang qua GMS, khong qua OEM.
     implementation(libs.play.services.auth)
     implementation(libs.zxing)
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation("io.github.chaosleung:pinview:1.4.4")
     implementation("com.github.Philjay:MPAndroidChart:v3.1.0")
     testImplementation(libs.junit)
