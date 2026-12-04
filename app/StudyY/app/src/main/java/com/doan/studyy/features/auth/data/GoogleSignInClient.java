@@ -381,7 +381,7 @@ public final class GoogleSignInClient {
             return;
         }
 
-        Log.w(TAG, "Credential Manager loi: " + e.getType(), e);
+        Log.w(TAG, "Credential Manager loi: " + e.getClass().getSimpleName(), e);
         callback.onError("Đăng nhập Google thất bại. Vui lòng thử lại.");
     }
 }
