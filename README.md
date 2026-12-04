@@ -207,6 +207,10 @@ Phía Google Cloud Console cần:
 
 Bản debug cho phép HTTP thường để test qua SSH tunnel; bản release chỉ dùng HTTPS.
 
+### CI/CD và release APK
+
+GitHub Actions chạy kiểm tra Android trên push/pull request và phát hành APK đã ký khi push tag dạng `v1.2.3`. Cách tạo secrets và release xem [`docs/android-ci-release.md`](docs/android-ci-release.md).
+
 ## Triển khai backend lên VPS
 
 Backend xác thực đang chạy tại `https://studxy-api.finnvnoi.top`, phục vụ bởi Cloudflare Tunnel nên không cần mở port ra Internet và không cần chứng chỉ riêng trên máy chủ.
