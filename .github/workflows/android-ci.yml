@@ -38,7 +38,7 @@ jobs:
           packages: platform-tools
 
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-37" "build-tools;35.0.0"
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -47,7 +47,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run Android checks
-        run: ./gradlew --no-daemon --stacktrace assembleDebug testDebugUnitTest lintDebug
+        run: ./gradlew --no-daemon --stacktrace assembleDebug testDebugUnitTest lintDebug -PstudyyCompileSdk=35 -PstudyyTargetSdk=35
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

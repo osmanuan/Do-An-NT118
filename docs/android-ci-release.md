@@ -10,6 +10,8 @@ Workflow [`android-ci.yml`](../.github/workflows/android-ci.yml) chạy khi có 
 
 APK debug được lưu trong GitHub Actions artifact trong 14 ngày.
 
+Runner GitHub hiện dùng Android SDK 35 cho CI/release; cấu hình mặc định của app vẫn giữ SDK 37 và có thể build local khi SDK 37 được cài.
+
 ## Release
 
 Workflow [`android-release.yml`](../.github/workflows/android-release.yml) chạy khi push tag SemVer dạng `v1.2.3`. Workflow ký `release` APK và tạo GitHub Release có file `StudyY-1.2.3.apk`.

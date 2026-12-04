@@ -27,6 +27,8 @@ val studyyGoogleClientId: String =
 
 val versionCodeOverride: Int? = providers.gradleProperty("versionCode").orNull?.toIntOrNull()
 val versionNameOverride: String? = providers.gradleProperty("versionName").orNull
+val studyyCompileSdk: Int = providers.gradleProperty("studyyCompileSdk").orNull?.toIntOrNull() ?: 37
+val studyyTargetSdk: Int = providers.gradleProperty("studyyTargetSdk").orNull?.toIntOrNull() ?: studyyCompileSdk
 
 val releaseKeystorePath = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
 val releaseKeystorePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").orNull
@@ -42,13 +44,13 @@ val releaseSigningConfigured = listOf(
 android {
     namespace = "com.doan.studyy"
     compileSdk {
-        version = release(37)
+        version = release(studyyCompileSdk)
     }
 
     defaultConfig {
         applicationId = "com.doan.studyy"
         minSdk = 24
-        targetSdk = 37
+        targetSdk = studyyTargetSdk
         versionCode = versionCodeOverride ?: 1
         versionName = versionNameOverride ?: "1.0"
 
