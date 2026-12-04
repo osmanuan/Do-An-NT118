@@ -37,7 +37,7 @@ jobs:
           packages: platform-tools
 
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -80,7 +80,7 @@ jobs:
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
 
       - name: Build signed release APK
-        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME" -PstudyyCompileSdk=35 -PstudyyTargetSdk=35
+        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME" -PstudyyCompileSdk=36 -PstudyyTargetSdk=36
 
       - name: Prepare release APK
         run: cp app/build/outputs/apk/release/app-release.apk "StudyY-${VERSION_NAME}.apk"
