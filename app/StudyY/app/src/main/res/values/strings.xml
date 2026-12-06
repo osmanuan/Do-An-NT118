@@ -1215,4 +1215,18 @@
         <string name="desc_notifications_back">Quay lại</string>
         <string name="desc_notifications_next">Chi tiết</string>
         <string name="desc_notifications_icon">Biểu tượng thông báo</string>
+
+        <!-- Kênh thông báo FCM (flashcard, test, event) & nội dung mặc định -->
+        <string name="notif_channel_flashcard_name">Flashcard</string>
+        <string name="notif_channel_flashcard_desc">Thông báo nhắc ôn tập và cập nhật bộ thẻ Flashcard</string>
+        <string name="notif_channel_test_name">Luyện đề</string>
+        <string name="notif_channel_test_desc">Thông báo bài kiểm tra và nhắc nhở luyện đề</string>
+        <string name="notif_channel_event_name">Lịch học &amp; sự kiện</string>
+        <string name="notif_channel_event_desc">Thông báo nhắc lịch học và sự kiện sắp diễn ra</string>
+        <string name="notif_flashcard_default_title">Nhắc ôn tập Flashcard</string>
+        <string name="notif_flashcard_default_body">Mở ứng dụng để tiếp tục ôn tập bộ thẻ của bạn.</string>
+        <string name="notif_test_default_title">Nhắc luyện đề StudyY</string>
+        <string name="notif_test_default_body">Mở ứng dụng để xem và làm bài kiểm tra.</string>
+        <string name="notif_event_default_title">Sự kiện lịch học</string>
+        <string name="notif_event_default_body">Bạn có lịch học hoặc sự kiện sắp diễn ra.</string>
 </resources>

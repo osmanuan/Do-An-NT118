@@ -267,6 +267,10 @@ public class TestTakingRepository extends TestRepository {
                 : testDao.getActiveTestRecord(testId);
         int size = questions.size();
 
+        if (testId > 0L && !readOnly && attemptId <= 0L && (record == null || record.attemptId <= 0L)) {
+            record = startOrResumeServerAttempt(testId, exam, record, size, startIndex);
+        }
+
         if (record == null) {
             record = new StudyYDb.TestRecord();
             record.eid = testId;
@@ -375,6 +379,67 @@ public class TestTakingRepository extends TestRepository {
             upsertResultSafely(result);
         }
         return remote;
+    }
+
+    @Nullable
+    private StudyYDb.TestRecord startOrResumeServerAttempt(
+            long testId,
+            @NonNull StudyYDb.ExamInformation exam,
+            @Nullable StudyYDb.TestRecord localRecord,
+            int size,
+            int startIndex
+    ) throws ApiException {
+        try {
+            TestAttemptRemote remote = ApiClient.get().api().startTestAttempt(testId).execute();
+            if (remote == null || remote.getAttemptId() <= 0L) {
+                throw new ApiException(ApiException.Kind.PARSE, 0, "Không khởi tạo được lượt làm bài.");
+            }
+            long parsedEndMs = parseIsoToEpochMs(remote.getExpiresAt());
+            if (parsedEndMs <= 0L && exam.givenTime > 0L) {
+                parsedEndMs = System.currentTimeMillis() + exam.givenTime * 1000L;
+            }
+            StudyYDb.TestRecord existing = testDao != null
+                    ? testDao.getTestRecordByAttemptId(remote.getAttemptId())
+                    : null;
+            if (existing != null
+                    && !existing.Finish
+                    && existing.userChoice != null
+                    && existing.flagged != null
+                    && existing.userChoice.length() == size
+                    && existing.flagged.length() == size) {
+                existing.expiresAt = remote.getExpiresAt();
+                existing.endTime = parsedEndMs;
+                existing.attemptNo = remote.getAttemptNo();
+                existing.Retry = true;
+                existing.Wrong = false;
+                existing.Finish = false;
+                existing.tid = upsertTestRecordSafely(existing);
+                return existing;
+            }
+
+            StudyYDb.TestRecord target = existing != null
+                    ? existing
+                    : (localRecord != null ? localRecord : new StudyYDb.TestRecord());
+            target.eid = testId;
+            target.attemptId = remote.getAttemptId();
+            target.attemptNo = remote.getAttemptNo();
+            target.expiresAt = remote.getExpiresAt();
+            target.endTime = parsedEndMs;
+            target.userChoice = normalizeFlags(null, size);
+            target.flagged = normalizeFlags(null, size);
+            target.currentIndex = Math.max(0, startIndex);
+            target.Retry = true;
+            target.Wrong = false;
+            target.Finish = false;
+            target.tid = upsertTestRecordSafely(target);
+            return target;
+        } catch (ApiException e) {
+            if ((e.getKind() == ApiException.Kind.NETWORK || e.getKind() == ApiException.Kind.TIMEOUT)
+                    && size > 0) {
+                return localRecord;
+            }
+            throw e;
+        }
     }
 
     @NonNull

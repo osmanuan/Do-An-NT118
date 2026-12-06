@@ -40,6 +40,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -47,6 +48,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_studyy_logo" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/study_bg" />
 
         <!--
             Giữ cảm biến và heartbeat sống khi màn hình tắt (người dùng che
@@ -69,6 +77,33 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="study_test_time_tracking" />
         </service>
+        <service
+            android:name=".features.notifications.tracking.FireBaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".features.flashcard.tracking.FlashcardFireBaseMessagingService"
+            android:enabled="true"
+            android:exported="true" />
+        <service
+            android:name=".features.calendar.tracking.EventFireBaseMessagingService"
+            android:enabled="true"
+            android:exported="true" />
+        <service
+            android:name=".features.message.tracking.MessageFireBaseMessagingService"
+            android:enabled="true"
+            android:exported="true" />
+        <service
+            android:name=".features.room.tracking.RoomFireBaseMessagingService"
+            android:enabled="true"
+            android:exported="true" />
+        <service
+            android:name=".features.test.tracking.TestFireBaseMessagingService"
+            android:enabled="true"
+            android:exported="true" />
     </application>
 
 </manifest>

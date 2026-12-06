@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "761680042655",
+    "project_id": "studyy-b0c1d",
+    "storage_bucket": "studyy-b0c1d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:761680042655:android:80693ed557a8de42b0e0aa",
+        "android_client_info": {
+          "package_name": "com.doan.studyy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnD5v7WKaO2zKwpQ3cFWeZTnR7Pecahhg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
