@@ -160,7 +160,7 @@ dependencies {
     implementation("com.github.Philjay:MPAndroidChart:v3.1.0")
     implementation(libs.fragment)
     implementation("org.apache.poi:poi:4.0.1")
-    implementation("org.apache.poi:poi-ooxml:4.0.1")
+    implementation("org.apache.poi:poi-ooxml:6.0.0")
     implementation("javax.xml.stream:stax-api:1.0-2")
     implementation("com.fasterxml:aalto-xml:1.3.2")
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
