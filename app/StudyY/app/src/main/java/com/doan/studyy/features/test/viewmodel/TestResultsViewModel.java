@@ -34,8 +34,9 @@ public class TestResultsViewModel extends TestViewModel {
     // LiveData chứa chuỗi hiển thị thời gian làm bài
     private final MutableLiveData<String> durationStats = new MutableLiveData<>();
 
-    private final MutableLiveData<Boolean> retakeInProgress = new MutableLiveData<>(false);
-    private final MutableLiveData<Long> retakeAttemptEvent = new MutableLiveData<>();
+    // false khi chủ đề tắt "Hiện kết quả sau khi nộp": ẩn nút xem câu sai / câu đánh dấu
+    private final MutableLiveData<Boolean> showResults = new MutableLiveData<>(true);
+
     private final MutableLiveData<String> actionError = new MutableLiveData<>();
 
     private long testId;
@@ -77,22 +78,8 @@ public class TestResultsViewModel extends TestViewModel {
     }
 
     @NonNull
-    public LiveData<Boolean> getRetakeInProgress() {
-        return retakeInProgress;
-    }
-
-    @NonNull
-    public LiveData<Long> getRetakeAttemptEvent() {
-        return retakeAttemptEvent;
-    }
-
-    @NonNull
     public LiveData<String> getActionError() {
         return actionError;
-    }
-
-    public void clearRetakeAttemptEvent() {
-        retakeAttemptEvent.setValue(null);
     }
 
     public void clearActionError() {
@@ -148,9 +135,20 @@ public class TestResultsViewModel extends TestViewModel {
         loadTestResults(testId, attemptId);
     }
 
+    @NonNull
+    public LiveData<Boolean> getShowResults() {
+        return showResults;
+    }
+
     public void loadTestResults(long testId, long attemptId) {
         this.testId = testId;
         this.attemptId = attemptId;
+
+        repository.loadShowResults(testId, show -> {
+            if (!cleared) {
+                showResults.setValue(show);
+            }
+        });
 
         repository.loadCachedResult(testId, attemptId, cached -> {
             if (!cleared && cached != null) {
@@ -180,37 +178,5 @@ public class TestResultsViewModel extends TestViewModel {
                 }
             });
         }
-    }
-
-    public void retakeTest(long testId) {
-        long targetTestId = testId > 0L ? testId : this.testId;
-        if (targetTestId <= 0L || Boolean.TRUE.equals(retakeInProgress.getValue())) {
-            return;
-        }
-        retakeInProgress.setValue(true);
-        NETWORK_EXECUTOR.execute(() -> {
-            try {
-                long newAttemptId = repository.prepareRetakeAttempt(targetTestId);
-                if (!cleared) {
-                    retakeAttemptEvent.postValue(newAttemptId);
-                }
-            } catch (ApiException e) {
-                if (!cleared) {
-                    actionError.postValue(e.getUserMessage());
-                }
-            } catch (RuntimeException e) {
-                if (!cleared) {
-                    actionError.postValue("Không thể bắt đầu lượt làm lại.");
-                }
-            } finally {
-                if (!cleared) {
-                    retakeInProgress.postValue(false);
-                }
-            }
-        });
-    }
-
-    public void deleteTestResult() {
-        retakeTest(testId);
     }
 }

@@ -185,7 +185,8 @@
                 android:includeFontPadding="false"
                 android:fontFamily="@font/roboto"
                 android:backgroundTint="@null"
-                android:inputType="text"
+                android:inputType="number"
+                android:maxLength="4"
                 android:singleLine="true"
                 android:saveEnabled="true"
                 android:importantForAutofill="no"
@@ -256,6 +257,24 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/et_test_test_group_review" />
+
+            <TextView
+                android:id="@+id/btn_test_edit_questions"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/_16sdp"
+                android:padding="@dimen/_4sdp"
+                android:text="@string/btn_test_sua_cau_hoi"
+                android:textColor="#ff0e5eb7"
+                android:textSize="@dimen/_12ssp"
+                android:textStyle="bold"
+                android:fontFamily="@font/roboto"
+                android:includeFontPadding="false"
+                android:clickable="true"
+                android:focusable="true"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@id/tv_test_edit_questions"
+                app:layout_constraintBottom_toBottomOf="@id/tv_test_edit_questions" />
 
             <!-- Card: Câu hỏi 01 -->
             <androidx.constraintlayout.widget.ConstraintLayout

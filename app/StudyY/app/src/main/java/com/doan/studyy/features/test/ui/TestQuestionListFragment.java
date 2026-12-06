@@ -6,10 +6,14 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavBackStackEntry;
+import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.doan.studyy.R;
 import com.doan.studyy.core.base.BaseScreenFragment;
 import com.doan.studyy.databinding.S04TestQuestionListFragmentBinding;
+import com.doan.studyy.features.test.data.model.TestNavArgs;
 import com.doan.studyy.features.test.ui.adapter.QuestionGridAdapter;
 import com.doan.studyy.features.test.viewmodel.TestQuestionListViewModel;
 import com.doan.studyy.features.test.viewmodel.TestViewModel;
@@ -69,10 +73,23 @@ public final class TestQuestionListFragment extends BaseScreenFragment {
 
     // Khởi tạo lưới danh sách câu hỏi
     private void setupRecyclerView() {
-        adapter = new QuestionGridAdapter(index ->
-                NavHostFragment.findNavController(this).popBackStack()
-        );
+        adapter = new QuestionGridAdapter(this::pickQuestion);
         binding.rvTestQuestionGrid.setAdapter(adapter);
+    }
+
+    // Báo màn làm bài nhảy tới câu được chọn rồi quay lại
+    private void pickQuestion(int index) {
+        NavController controller = NavHostFragment.findNavController(this);
+        // Bấm đúp: lần hai không được lùi thêm một màn nữa
+        if (controller.getCurrentDestination() == null
+                || controller.getCurrentDestination().getId() != R.id.cl_test_question_list_root) {
+            return;
+        }
+        NavBackStackEntry previous = controller.getPreviousBackStackEntry();
+        if (previous != null) {
+            previous.getSavedStateHandle().set(TestNavArgs.RESULT_PICKED_INDEX, index);
+        }
+        controller.popBackStack();
     }
 
     // Hiển thị các thông số tiến độ, đã làm, chưa làm và đánh dấu

@@ -9,7 +9,11 @@ import androidx.annotation.Nullable;
 import com.doan.studyy.core.network.TokenStore;
 import com.doan.studyy.core.utils.Constants;
 import com.doan.studyy.data.model.AuthSession;
+import com.doan.studyy.data.local.db.StudyYDb;
 import com.doan.studyy.features.calendar.data.CalendarRepository;
+import com.doan.studyy.features.flashcard.data.FlashcardImageLoader;
+
+import java.io.File;
 
 /**
  * Luu JWT access token, refresh token va user id vao {@code SharedPreferences}
@@ -170,8 +174,29 @@ public final class SessionManager implements TokenStore {
                 .remove(Constants.KEY_USER_INITIALS)
                 .apply();
 
+        // Cuoc goi va nhom dang mo la cua tai khoan vua thoat: ngat mic va khong de ban sau thay.
+        com.doan.studyy.features.room.data.MeetingClient.leave();
+        com.doan.studyy.features.group.data.GroupState.set(null);
+
         // Lich luu cuc bo la cua tai khoan vua thoat: khong de nguoi dang nhap sau thay hoac day len.
         CalendarRepository.get(appContext).clear();
+
+        // De, ket qua va flashcard cuc bo cung la cua tai khoan vua thoat.
+        FlashcardImageLoader.clear();
+        new Thread(() -> {
+            try {
+                StudyYDb.getInstance(appContext).clearAllTables();
+            } catch (RuntimeException ignored) {
+                // DB chua mo duoc thi cung khong co gi de lo.
+            }
+            File[] images = new File(appContext.getFilesDir(), "flashcard_images").listFiles();
+            if (images != null) {
+                for (File f : images) {
+                    //noinspection ResultOfMethodCallIgnored
+                    f.delete();
+                }
+            }
+        }, "clear-local-data").start();
     }
 
     @Nullable

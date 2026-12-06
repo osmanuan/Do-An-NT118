@@ -1,0 +1,47 @@
+[Unit]
+Description=StudyY Group API (Spring Boot)
+Documentation=https://github.com/bluek7041-code/Do-An-NT118
+After=network.target studyy-auth.service
+
+[Service]
+Type=simple
+User=studyy
+Group=studyy
+WorkingDirectory=/opt/studyy-group/app
+
+EnvironmentFile=/opt/studyy-group/.env
+
+ExecStart=/usr/bin/java \
+    -Xms48m \
+    -Xmx192m \
+    -XX:MaxMetaspaceSize=128m \
+    -XX:+UseSerialGC \
+    -XX:+ExitOnOutOfMemoryError \
+    -Dfile.encoding=UTF-8 \
+    -Duser.timezone=UTC \
+    -jar /opt/studyy-group/app/current.jar
+
+Restart=always
+RestartSec=5
+StartLimitBurst=10
+StartLimitIntervalSec=300
+
+MemoryMax=400M
+CPUQuota=60%
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/studyy-group/logs
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=studyy-group
+
+[Install]
+WantedBy=multi-user.target

@@ -20,6 +20,12 @@ public record StudyTestResponse(
 
         TestStatus status,
 
+        boolean shuffleQuestions,
+
+        boolean shuffleAnswers,
+
+        boolean showResults,
+
         Instant publishedAt,
 
         Instant createdAt,

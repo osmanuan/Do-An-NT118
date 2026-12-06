@@ -17,7 +17,6 @@
     <include app:graph="@navigation/test_nav" />
     <include app:graph="@navigation/group_nav" />
     <include app:graph="@navigation/calendar_nav" />
-    <include app:graph="@navigation/mission_nav" />
     <include app:graph="@navigation/state_nav" />
     <include app:graph="@navigation/message_nav" />
     <include app:graph="@navigation/meeting_nav" />

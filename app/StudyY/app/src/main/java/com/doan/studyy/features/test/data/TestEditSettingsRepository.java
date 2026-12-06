@@ -80,9 +80,9 @@ public class TestEditSettingsRepository extends TestRepository {
                 exam.desc != null ? exam.desc : "",
                 firstQuestionTitle,
                 count,
-                false,
-                false,
-                false,
+                exam.shuffleQuestions,
+                exam.shuffleAnswers,
+                exam.showResults,
                 exam.status,
                 exam.code
         );

@@ -3,43 +3,39 @@ package com.doan.studyy.features.group.ui;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.doan.studyy.R;
 import com.doan.studyy.core.base.BaseScreenFragment;
+import com.doan.studyy.core.navigation.NavRoutes;
+import com.doan.studyy.data.model.GroupRemote;
 import com.doan.studyy.databinding.S05GroupDetailsFragmentBinding;
-import com.doan.studyy.features.group.data.GroupSampleData;
+import com.doan.studyy.features.group.data.GroupState;
+import com.doan.studyy.features.group.viewmodel.GroupHubViewModel;
+import com.doan.studyy.features.room.data.MeetingClient;
 
 /**
- * Màn hình "Chi tiết nhóm" (module 5).
- *
- * <p>Phần lớn chỉ hiển thị layout và nối route khai báo trong
- * {@code assets/screen_registry.json} — chưa có API backend nên dữ liệu là mẫu
- * tĩnh. Hai nút ở màn này cần hành vi thật vì thiết kế Figma không khai báo
- * route điều hướng cho chúng:
- *
+ * Màn "Chi tiết nhóm". Dữ liệu lấy từ server mỗi lần mở. Hai nút cần hành vi
+ * riêng vì Figma không khai báo route phù hợp:
  * <ul>
- *   <li><b>"Chia sẻ nhóm"</b> (tag {@code 422:1405}) — phụ đề ghi "Sao chép
- *       liên kết hoặc chia sẻ". Figma không có route cho node này; trước đây app
- *       map sang màn phòng gọi, nên bấm vào lại nhảy vào cuộc gọi. Nay sao chép
- *       liên kết nhóm vào clipboard đúng như phụ đề.</li>
- *   <li><b>"Rời nhóm"</b> (tag {@code 422:1411}) — Figma trỏ tới màn "Xóa nhóm"
- *       ({@code 422:3182}), nhưng bản thiết kế màn đó chỉ có header và thanh
- *       điều hướng, không có nội dung xác nhận nào. Nay hỏi lại bằng hộp thoại
- *       rồi mới rời, tránh việc bấm một lần là mất nhóm luôn.</li>
+ *   <li><b>Chia sẻ nhóm</b>: mở bảng chia sẻ của hệ thống với mã mời thật
+ *       (chỉ thành viên mới có mã); "Sao chép" nằm trong hộp thoại.</li>
+ *   <li><b>Rời nhóm</b>: hỏi lại rồi mới rời.</li>
  * </ul>
  */
 public final class GroupDetailsFragment extends BaseScreenFragment {
 
-    /** Tiền tố liên kết mời vào nhóm. Backend chưa có endpoint mời nhóm. */
-    private static final String INVITE_LINK_PREFIX = "https://studyy.app/join/";
-
+    private GroupHubViewModel viewModel;
     private S05GroupDetailsFragmentBinding binding;
 
     public GroupDetailsFragment() {
@@ -48,116 +44,141 @@ public final class GroupDetailsFragment extends BaseScreenFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        viewModel = new ViewModelProvider(this).get(GroupHubViewModel.class);
+
+        GroupRemote cached = GroupState.current();
+        if (cached == null) {
+            NavHostFragment.findNavController(this).popBackStack();
+            return;
+        }
         binding = S05GroupDetailsFragmentBinding.bind(view);
+        bind(cached);
 
-        GroupSampleData.Group group = GroupSampleData.current();
-        binding.tvGroupName.setText(group.name);
-        binding.tvGroupDescription.setText(
-                group.description + " (" + group.members() + "/" + group.max + " thành viên)");
+        viewModel.group.observe(getViewLifecycleOwner(), r -> {
+            if (r != null && r.isSuccess() && r.getData() != null) {
+                GroupState.set(r.getData());
+                bind(r.getData());
+            } else if (r != null && r.isError()) {
+                Toast.makeText(requireContext(), r.getErrorMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+        viewModel.saved.observe(getViewLifecycleOwner(), r -> {
+            if (r == null) {
+                return;
+            }
+            if (r.isSuccess() && r.getData() != null) {
+                viewModel.consume(viewModel.saved);
+                GroupState.set(r.getData());
+                Toast.makeText(requireContext(), "Đã tham gia nhóm", Toast.LENGTH_SHORT).show();
+                bind(r.getData());
+            } else if (r.isError()) {
+                viewModel.consume(viewModel.saved);
+                Toast.makeText(requireContext(), r.getErrorMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
+        viewModel.left.observe(getViewLifecycleOwner(), r -> {
+            if (r == null) {
+                return;
+            }
+            if (r.isSuccess()) {
+                viewModel.consume(viewModel.left);
+                GroupRemote g = GroupState.current();
+                if (g != null && ("group-" + g.getId()).equals(MeetingClient.currentRoom())) {
+                    MeetingClient.leave();
+                }
+                GroupState.set(null);
+                NavController controller = NavHostFragment.findNavController(this);
+                if (!controller.popBackStack(R.id.cl_group_rooms_root, false)) {
+                    NavRoutes.navigate(controller, R.id.cl_group_rooms_root);
+                }
+            } else if (r.isError()) {
+                viewModel.consume(viewModel.left);
+                Toast.makeText(requireContext(), r.getErrorMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
 
-        bindShare();
-        bindLeave();
-        bindJoin(group);
+        viewModel.loadGroup(cached.getId());
     }
 
     @Override
     public void onDestroyView() {
-        super.onDestroyView();
         binding = null;
+        super.onDestroyView();
     }
 
-    /** Nhóm chưa tham gia thì hiện "Tham gia", đã tham gia thì hiện "Rời nhóm". */
-    private void bindJoin(@NonNull GroupSampleData.Group group) {
-        if (binding == null) return;
+    private void bind(@NonNull GroupRemote group) {
+        if (binding == null) {
+            return;
+        }
+        binding.tvGroupName.setText(group.getName());
+        String desc = group.getDescription().isEmpty() ? "" : group.getDescription() + " ";
+        binding.tvGroupDescription.setText(
+                desc + "(" + group.getMemberCount() + "/" + group.getMaxMembers() + " thành viên)");
 
-        binding.btnGroupJoin.setVisibility(group.isJoined() ? View.GONE : View.VISIBLE);
-        binding.btnGroupLeave.setVisibility(group.isJoined() ? View.VISIBLE : View.GONE);
+        boolean joined = group.isJoined();
+        binding.btnGroupJoin.setVisibility(joined ? View.GONE : View.VISIBLE);
+        binding.btnGroupLeave.setVisibility(joined ? View.VISIBLE : View.GONE);
+        binding.btnGroupCall.setVisibility(joined ? View.VISIBLE : View.GONE);
+        binding.btnGroupShare.setVisibility(joined ? View.VISIBLE : View.GONE);
+        binding.btnGroupMembers.setVisibility(joined ? View.VISIBLE : View.GONE);
+        binding.btnGroupChat.setVisibility(joined ? View.VISIBLE : View.GONE);
+        // Danh sách chặn chỉ chủ nhóm mới có quyền xem.
+        binding.btnGroupBlockedList.setVisibility(group.isOwner() ? View.VISIBLE : View.GONE);
 
+        binding.btnGroupCall.setOnClickListener(v -> NavRoutes.navigate(
+                NavHostFragment.findNavController(this), R.id.cl_meeting_room_root));
         binding.btnGroupJoin.setOnClickListener(v -> {
-            androidx.navigation.NavController controller =
-                    androidx.navigation.fragment.NavHostFragment.findNavController(this);
-            if (group.hasPassword) {
-                com.doan.studyy.core.navigation.NavRoutes.navigate(
-                        controller, R.id.cl_group_join_pass_root);
-            } else if (group.join()) {
-                Toast.makeText(requireContext(), "Đã tham gia nhóm", Toast.LENGTH_SHORT).show();
-                bindJoin(group);
-            } else {
+            if (group.isFull()) {
                 Toast.makeText(requireContext(), "Nhóm đã đầy", Toast.LENGTH_SHORT).show();
+            } else if (group.hasPassword()) {
+                NavRoutes.navigate(NavHostFragment.findNavController(this),
+                        R.id.cl_group_join_pass_root);
+            } else {
+                viewModel.join(group.getId(), null);
             }
         });
-    }
-
-    /**
-     * "Chia sẻ nhóm" — sao chép liên kết mời vào clipboard.
-     *
-     * <p>Mã nhóm lấy từ tên nhóm đang hiển thị vì chưa có API trả về id nhóm
-     * thật. Khi module nhóm có backend, thay bằng id từ server.
-     */
-    private void bindShare() {
-        if (binding == null) return;
-
-        binding.btnGroupShare.setOnClickListener(v -> {
-
-            Context context = requireContext();
-
-            String groupName = binding.tvGroupName.getText().toString().trim();
-
-            String link = INVITE_LINK_PREFIX + slugOf(groupName);
-
-            ClipboardManager clipboard =
-                    (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
-
-            if (clipboard != null) {
-                clipboard.setPrimaryClip(ClipData.newPlainText("StudyY", link));
-            }
-
-            Toast.makeText(
-                    context,
-                    "Đã sao chép liên kết tham gia nhóm",
-                    Toast.LENGTH_SHORT
-            ).show();
-        });
-    }
-
-    /**
-     * "Rời nhóm" — xác nhận rồi mới quay về danh sách nhóm.
-     *
-     * <p>Không dùng route của {@code BaseScreenFragment} cho nút này: nếu để
-     * route, người dùng bấm là bị đẩy về danh sách ngay mà không hiểu vừa xảy ra
-     * chuyện gì. Đặt listener riêng đè lên route đã gắn.
-     */
-    private void bindLeave() {
-        if (binding == null) return;
-
-        binding.btnGroupLeave.setOnClickListener(v -> new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        binding.btnGroupShare.setOnClickListener(v -> share(group));
+        binding.btnGroupLeave.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
                 .setTitle("Rời nhóm")
-                .setMessage("Bạn có chắc muốn rời khỏi nhóm này?")
-                .setNegativeButton("Ở lại", (dialog, which) -> dialog.dismiss())
-                .setPositiveButton("Rời nhóm", (dialog, which) -> {
-                    dialog.dismiss();
-                    GroupSampleData.current().leave();
-                    androidx.navigation.NavController controller =
-                            androidx.navigation.fragment.NavHostFragment.findNavController(this);
-                    com.doan.studyy.core.navigation.NavRoutes.navigate(
-                            controller, R.id.cl_group_rooms_root);
-                })
+                .setMessage(group.isOwner()
+                        ? "Bạn là chủ nhóm. Quyền chủ nhóm sẽ chuyển cho người vào sớm nhất; "
+                        + "nếu không còn ai, nhóm sẽ bị xóa."
+                        : "Bạn có chắc muốn rời khỏi nhóm này?")
+                .setNegativeButton("Ở lại", null)
+                .setPositiveButton("Rời nhóm", (d, w) -> viewModel.leave(group.getId()))
                 .show());
     }
 
-    /** Chuyển tên nhóm thành đoạn dùng được trong URL. */
-    @NonNull
-    private static String slugOf(@NonNull String name) {
-
-        if (name.isEmpty()) {
-            return "nhom";
+    /** Mở bảng chia sẻ với mã mời; thêm nút sao chép vào clipboard. */
+    private void share(@NonNull GroupRemote group) {
+        String code = group.getCode();
+        if (code == null || code.isEmpty()) {
+            Toast.makeText(requireContext(), "Chưa có mã mời", Toast.LENGTH_SHORT).show();
+            return;
         }
+        String message = "Tham gia nhóm \"" + group.getName() + "\" trên StudyY.\n"
+                + "Mã mời: " + code
+                + (group.hasPassword() ? "\n(Nhóm có mật khẩu, hãy hỏi chủ nhóm.)" : "");
 
-        String slug = name.toLowerCase(java.util.Locale.ROOT)
-                .replaceAll("[^a-z0-9\\s-]", "")
-                .trim()
-                .replaceAll("\\s+", "-");
-
-        return slug.isEmpty() ? "nhom" : slug;
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Mã mời " + code)
+                .setMessage("Gửi mã này cho bạn bè. Họ nhập mã ở màn Danh sách nhóm để vào nhóm.")
+                .setNeutralButton("Sao chép", (d, w) -> {
+                    ClipboardManager clipboard = (ClipboardManager)
+                            requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (clipboard != null) {
+                        clipboard.setPrimaryClip(ClipData.newPlainText("StudyY", code));
+                        Toast.makeText(requireContext(), "Đã sao chép mã mời",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setPositiveButton("Chia sẻ", (d, w) -> {
+                    Intent send = new Intent(Intent.ACTION_SEND)
+                            .setType("text/plain")
+                            .putExtra(Intent.EXTRA_TEXT, message);
+                    startActivity(Intent.createChooser(send, "Chia sẻ nhóm"));
+                })
+                .setNegativeButton("Đóng", null)
+                .show();
     }
 }

@@ -144,132 +144,6 @@
                 android:includeFontPadding="false"
                 android:importantForAutofill="no" />
 
-            <!-- Field 3: Loại nhóm -->
-            <TextView
-                android:id="@+id/tv_group_type_label"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_14sdp"
-                android:text="@string/tv_group_type_label"
-                android:textSize="@dimen/_12ssp"
-                android:textColor="@color/study_navy"
-                android:fontFamily="@font/roboto"
-                android:textStyle="bold"
-                android:includeFontPadding="false" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_8sdp"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
-
-                <!-- Option 1: Nhóm cố định -->
-                <LinearLayout
-                    android:id="@+id/btn_group_type_study"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:minHeight="@dimen/_96sdp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="@dimen/_6sdp"
-                    android:background="@drawable/bg_rectangle_16radius_blue_light"
-                    android:padding="@dimen/_10sdp"
-                    android:orientation="vertical"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:id="@+id/iv_group_type_study_icon"
-                            android:layout_width="@dimen/_18sdp"
-                            android:layout_height="@dimen/_18sdp"
-                            android:src="@drawable/ic_group_chat"
-                            android:scaleType="fitCenter"
-                            android:contentDescription="@string/iv_group_type_study_icon" />
-
-                        <TextView
-                            android:id="@+id/tv_group_type_study_title"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/_6sdp"
-                            android:text="@string/tv_group_type_study_title"
-                            android:textSize="@dimen/_10ssp"
-                            android:textColor="@color/study_navy"
-                            android:textStyle="bold"
-                            android:fontFamily="@font/roboto"
-                            android:includeFontPadding="false" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tv_group_type_study_desc"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/_6sdp"
-                        android:text="@string/tv_group_type_study_desc"
-                        android:textSize="@dimen/_10ssp"
-                        android:textColor="@color/study_slate_500"
-                        android:fontFamily="@font/roboto"
-                        android:includeFontPadding="false" />
-                </LinearLayout>
-
-                <!-- Option 2: Nhóm tạm thời -->
-                <LinearLayout
-                    android:id="@+id/btn_group_type_room"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:minHeight="@dimen/_96sdp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="@dimen/_6sdp"
-                    android:background="@drawable/bg_rectangle_16radius_white_stroke_slate_border"
-                    android:padding="@dimen/_10sdp"
-                    android:orientation="vertical"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:id="@+id/iv_group_type_room_icon"
-                            android:layout_width="@dimen/_18sdp"
-                            android:layout_height="@dimen/_18sdp"
-                            android:src="@drawable/ic_instant_call"
-                            android:scaleType="fitCenter"
-                            android:contentDescription="@string/iv_group_type_room_icon" />
-
-                        <TextView
-                            android:id="@+id/tv_group_type_room_title"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/_6sdp"
-                            android:text="@string/tv_group_type_room_title"
-                            android:textSize="@dimen/_10ssp"
-                            android:textColor="@color/study_navy"
-                            android:textStyle="bold"
-                            android:fontFamily="@font/roboto"
-                            android:includeFontPadding="false" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tv_group_type_room_desc"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/_6sdp"
-                        android:text="@string/tv_group_type_room_desc"
-                        android:textSize="@dimen/_10ssp"
-                        android:textColor="@color/study_slate_500"
-                        android:fontFamily="@font/roboto"
-                        android:includeFontPadding="false" />
-                </LinearLayout>
-            </LinearLayout>
 
             <!-- Field 4: Số thành viên -->
             <TextView
@@ -284,45 +158,61 @@
                 android:textStyle="bold"
                 android:includeFontPadding="false" />
 
-            <RelativeLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_40sdp"
                 android:layout_marginTop="@dimen/_6sdp"
-                android:background="@drawable/bg_rectangle_8radius_white_stroke_slate_border"
-                android:paddingStart="@dimen/_12sdp"
-                android:paddingEnd="@dimen/_8sdp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/tv_group_max_members_hint"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentStart="true"
-                    android:layout_centerVertical="true"
-                    android:text="@string/tv_group_max_members_hint"
-                    android:textSize="@dimen/_11ssp"
-                    android:textColor="@color/study_muted"
-                    android:fontFamily="@font/roboto"
-                    android:includeFontPadding="false" />
+                    android:id="@+id/btn_group_members_minus"
+                    android:layout_width="@dimen/_40sdp"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_rectangle_8radius_white_stroke_slate_border"
+                    android:gravity="center"
+                    android:text="−"
+                    android:textColor="@color/study_navy"
+                    android:textSize="@dimen/_18ssp"
+                    android:textStyle="bold"
+                    android:clickable="true"
+                    android:focusable="true" />
 
                 <EditText
                     android:id="@+id/et_group_max_members"
-                    android:layout_width="@dimen/_44sdp"
-                    android:layout_height="@dimen/_28sdp"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
-                    android:background="@drawable/bg_rectangle_10radius_gray_50_stroke_slate_border"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_8sdp"
+                    android:layout_marginEnd="@dimen/_8sdp"
+                    android:background="@drawable/bg_rectangle_8radius_white_stroke_slate_border"
                     android:gravity="center"
-                    android:hint="@string/et_group_max_members"
-                    tools:text="100"
+                    android:hint="@string/tv_group_max_members_hint"
+                    android:text="@string/et_group_max_members"
                     android:textColor="@color/study_navy"
                     android:textColorHint="@color/study_muted"
-                    android:textSize="@dimen/_11ssp"
+                    android:textSize="@dimen/_14ssp"
+                    android:textStyle="bold"
                     android:inputType="number"
+                    android:maxLength="2"
                     android:singleLine="true"
                     android:fontFamily="@font/roboto"
                     android:includeFontPadding="false"
                     android:importantForAutofill="no" />
-            </RelativeLayout>
+
+                <TextView
+                    android:id="@+id/btn_group_members_plus"
+                    android:layout_width="@dimen/_40sdp"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_rectangle_8radius_white_stroke_slate_border"
+                    android:gravity="center"
+                    android:text="+"
+                    android:textColor="@color/study_navy"
+                    android:textSize="@dimen/_18ssp"
+                    android:textStyle="bold"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </LinearLayout>
 
             <!-- Field 5: Mật khẩu -->
             <TextView

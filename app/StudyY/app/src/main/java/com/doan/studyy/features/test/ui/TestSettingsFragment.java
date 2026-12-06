@@ -44,7 +44,7 @@ public final class TestSettingsFragment extends BaseScreenFragment {
     // Lưu trữ trạng thái switch hiện tại
     private boolean isShuffleQuestions = false;
     private boolean isShuffleAnswers = false;
-    private boolean isShowResults = false;
+    private boolean isShowResults = true;
 
     public TestSettingsFragment() {
     }

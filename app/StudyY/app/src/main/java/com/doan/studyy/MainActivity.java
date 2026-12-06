@@ -3,6 +3,7 @@ package com.doan.studyy;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.IdRes;
@@ -26,7 +27,10 @@ import com.doan.studyy.core.network.ApiClient;
 import com.doan.studyy.data.local.pref.SessionManager;
 import com.doan.studyy.features.auth.ui.LoginFragment;
 import com.doan.studyy.features.flashcard.ui.FlashcardBaseFragment;
+import com.doan.studyy.features.group.data.GroupState;
 import com.doan.studyy.features.notifications.tracking.NotificationRouter;
+import com.doan.studyy.features.room.data.MeetingClient;
+import com.doan.studyy.features.room.ui.MeetingPip;
 import com.doan.studyy.features.splash.SplashScreenController;
 import com.doan.studyy.features.test.data.model.TestNavArgs;
 
@@ -41,6 +45,7 @@ public class MainActivity extends AppCompatActivity {
     private SplashScreenController splashScreenController;
     @Nullable
     private NavController mainNavController;
+    private Runnable meetingStateListener;
 
     @SuppressLint("ResourceType")
     @Override
@@ -114,6 +119,22 @@ public class MainActivity extends AppCompatActivity {
             graph.setStartDestination(loggedIn ? R.id.home_nav : R.id.auth_nav);
             mainNav.setGraph(graph);
 
+            // Dải quay lại cuộc gọi: cập nhật khi đổi màn hình hoặc cuộc gọi bắt đầu/kết thúc.
+            meetingStateListener = this::updateMeetingBanner;
+            MeetingClient.addStateListener(meetingStateListener);
+            mainNav.addOnDestinationChangedListener((c, d, a) -> updateMeetingBanner());
+            findViewById(R.id.tv_meeting_banner).setOnClickListener(v -> {
+                if (!MeetingClient.isActive() || GroupState.current() == null
+                        || !SessionManager.get().isLoggedIn()) {
+                    return;
+                }
+                // Đã có phòng họp trong back stack (vd. phòng → chat) thì quay về nó, không
+                // chồng một phòng thứ hai lên.
+                if (!mainNav.popBackStack(R.id.cl_meeting_room_root, false)) {
+                    NavRoutes.navigate(mainNav, R.id.cl_meeting_room_root);
+                }
+            });
+
             if (loggedIn) {
                 handleNotificationDeepLink(getIntent());
             }
@@ -137,6 +158,51 @@ public class MainActivity extends AppCompatActivity {
                     "NavHostFragment not found"
             );
         }
+    }
+
+    /** Hiện/ẩn dải "Đang trong cuộc gọi" khi người dùng ở màn khác trong lúc cuộc gọi còn chạy. */
+    private void updateMeetingBanner() {
+        android.view.View banner = findViewById(R.id.tv_meeting_banner);
+        NavHostFragment host = (NavHostFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.nav_host);
+        if (banner == null || host == null) {
+            return;
+        }
+        NavDestination current = host.getNavController().getCurrentDestination();
+        boolean inRoom = current != null && (current.getId() == R.id.cl_meeting_room_root
+                || current.getId() == R.id.cl_meeting_devices_root);
+        boolean show = MeetingClient.isActive() && !inRoom && !isInPictureInPictureMode();
+        banner.setVisibility(show ? android.view.View.VISIBLE : android.view.View.GONE);
+    }
+
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        // Thoát app (Home/Recents) khi đang ở phòng họp: thu nhỏ thành cửa sổ nổi.
+        if (MeetingPip.canEnter()
+                && getPackageManager().hasSystemFeature(
+                        android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
+            try {
+                enterPictureInPictureMode(new android.app.PictureInPictureParams.Builder()
+                        .setAspectRatio(new android.util.Rational(9, 16))
+                        .build());
+            } catch (IllegalStateException | IllegalArgumentException ignored) {
+                // Máy/cấu hình không cho PiP: giữ nguyên hành vi thường.
+            }
+        }
+    }
+
+    @Override
+    public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode,
+                                              android.content.res.Configuration newConfig) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
+        MeetingPip.setInPip(isInPictureInPictureMode);
+        View nav = findViewById(R.id.bottom_navigation);
+        if (nav != null && isInPictureInPictureMode) {
+            nav.setVisibility(View.GONE);
+        }
+        MeetingClient.notifyState();
+        updateMeetingBanner();
     }
 
     @Override
@@ -240,6 +306,9 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (meetingStateListener != null) {
+            MeetingClient.removeStateListener(meetingStateListener);
+        }
         ApiClient.setSessionExpiredListener(null);
         if (splashScreenController != null) {
             splashScreenController.destroy();

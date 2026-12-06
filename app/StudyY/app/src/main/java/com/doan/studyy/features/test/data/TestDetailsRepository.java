@@ -12,6 +12,7 @@ import com.doan.studyy.data.model.OwnerQuestionRemote;
 import com.doan.studyy.data.model.TestAttemptRemote;
 import com.doan.studyy.data.model.TestDetailRemote;
 import com.doan.studyy.data.model.TestSummaryRemote;
+import com.doan.studyy.features.test.data.model.Question;
 import com.doan.studyy.features.test.data.model.TestDetails;
 
 import java.util.Collections;
@@ -225,6 +226,38 @@ public class TestDetailsRepository extends TestRepository {
             sb.append('0');
         }
         return sb.toString();
+    }
+
+    public void loadQuestions(long testId, @NonNull Consumer<List<Question>> callback) {
+        if (testDao == null) {
+            MAIN_HANDLER.post(() -> callback.accept(Collections.emptyList()));
+            return;
+        }
+        DB_EXECUTOR.execute(() -> {
+            StudyYDb.ExamInformation exam = testDao.getExam(testId);
+            List<Question> out = exam != null ? deserializeQuestions(exam.questions) : Collections.emptyList();
+            MAIN_HANDLER.post(() -> callback.accept(out));
+        });
+    }
+
+    public void loadAttempts(long testId, @NonNull Consumer<List<StudyYDb.Result>> callback) {
+        if (testDao == null) {
+            MAIN_HANDLER.post(() -> callback.accept(Collections.emptyList()));
+            return;
+        }
+        DB_EXECUTOR.execute(() -> {
+            List<StudyYDb.Result> rows = testDao.getCompletedResultsByExamId(testId);
+            List<StudyYDb.Result> out = rows != null ? rows : Collections.emptyList();
+            MAIN_HANDLER.post(() -> callback.accept(out));
+        });
+    }
+
+    /** DELETE /tests/{id}, rồi xoá bản ghi cục bộ. */
+    public void deleteTest(long testId) throws ApiException {
+        ApiClient.get().api().deleteTest(testId).execute();
+        if (testDao != null) {
+            testDao.deleteExamById(testId);
+        }
     }
 
     public void fetchTestDetails() {

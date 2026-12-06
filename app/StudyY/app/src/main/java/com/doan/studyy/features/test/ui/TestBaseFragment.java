@@ -119,16 +119,12 @@ public final class TestBaseFragment extends BaseScreenFragment {
                 NavController navController = NavHostFragment.findNavController(TestBaseFragment.this);
                 Bundle args = new Bundle();
                 args.putLong(TestNavArgs.ARG_TEST_ID, item.getTestId());
-                if (tabIndex == 2) {
-                    args.putLong(TestNavArgs.ARG_ATTEMPT_ID, item.getAttemptId());
-                    NavRoutes.navigate(navController, R.id.cl_test_results_root, null, args);
-                } else {
-                    args.putBoolean(TestNavArgs.ARG_IS_OWNER, tabIndex == 1 || item.isOwner());
-                    if (item.getStatus() != null) {
-                        args.putString(TestNavArgs.ARG_TEST_STATUS, item.getStatus());
-                    }
-                    NavRoutes.navigate(navController, R.id.cl_test_details_root, null, args);
+                // Tab "Đã làm" cũng vào chi tiết đề: ở đó có câu hỏi và các lần làm.
+                args.putBoolean(TestNavArgs.ARG_IS_OWNER, tabIndex == 1 || item.isOwner());
+                if (item.getStatus() != null) {
+                    args.putString(TestNavArgs.ARG_TEST_STATUS, item.getStatus());
                 }
+                NavRoutes.navigate(navController, R.id.cl_test_details_root, null, args);
             }
 
             @Override

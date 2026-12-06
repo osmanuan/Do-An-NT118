@@ -16,6 +16,7 @@ import com.studyy.test.enums.TestStatus;
 import com.studyy.test.exception.AttemptExpiredException;
 import com.studyy.test.exception.AttemptNotFoundException;
 import com.studyy.test.exception.AttemptNotInProgressException;
+import com.studyy.test.exception.AttemptNotSubmittedException;
 import com.studyy.test.exception.OptionNotFoundException;
 import com.studyy.test.exception.QuestionNotFoundException;
 import com.studyy.test.exception.TestNotFoundException;
@@ -198,6 +199,46 @@ public class TestAttemptService {
         return toStartResponse(
                 savedAttempt
         );
+    }
+
+    /*
+     * =========================================================
+     * CLEAR ANSWER (bo chon dap an)
+     * =========================================================
+     */
+
+    @Transactional
+    public void clearAnswer(
+            Long attemptId,
+            Long userId,
+            Long questionId
+    ) {
+
+        TestAttempt attempt =
+                findOwnedAttempt(
+                        attemptId,
+                        userId
+                );
+
+        validateAttemptInProgress(
+                attempt
+        );
+
+        if (
+                !Instant.now().isBefore(
+                        attempt.getExpiresAt()
+                )
+        ) {
+            throw new AttemptExpiredException();
+        }
+
+        // Chua tra loi cau nay thi coi nhu da bo chon: idempotent.
+        answerRepository
+                .findByAttempt_IdAndQuestion_Id(
+                        attemptId,
+                        questionId
+                )
+                .ifPresent(answerRepository::delete);
     }
 
     /*
@@ -440,7 +481,7 @@ public class TestAttemptService {
                         != TestAttemptStatus.SUBMITTED
         ) {
 
-            throw new AttemptNotInProgressException();
+            throw new AttemptNotSubmittedException();
         }
 
         return toResultResponse(

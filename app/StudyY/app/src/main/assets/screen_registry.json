@@ -240,12 +240,6 @@
         "label": ""
       },
       {
-        "view": "btn_home_goals",
-        "target": "cl_mission_goals_root",
-        "action": "navigate",
-        "label": ""
-      },
-      {
         "view": "btn_home_statistics",
         "target": "cl_statistics_total_time_root",
         "action": "navigate",
@@ -298,12 +292,6 @@
       {
         "view": "btn_home_schedule",
         "target": "cl_calendar_events_root",
-        "action": "navigate",
-        "label": ""
-      },
-      {
-        "view": "btn_home_goals",
-        "target": "cl_mission_goals_root",
         "action": "navigate",
         "label": ""
       },
@@ -1052,26 +1040,6 @@
     "parent": ""
   },
   {
-    "id": "cl_meeting_menu_root",
-    "name": "SCREEN cl_meeting_menu_root | Menu cuộc gọi",
-    "module": 12,
-    "layout": "s12_meeting_menu_item",
-    "background": "#fff6f8fd",
-    "kind": "page",
-    "routes": [
-      {
-        "view": "tv_meeting_menu_devices",
-        "target": "cl_meeting_devices_root",
-        "action": "navigate",
-        "label": "static sample flow"
-      }
-    ],
-    "primary": false,
-    "designWidth": 393,
-    "designHeight": 852,
-    "parent": ""
-  },
-  {
     "id": "cl_meeting_room_root",
     "name": "SCREEN cl_meeting_room_root | Phòng gọi",
     "module": 12,
@@ -1079,18 +1047,6 @@
     "background": "#fff6f8fd",
     "kind": "page",
     "routes": [
-      {
-        "view": "iv_meeting_settings",
-        "target": "cl_meeting_menu_root",
-        "action": "navigate",
-        "label": "static sample flow"
-      },
-      {
-        "view": "btn_meeting_share",
-        "target": "cl_meeting_screen_share_root",
-        "action": "navigate",
-        "label": "static sample flow"
-      },
       {
         "view": "btn_meeting_leave",
         "target": "cl_group_details_root",
@@ -1104,86 +1060,13 @@
     "parent": ""
   },
   {
-    "id": "cl_meeting_screen_share_root",
-    "name": "SCREEN cl_meeting_screen_share_root | Chia sẻ màn hình",
-    "module": 12,
-    "layout": "s12_meeting_screen_share_item",
-    "background": "#fff6f8fd",
-    "kind": "page",
-    "routes": [],
-    "primary": false,
-    "designWidth": 393,
-    "designHeight": 852,
-    "parent": ""
-  },
-  {
     "id": "cl_message_chat_root",
     "name": "SCREEN cl_message_chat_root | Trò chuyện",
     "module": 11,
     "layout": "s11_message_chat_fragment",
     "background": "#fff6f8fd",
     "kind": "page",
-    "routes": [
-      {
-        "view": "iv_message_chat_settings",
-        "target": "cl_message_state_root",
-        "action": "navigate",
-        "label": "static sample flow"
-      }
-    ],
-    "primary": false,
-    "designWidth": 393,
-    "designHeight": 852,
-    "parent": ""
-  },
-  {
-    "id": "cl_message_reply_root",
-    "name": "SCREEN cl_message_reply_root | Trả lời",
-    "module": 11,
-    "layout": "s11_message_reply_fragment",
-    "background": "#fff6f8fd",
-    "kind": "page",
     "routes": [],
-    "primary": false,
-    "designWidth": 393,
-    "designHeight": 852,
-    "parent": ""
-  },
-  {
-    "id": "cl_message_state_root",
-    "name": "SCREEN cl_message_state_root | Trạng thái chat",
-    "module": 11,
-    "layout": "s11_message_state_item",
-    "background": "#fff6f8fd",
-    "kind": "page",
-    "routes": [
-      {
-        "view": "tv_message_menu_status",
-        "target": "cl_message_reply_root",
-        "action": "navigate",
-        "label": "static sample flow"
-      }
-    ],
-    "primary": false,
-    "designWidth": 393,
-    "designHeight": 852,
-    "parent": ""
-  },
-  {
-    "id": "cl_mission_goals_root",
-    "name": "SCREEN cl_mission_goals_root | Mục tiêu học tập",
-    "module": 7,
-    "layout": "s07_mission_goals_sheet",
-    "background": "#fff6f8fd",
-    "kind": "page",
-    "routes": [
-      {
-        "view": "btn_mission_save",
-        "target": "cl_home_root",
-        "action": "navigate",
-        "label": ""
-      }
-    ],
     "primary": false,
     "designWidth": 393,
     "designHeight": 852,
@@ -1204,7 +1087,7 @@
         "label": ""
       },
       {
-        "view": "item_notification_1",
+        "view": "btn_notifications_settings",
         "target": "cl_notifications_settings_root",
         "action": "navigate",
         "label": ""
@@ -1225,12 +1108,6 @@
     "routes": [
       {
         "view": "btn_back",
-        "target": "cl_notifications_center_root",
-        "action": "navigate",
-        "label": ""
-      },
-      {
-        "view": "btn_notifications_group_messages",
         "target": "cl_notifications_center_root",
         "action": "navigate",
         "label": ""
@@ -1285,26 +1162,6 @@
         "target": "cl_state_member_info_root",
         "action": "navigate",
         "label": ""
-      }
-    ],
-    "primary": false,
-    "designWidth": 393,
-    "designHeight": 852,
-    "parent": ""
-  },
-  {
-    "id": "cl_test_bookmarked_root",
-    "name": "SCREEN cl_test_bookmarked_root | Đã lưu",
-    "module": 4,
-    "layout": "s04_test_bookmarked_fragment",
-    "background": "#fff6f8fd",
-    "kind": "page",
-    "routes": [
-      {
-        "view": "btn_test_review_back",
-        "target": "cl_test_results_root",
-        "action": "navigate",
-        "label": "Quay lại màn hình kết quả"
       }
     ],
     "primary": false,
@@ -1541,14 +1398,8 @@
         "label": "static sample flow"
       },
       {
-        "view": "btn_test_review_bookmarked",
-        "target": "cl_test_bookmarked_root",
-        "action": "navigate",
-        "label": "static sample flow"
-      },
-      {
         "view": "btn_test_retake_test",
-        "target": "cl_test_taking_root",
+        "target": "cl_test_details_root",
         "action": "navigate",
         "label": "static sample flow"
       }
@@ -1623,6 +1474,19 @@
     "designWidth": 393,
     "designHeight": 852,
     "parent": ""
+  },
+  {
+    "id": "cl_test_edit_questions_root",
+    "name": "SCREEN cl_test_edit_questions_root | Sửa câu hỏi",
+    "module": 4,
+    "layout": "s04_test_edit_questions_fragment",
+    "background": "#fff6f8fd",
+    "kind": "page",
+    "routes": [],
+    "primary": false,
+    "designWidth": 393,
+    "designHeight": 852,
+    "parent": "cl_test_edit_settings_root"
   },
   {
     "id": "sv_auth_change_password_root",

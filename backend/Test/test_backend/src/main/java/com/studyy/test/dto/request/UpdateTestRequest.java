@@ -20,6 +20,12 @@ public record UpdateTestRequest(
         String description,
 
         @Positive(message = "Thời gian làm bài phải lớn hơn 0")
-        Integer durationSeconds
+        Integer durationSeconds,
+
+        Boolean shuffleQuestions,
+
+        Boolean shuffleAnswers,
+
+        Boolean showResults
 ) {
 }

@@ -17,6 +17,7 @@ import com.doan.studyy.R;
 import com.doan.studyy.core.base.BaseScreenFragment;
 import com.doan.studyy.core.navigation.NavRoutes;
 import com.doan.studyy.data.local.db.StudyYDb;
+import com.doan.studyy.features.study.ui.StudySessionTracker;
 import com.doan.studyy.databinding.S03FlashcardCardBaseFragmentBinding;
 import com.doan.studyy.features.flashcard.data.FlashcardImageLoader;
 import com.doan.studyy.features.flashcard.viewmodel.FlashcardCardViewModel;
@@ -44,7 +45,8 @@ public final class FlashcardCardFragment extends BaseScreenFragment {
     private boolean flipping;
     private boolean navigatedToResults;
 
-    private final FlashcardSessionTracker sessionTracker = new FlashcardSessionTracker();
+    private final StudySessionTracker sessionTracker =
+            new StudySessionTracker(com.doan.studyy.data.model.StudyActivityType.FLASHCARD);
 
     public FlashcardCardFragment() {
     }

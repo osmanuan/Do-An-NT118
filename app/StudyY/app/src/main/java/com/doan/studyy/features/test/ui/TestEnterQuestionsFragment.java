@@ -213,15 +213,8 @@ public final class TestEnterQuestionsFragment extends BaseScreenFragment {
     // Thiết lập nút chọn tệp PDF/Word/Excel/CSV
     private void setupFilePicker() {
         binding.clTestInputBox.setOnClickListener(v -> {
-            String[] mimeTypes = {
-                    "application/pdf",
-                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    "text/csv",
-                    "text/comma-separated-values",
-                    "text/plain"
-            };
-            filePickerLauncher.launch(mimeTypes);
+            // Bộ lọc MIME hẹp làm .csv/.xlsx bị ẩn trên nhiều máy; kiểm tra đuôi tệp ở parser.
+            filePickerLauncher.launch(new String[]{"*/*"});
         });
     }
 

@@ -63,6 +63,7 @@ public final class TestEditSettingsFragment extends BaseScreenFragment {
         displayTestEditData();
         setupSaveAndPublishActions();
         setupDeleteLongPress();
+        setupEditQuestions();
 
         viewModel.loadTestEditData(testId);
     }
@@ -202,6 +203,23 @@ public final class TestEditSettingsFragment extends BaseScreenFragment {
         });
     }
 
+    // Mở màn "Sửa câu hỏi" (danh sách + tìm kiếm + sửa/xóa)
+    private void setupEditQuestions() {
+        binding.btnTestEditQuestions.setOnClickListener(v -> {
+            if (testId <= 0L) {
+                return;
+            }
+            Bundle args = new Bundle();
+            args.putLong(TestNavArgs.ARG_TEST_ID, testId);
+            NavRoutes.navigate(
+                    NavHostFragment.findNavController(this),
+                    R.id.cl_test_edit_questions_root,
+                    null,
+                    args
+            );
+        });
+    }
+
     // Nhấn giữ trạng thái bản nháp để xác nhận xóa bài kiểm tra khỏi server và RoomDB
     private void setupDeleteLongPress() {
         binding.tvTestDraftQuestions.setOnLongClickListener(v -> {
@@ -254,7 +272,15 @@ public final class TestEditSettingsFragment extends BaseScreenFragment {
             String title = binding.etTestTestComputerTest.getText().toString().trim();
             String duration = binding.etTestTestDurationValue.getText().toString().trim();
             String description = binding.etTestTestGroupReview.getText().toString().trim();
-            viewModel.publishTest(testId, title, duration, description);
+            viewModel.publishTest(
+                    testId,
+                    title,
+                    duration,
+                    description,
+                    binding.swTestShuffleQuestions.isChecked(),
+                    binding.swTestShuffleAnswers.isChecked(),
+                    binding.swTestShowResults.isChecked()
+            );
         });
     }
 

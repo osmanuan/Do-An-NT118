@@ -70,18 +70,13 @@ NEW_ROUTES = {
     # Kết quả
     "cl_test_results_root": [
         ("node_422_1246", "cl_test_review_wrong_root"),
-        ("node_422_1249", "cl_test_bookmarked_root"),
-        ("node_422_1247", "cl_test_taking_root"),
+        ("node_422_1247", "cl_test_details_root"),
         ("node_422_1248", "cl_test_explore_root"),
     ],
     # Xem câu sai
     "cl_test_review_wrong_root": [
         ("node_422_1219", "cl_test_taking_root"),
         ("node_422_1220", "cl_test_results_root"),
-    ],
-    # Đã lưu (đánh dấu)
-    "cl_test_bookmarked_root": [
-        ("node_422_1156", "cl_test_review_wrong_root"),
     ],
     # Cài đặt đề -> xuất bản / sửa cài đặt
     "cl_test_settings_root": [
@@ -116,29 +111,14 @@ NEW_ROUTES = {
         ("cl_group_set_root", "cl_group_details_root"),
     ],
 
-    # ---- 11. Tin nhắn -------------------------------------------
-    # "More actions" mở bảng trạng thái hội thoại
-    "cl_message_chat_root": [
-        ("iv_message_chat_settings", "cl_message_state_root"),
-    ],
-    # Trong bảng thao tác: "Trả lời tin nhắn" mở màn trả lời
-    "cl_message_state_root": [
-        ("tv_message_menu_status", "cl_message_reply_root"),
-    ],
 
     # ---- 12. Cuộc gọi -------------------------------------------
     # Chia sẻ màn hình trong nhóm -> vào phòng gọi
     "cl_group_details_root": [
         ("btn_group_share", "cl_meeting_room_root"),
     ],
-    # Trong phòng gọi: nút settings mở menu, nút chia sẻ mở màn chia sẻ
     "cl_meeting_room_root": [
-        ("iv_meeting_settings", "cl_meeting_menu_root"),
-        ("btn_meeting_share", "cl_meeting_screen_share_root"),
         ("btn_meeting_leave", "cl_group_details_root"),
-    ],
-    "cl_meeting_menu_root": [
-        ("tv_meeting_menu_devices", "cl_meeting_devices_root"),
     ],
     "cl_meeting_devices_root": [
         ("btn_meeting_save_return", "cl_meeting_room_root"),
@@ -146,7 +126,7 @@ NEW_ROUTES = {
 
     # ---- 13. Thông báo ------------------------------------------
     "cl_notifications_center_root": [
-        ("item_notification_1", "cl_notifications_settings_root"),
+        ("btn_notifications_settings", "cl_notifications_settings_root"),
     ],
     "cl_notifications_settings_root": [
         ("btn_back", "cl_notifications_center_root"),

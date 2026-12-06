@@ -6,6 +6,24 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!-- Đang trong cuộc gọi nhưng đã rời màn phòng họp: chạm để quay lại -->
+    <TextView
+        android:id="@+id/tv_meeting_banner"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/_32sdp"
+        android:background="@drawable/bg_meeting_banner"
+        android:gravity="center"
+        android:text="Đang trong cuộc gọi · Chạm để quay lại phòng họp"
+        android:textColor="#ffffffff"
+        android:textSize="@dimen/_11ssp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        android:clickable="true"
+        android:focusable="true"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host"
         android:name="androidx.navigation.fragment.NavHostFragment"
@@ -13,7 +31,7 @@
         android:layout_height="0dp"
         android:background="#F6F8FD"
         app:defaultNavHost="true"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tv_meeting_banner"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toTopOf="@id/bottom_navigation" />

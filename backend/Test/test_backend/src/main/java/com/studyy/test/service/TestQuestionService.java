@@ -168,8 +168,8 @@ public class TestQuestionService {
             Long ownerUserId,
             UpdateQuestionRequest request
     ) {
-        getEditableTest(
-                testId,
+        validateOwner(
+                findActiveTest(testId),
                 ownerUserId
         );
 
@@ -285,8 +285,8 @@ public class TestQuestionService {
             Long ownerUserId,
             UpdateOptionRequest request
     ) {
-        getEditableTest(
-                testId,
+        validateOwner(
+                findActiveTest(testId),
                 ownerUserId
         );
 

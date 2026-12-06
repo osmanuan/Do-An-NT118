@@ -55,11 +55,14 @@ public class TestTakingViewModel extends TestViewModel {
 
     private boolean isRetry = false;
     private boolean isWrong = false;
-    private boolean isReadOnly = false;
+    // ghi từ luồng nền, đọc từ main thread
+    private volatile boolean isReadOnly = false;
     private boolean sessionLoaded = false;
-    private boolean submitting = false;
-    private boolean finished = false;
+    private volatile boolean submitting = false;
+    private volatile boolean finished = false;
     private volatile boolean cleared = false;
+    /** Câu muốn nhảy tới khi bài chưa tải xong; -1 = không có. */
+    private int pendingIndex = -1;
 
     private String answer = "";
     private int correctScore = 0;
@@ -199,6 +202,27 @@ public class TestTakingViewModel extends TestViewModel {
         }
         currentIndex.setValue(nextIdx);
         question.setValue(list.get(nextIdx));
+        setCurrentIndex();
+        if (!isReadOnly && !finished && !submitting) {
+            persistLocalProgress();
+        }
+    }
+
+    /** Nhảy tới câu {@code index} (từ sơ đồ câu hỏi); bỏ qua nếu ngoài phạm vi hoặc bài chưa tải. */
+    public void goToQuestion(int index) {
+        List<Question> list = questions.getValue();
+        if (index < 0) {
+            return;
+        }
+        if (list == null || list.isEmpty()) {
+            pendingIndex = index; // bài chưa tải xong: áp dụng khi tải xong
+            return;
+        }
+        if (index >= list.size()) {
+            return;
+        }
+        currentIndex.setValue(index);
+        question.setValue(list.get(index));
         setCurrentIndex();
         if (!isReadOnly && !finished && !submitting) {
             persistLocalProgress();
@@ -406,6 +430,15 @@ public class TestTakingViewModel extends TestViewModel {
         currentChoices.setCharAt(idx, '0');
         userChoices.setValue(currentChoices);
         persistLocalProgress();
+
+        // Bỏ chọn cũng phải báo server, nếu không server vẫn chấm theo đáp án cũ.
+        if (!isWrong && attemptId > 0L) {
+            Question currentQ = question.getValue();
+            long qId = currentQ != null ? currentQ.getQuestionId() : 0L;
+            if (qId > 0L) {
+                execute(repository.clearAnswer(attemptId, qId), answerSaveState);
+            }
+        }
     }
 
     public String getChoice() {
@@ -546,6 +579,12 @@ public class TestTakingViewModel extends TestViewModel {
                 question.setValue(loaded.get(idx));
             }
             setCurrentIndex();
+            if (pendingIndex >= 0 && pendingIndex < loaded.size()) {
+                currentIndex.setValue(pendingIndex);
+                question.setValue(loaded.get(pendingIndex));
+                setCurrentIndex();
+            }
+            pendingIndex = -1;
 
             if (session.readOnly) {
                 endTime.setValue(0L);

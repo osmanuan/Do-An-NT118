@@ -20,12 +20,6 @@
         android:id="@+id/cl_meeting_devices_root"
         android:name="com.doan.studyy.features.room.ui.MeetingDevicesFragment" />
 
-    <fragment
-        android:id="@+id/cl_meeting_menu_root"
-        android:name="com.doan.studyy.features.room.ui.MeetingMenuFragment" />
 
-    <fragment
-        android:id="@+id/cl_meeting_screen_share_root"
-        android:name="com.doan.studyy.features.room.ui.MeetingScreenShareFragment" />
 
 </navigation>

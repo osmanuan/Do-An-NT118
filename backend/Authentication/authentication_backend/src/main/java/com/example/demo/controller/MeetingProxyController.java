@@ -53,6 +53,10 @@ public class MeetingProxyController {
             return error(HttpStatus.PAYLOAD_TOO_LARGE, "Dữ liệu gửi lên quá lớn.");
         }
 
+        if (ProxyBodies.truncated(request, body)) {
+            return ProxyBodies.incomplete();
+        }
+
         String query = request.getQueryString();
         String path = request.getRequestURI();
         URI target = URI.create(query == null || query.isEmpty() ? path : path + "?" + query);

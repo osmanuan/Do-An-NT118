@@ -138,7 +138,10 @@ public class PublicTestService {
                 test.getTitle(),
                 test.getDescription(),
                 test.getDurationSeconds(),
-                test.getQuestionCount()
+                test.getQuestionCount(),
+                test.isShuffleQuestions(),
+                test.isShuffleAnswers(),
+                test.isShowResults()
         );
     }
 
@@ -163,6 +166,9 @@ public class PublicTestService {
                 test.getDurationSeconds(),
                 test.getQuestionCount(),
                 test.getPublishedAt(),
+                test.isShuffleQuestions(),
+                test.isShuffleAnswers(),
+                test.isShowResults(),
                 questions
         );
     }

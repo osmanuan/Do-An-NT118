@@ -18,7 +18,7 @@ import com.doan.studyy.features.test.data.model.TestNavArgs;
 import com.doan.studyy.features.test.viewmodel.TestResultsViewModel;
 import com.doan.studyy.features.test.viewmodel.TestViewModel;
 
-/** Màn "Kết quả": điểm, số câu đúng/sai, thời gian; xem lại câu sai/đánh dấu và làm lại đề. */
+/** Màn "Kết quả": điểm, số câu đúng/sai, thời gian; xem lại câu sai và làm lại đề. */
 public final class TestResultsFragment extends BaseScreenFragment {
 
     // ==================== KHỞI TẠO BIẾN CLASS ====================
@@ -27,6 +27,7 @@ public final class TestResultsFragment extends BaseScreenFragment {
 
     private long testId;
     private long attemptId;
+    private boolean fromSubmit;
 
     public TestResultsFragment() {
     }
@@ -64,6 +65,7 @@ public final class TestResultsFragment extends BaseScreenFragment {
         Bundle args = getArguments();
         testId = args != null ? args.getLong(TestNavArgs.ARG_TEST_ID, 0L) : 0L;
         attemptId = args != null ? args.getLong(TestNavArgs.ARG_ATTEMPT_ID, 0L) : 0L;
+        fromSubmit = args != null && args.getBoolean(TestNavArgs.ARG_FROM_SUBMIT, false);
     }
 
 
@@ -106,30 +108,12 @@ public final class TestResultsFragment extends BaseScreenFragment {
             }
         });
 
-        viewModel.getRetakeInProgress().observe(getViewLifecycleOwner(), inProgress -> {
+        // Đề tắt "Hiện kết quả sau khi nộp" thì chỉ xem điểm, không xem lại câu sai.
+        viewModel.getShowResults().observe(getViewLifecycleOwner(), show -> {
             if (binding != null) {
-                binding.btnTestRetakeTest.setEnabled(!Boolean.TRUE.equals(inProgress));
+                int vis = Boolean.FALSE.equals(show) ? View.GONE : View.VISIBLE;
+                binding.btnTestReviewWrong.setVisibility(vis);
             }
-        });
-
-        viewModel.getRetakeAttemptEvent().observe(getViewLifecycleOwner(), newAttemptId -> {
-            if (newAttemptId == null) {
-                return;
-            }
-            viewModel.clearRetakeAttemptEvent();
-            Bundle args = new Bundle();
-            args.putLong(TestNavArgs.ARG_TEST_ID, testId);
-            args.putLong(TestNavArgs.ARG_ATTEMPT_ID, newAttemptId);
-            args.putBoolean(TestNavArgs.ARG_RETRY_WRONG, false);
-            NavOptions options = new NavOptions.Builder()
-                    .setPopUpTo(R.id.cl_test_results_root, true)
-                    .build();
-            NavRoutes.navigate(
-                    NavHostFragment.findNavController(this),
-                    R.id.cl_test_taking_root,
-                    options,
-                    args
-            );
         });
 
         viewModel.getActionError().observe(getViewLifecycleOwner(), message -> {
@@ -143,7 +127,7 @@ public final class TestResultsFragment extends BaseScreenFragment {
 
     // ==================== ĐIỀU HƯỚNG & HÀNH ĐỘNG (NAVIGATION & ACTIONS) ====================
 
-    // Ghi đè cả 3 nút hành động để truyền đủ testId & attemptId qua Bundle
+    // Ghi đè các nút hành động để truyền đủ testId & attemptId qua Bundle
     private void setupNavigationActions() {
         binding.btnTestReviewWrong.setOnClickListener(v -> {
             Bundle args = new Bundle();
@@ -157,18 +141,41 @@ public final class TestResultsFragment extends BaseScreenFragment {
             );
         });
 
-        binding.btnTestReviewBookmarked.setOnClickListener(v -> {
-            Bundle args = new Bundle();
-            args.putLong(TestNavArgs.ARG_TEST_ID, testId);
-            args.putLong(TestNavArgs.ARG_ATTEMPT_ID, attemptId);
-            NavRoutes.navigate(
-                    NavHostFragment.findNavController(this),
-                    R.id.cl_test_bookmarked_root,
-                    null,
-                    args
-            );
-        });
+        // "Làm lại": về màn chi tiết đề (Bắt đầu bộ kiểm tra), chọn bắt đầu lượt mới ở đó.
+        binding.btnTestRetakeTest.setOnClickListener(v -> openTestDetails());
 
-        binding.btnTestRetakeTest.setOnClickListener(v -> viewModel.retakeTest(testId));
+        // Back: vừa nộp bài thì về sảnh Luyện đề (không quay lại màn làm bài); mở từ lịch sử thì lùi một màn.
+        binding.btnBack.setOnClickListener(v -> goBack());
+        requireActivity().getOnBackPressedDispatcher().addCallback(
+                getViewLifecycleOwner(),
+                new androidx.activity.OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        goBack();
+                    }
+                }
+        );
+    }
+
+    private void openTestDetails() {
+        androidx.navigation.NavController controller = NavHostFragment.findNavController(this);
+        // Đã đi qua màn chi tiết thì quay lại đó (tải lại số lần làm); không thì mở mới.
+        if (controller.popBackStack(R.id.cl_test_details_root, false)) {
+            return;
+        }
+        Bundle args = new Bundle();
+        args.putLong(TestNavArgs.ARG_TEST_ID, testId);
+        args.putBoolean(TestNavArgs.ARG_IS_OWNER, false);
+        NavOptions options = new NavOptions.Builder()
+                .setPopUpTo(R.id.cl_test_results_root, true)
+                .build();
+        NavRoutes.navigate(controller, R.id.cl_test_details_root, options, args);
+    }
+
+    private void goBack() {
+        androidx.navigation.NavController controller = NavHostFragment.findNavController(this);
+        if (fromSubmit || !controller.popBackStack()) {
+            NavRoutes.navigateToTab(controller, R.id.cl_test_explore_root);
+        }
     }
 }

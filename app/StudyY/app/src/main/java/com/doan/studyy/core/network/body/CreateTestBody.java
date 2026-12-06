@@ -18,14 +18,37 @@ public final class CreateTestBody {
     @SerializedName("durationSeconds")
     private final int durationSeconds;
 
+    @SerializedName("shuffleQuestions")
+    private final boolean shuffleQuestions;
+
+    @SerializedName("shuffleAnswers")
+    private final boolean shuffleAnswers;
+
+    @SerializedName("showResults")
+    private final boolean showResults;
+
     public CreateTestBody(
             @NonNull String title,
             @NonNull String description,
             int durationSeconds
     ) {
+        this(title, description, durationSeconds, false, false, true);
+    }
+
+    public CreateTestBody(
+            @NonNull String title,
+            @NonNull String description,
+            int durationSeconds,
+            boolean shuffleQuestions,
+            boolean shuffleAnswers,
+            boolean showResults
+    ) {
         this.title = title;
         this.description = description;
         this.durationSeconds = durationSeconds;
+        this.shuffleQuestions = shuffleQuestions;
+        this.shuffleAnswers = shuffleAnswers;
+        this.showResults = showResults;
     }
 
     @NonNull

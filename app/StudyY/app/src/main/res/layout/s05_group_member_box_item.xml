@@ -9,8 +9,6 @@
     android:minHeight="@dimen/_48sdp"
     android:layout_marginBottom="@dimen/_8sdp"
     android:background="@drawable/bg_rectangle_16radius_white_stroke_gray_border_light"
-    android:clickable="true"
-    android:focusable="true"
     android:padding="@dimen/_10sdp">
 
     <View

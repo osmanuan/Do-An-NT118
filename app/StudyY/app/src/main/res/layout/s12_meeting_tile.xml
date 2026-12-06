@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một ô người tham gia: video (camera hoặc màn hình chia sẻ) hoặc avatar chữ cái đầu.
+     Dùng cho lưới, ô lớn, dải ô nhỏ và ô tự xem nổi; kích thước do code đặt. -->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/fl_meeting_tile_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_rectangle_14radius_navy_blue"
+    android:clipToOutline="true"
+    android:clickable="true"
+    android:focusable="true">
+
+    <io.livekit.android.renderer.TextureViewRenderer
+        android:id="@+id/trv_meeting_video"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:id="@+id/fl_meeting_avatar_box"
+        android:layout_width="@dimen/_48sdp"
+        android:layout_height="@dimen/_48sdp"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_circle_charcoal">
+
+        <TextView
+            android:id="@+id/tv_meeting_participant_initials"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            tools:text="TM"
+            android:textSize="@dimen/_16ssp"
+            android:textColor="#ffffffff"
+            android:textStyle="bold"
+            android:fontFamily="@font/roboto"
+            android:includeFontPadding="false" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tv_meeting_tile_more"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:visibility="gone"
+        tools:text="3 người khác"
+        android:textSize="@dimen/_13ssp"
+        android:textColor="#fff5f7ff"
+        android:textStyle="bold"
+        android:fontFamily="@font/roboto"
+        android:includeFontPadding="false" />
+
+    <TextView
+        android:id="@+id/tv_meeting_participant_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_margin="@dimen/_6sdp"
+        android:background="@drawable/bg_meeting_pill"
+        android:paddingStart="@dimen/_8sdp"
+        android:paddingEnd="@dimen/_8sdp"
+        android:paddingTop="@dimen/_3sdp"
+        android:paddingBottom="@dimen/_3sdp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        tools:text="Tuấn Minh"
+        android:textSize="@dimen/_10ssp"
+        android:textColor="#fff5f7ff"
+        android:fontFamily="@font/roboto"
+        android:includeFontPadding="false" />
+
+    <!-- Viền sáng khi người này đang nói -->
+    <View
+        android:id="@+id/v_meeting_speaking"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_meeting_tile_speaking"
+        android:visibility="gone" />
+
+</FrameLayout>

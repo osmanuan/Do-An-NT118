@@ -8,9 +8,13 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.doan.studyy.core.network.ApiException;
+import com.doan.studyy.data.local.db.StudyYDb;
+import com.doan.studyy.features.test.data.TestBaseRepository;
 import com.doan.studyy.features.test.data.TestDetailsRepository;
+import com.doan.studyy.features.test.data.model.Question;
 import com.doan.studyy.features.test.data.model.TestDetails;
 
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -25,6 +29,10 @@ public class TestDetailsViewModel extends TestViewModel {
     });
 
     private final TestDetailsRepository repository;
+    private final TestBaseRepository baseRepository;
+    private final MutableLiveData<List<Question>> questions = new MutableLiveData<>();
+    private final MutableLiveData<List<StudyYDb.Result>> attempts = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> deleted = new MutableLiveData<>();
 
     // thông tin chi tiết của bài kiểm tra
     private final MutableLiveData<TestDetails> testDetails = new MutableLiveData<>();
@@ -42,6 +50,7 @@ public class TestDetailsViewModel extends TestViewModel {
     public TestDetailsViewModel(@NonNull Application application) {
         super(application);
         repository = new TestDetailsRepository(application);
+        baseRepository = new TestBaseRepository(application);
     }
 
     @Override
@@ -79,6 +88,81 @@ public class TestDetailsViewModel extends TestViewModel {
     @NonNull
     public LiveData<String> getActionError() {
         return actionError;
+    }
+
+    @NonNull
+    public LiveData<List<Question>> getQuestions() {
+        return questions;
+    }
+
+    @NonNull
+    public LiveData<List<StudyYDb.Result>> getAttempts() {
+        return attempts;
+    }
+
+    @NonNull
+    public LiveData<Boolean> getDeleted() {
+        return deleted;
+    }
+
+    /** Câu hỏi từ cache và lịch sử các lần làm (đồng bộ từ server rồi đọc lại). */
+    public void loadExtras() {
+        if (testId <= 0L) {
+            return;
+        }
+        final long id = testId;
+        repository.loadQuestions(id, list -> {
+            if (!cleared) {
+                questions.setValue(list);
+            }
+        });
+        repository.loadAttempts(id, list -> {
+            if (!cleared) {
+                attempts.setValue(list);
+            }
+        });
+        NETWORK_EXECUTOR.execute(() -> {
+            try {
+                baseRepository.syncCompletedTests(0, 100).execute();
+            } catch (ApiException | RuntimeException ignored) {
+                // Offline: giữ lịch sử đã có trong máy.
+                return;
+            }
+            if (!cleared) {
+                repository.loadAttempts(id, list -> {
+                    if (!cleared) {
+                        attempts.setValue(list);
+                    }
+                });
+            }
+        });
+    }
+
+    public void deleteTest() {
+        if (testId <= 0L || Boolean.TRUE.equals(actionInProgress.getValue())) {
+            return;
+        }
+        actionInProgress.setValue(true);
+        NETWORK_EXECUTOR.execute(() -> {
+            try {
+                repository.deleteTest(testId);
+                if (!cleared) {
+                    deleted.postValue(true);
+                }
+            } catch (ApiException e) {
+                if (!cleared) {
+                    actionError.postValue(e.getUserMessage());
+                }
+            } catch (RuntimeException e) {
+                if (!cleared) {
+                    actionError.postValue("Không thể xóa bài kiểm tra.");
+                }
+            } finally {
+                if (!cleared) {
+                    actionInProgress.postValue(false);
+                }
+            }
+        });
     }
 
     public void clearPublishSuccess() {

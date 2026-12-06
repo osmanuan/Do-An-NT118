@@ -474,11 +474,11 @@ API Gateway :8080
    ├── /api/v1/public/tests/**      → Test :8083       (chưa nối)
    ├── /api/v1/flashcards/**        → Flashcard :8084  (proxy hiện vẫn trỏ 8082, cần đổi)
    ├── /api/v1/meetings/**          → Meeting :8085    (đề xuất)
-   ├── /api/v1/groups/**            → Collaboration :8084
-   ├── /api/v1/messages/**          → Collaboration :8084
+   ├── /api/v1/groups/**            → Group :8086      (nhóm, mã mời, tin nhắn; backend/Group)
+   ├── /api/v1/messages/**          → (gộp vào /groups/{id}/messages)
    ├── /api/v1/rooms/**             → Collaboration :8084
    ├── /api/v1/schedules/**         → Planning :8085
-   ├── /api/v1/notifications/**     → Notification :8086
+   ├── /api/v1/notifications/**     → Notification :8088
    └── /api/v1/statistics/**        → Statistics :8087
 ```
 
@@ -807,7 +807,7 @@ Business rule của nguồn vẫn thuộc service tạo event.
 8085  Meeting Service (đề xuất)
 8084  Collaboration Service
 8085  Planning Service
-8086  Notification Service
+8086  Group Service (backend/Group); Notification dời sang 8088
 8087  Statistics Service
 ```
 

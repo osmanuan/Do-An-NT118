@@ -2,6 +2,8 @@ package com.doan.studyy.features.home.ui;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -10,8 +12,13 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.doan.studyy.R;
 import com.doan.studyy.core.base.BaseScreenFragment;
+import com.doan.studyy.core.utils.GoalLabels;
+import com.doan.studyy.data.model.StudyGoal;
 import com.doan.studyy.databinding.S02HomeFragmentBinding;
 import com.doan.studyy.features.home.viewmodel.HomeViewModel;
+import com.doan.studyy.features.mission.ui.GoalsSheetFragment;
+
+import java.util.List;
 
 public class HomeFragment extends BaseScreenFragment {
 
@@ -42,8 +49,22 @@ public class HomeFragment extends BaseScreenFragment {
                 binding.tvHomeTodayTimer.setText(timer));
 
         // Observe today study goal
-        homeViewModel.getTodayGoal().observe(getViewLifecycleOwner(), goal ->
-                binding.tvHomeTodayGoal.setText(goal));
+        // Chỉ hiện khi người dùng đã đặt mục tiêu thời gian tự học.
+        homeViewModel.getTodayGoal().observe(getViewLifecycleOwner(), goal -> {
+            boolean has = goal != null && !goal.isEmpty();
+            binding.tvHomeTodayGoal.setVisibility(has ? View.VISIBLE : View.GONE);
+            if (has) {
+                binding.tvHomeTodayGoal.setText(goal);
+            }
+        });
+
+        homeViewModel.getOtherGoals().observe(getViewLifecycleOwner(), this::showOtherGoals);
+
+        // "Mục tiêu" mở ngăn kéo nổi trên app; đóng ngăn kéo thì tải lại số liệu.
+        binding.btnHomeGoals.setOnClickListener(v -> GoalsSheetFragment.show(this));
+        getChildFragmentManager().setFragmentResultListener(
+                GoalsSheetFragment.RESULT_KEY, getViewLifecycleOwner(),
+                (key, result) -> homeViewModel.loadGoals());
 
         // Observe average study timer
         homeViewModel.getAverageTimer().observe(getViewLifecycleOwner(), averageTimer ->
@@ -78,6 +99,45 @@ public class HomeFragment extends BaseScreenFragment {
         super.onResume();
         if (homeViewModel != null) {
             homeViewModel.loadStatistics();
+            homeViewModel.loadGoals();
+        }
+    }
+
+    /** Mỗi mục tiêu khác (flashcard, luyện đề, ...) là một dòng + thanh tiến độ; chạm để mở ngăn kéo Mục tiêu. */
+    private void showOtherGoals(@Nullable List<StudyGoal> goals) {
+        LinearLayout box = binding.llHomeGoals;
+        box.removeAllViews();
+        boolean has = goals != null && !goals.isEmpty();
+        box.setVisibility(has ? View.VISIBLE : View.GONE);
+        binding.tvHomeGoalsSectionTitle.setVisibility(has ? View.VISIBLE : View.GONE);
+        if (!has) {
+            return;
+        }
+        int pad = dp(10);
+        int gap = dp(6);
+        for (StudyGoal goal : goals) {
+            LinearLayout row = new LinearLayout(requireContext());
+            row.setOrientation(LinearLayout.VERTICAL);
+            row.setBackgroundResource(R.drawable.bg_rectangle_14radius_white_stroke_gray_e4);
+            row.setPadding(pad, pad, pad, pad);
+            row.setClickable(true);
+            row.setOnClickListener(v -> GoalsSheetFragment.show(this));
+
+            TextView text = new TextView(requireContext());
+            text.setText(GoalLabels.describe(goal));
+            text.setTextColor(0xFF18233C);
+            row.addView(text);
+
+            ProgressBar bar = new ProgressBar(
+                    requireContext(), null, android.R.attr.progressBarStyleHorizontal);
+            bar.setMax(100);
+            bar.setProgress(goal.getProgressPercent());
+            row.addView(bar);
+
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = gap;
+            box.addView(row, lp);
         }
     }
 
@@ -123,6 +183,10 @@ public class HomeFragment extends BaseScreenFragment {
         });
 
         viewModel.loadUpcoming(requireContext().getApplicationContext());
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     // Clear view binding reference when view is destroyed

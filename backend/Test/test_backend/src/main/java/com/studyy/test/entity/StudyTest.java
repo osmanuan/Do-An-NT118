@@ -64,6 +64,24 @@ public class StudyTest {
     )
     private TestStatus status = TestStatus.DRAFT;
 
+    @Column(
+            name = "shuffle_questions",
+            nullable = false
+    )
+    private Boolean shuffleQuestions = false;
+
+    @Column(
+            name = "shuffle_answers",
+            nullable = false
+    )
+    private Boolean shuffleAnswers = false;
+
+    @Column(
+            name = "show_results",
+            nullable = false
+    )
+    private Boolean showResults = true;
+
     @Column(name = "published_at")
     private Instant publishedAt;
 
@@ -106,6 +124,18 @@ public class StudyTest {
 
         if (this.status == null) {
             this.status = TestStatus.DRAFT;
+        }
+
+        if (this.shuffleQuestions == null) {
+            this.shuffleQuestions = false;
+        }
+
+        if (this.shuffleAnswers == null) {
+            this.shuffleAnswers = false;
+        }
+
+        if (this.showResults == null) {
+            this.showResults = true;
         }
     }
 
@@ -172,6 +202,30 @@ public class StudyTest {
 
     public void setStatus(TestStatus status) {
         this.status = status;
+    }
+
+    public boolean isShuffleQuestions() {
+        return Boolean.TRUE.equals(shuffleQuestions);
+    }
+
+    public void setShuffleQuestions(Boolean shuffleQuestions) {
+        this.shuffleQuestions = shuffleQuestions;
+    }
+
+    public boolean isShuffleAnswers() {
+        return Boolean.TRUE.equals(shuffleAnswers);
+    }
+
+    public void setShuffleAnswers(Boolean shuffleAnswers) {
+        this.shuffleAnswers = shuffleAnswers;
+    }
+
+    public boolean isShowResults() {
+        return !Boolean.FALSE.equals(showResults);
+    }
+
+    public void setShowResults(Boolean showResults) {
+        this.showResults = showResults;
     }
 
     public Instant getPublishedAt() {

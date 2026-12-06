@@ -428,6 +428,24 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
+        <!-- Button 0: Vao phong goi (chi hien khi da tham gia nhom) -->
+        <TextView
+            android:id="@+id/btn_group_call"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_44sdp"
+            android:layout_marginBottom="@dimen/_10sdp"
+            android:gravity="center"
+            android:background="@drawable/bg_rectangle_14radius_blue_alpha"
+            android:text="Vào phòng gọi"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_13ssp"
+            android:textStyle="bold"
+            android:fontFamily="@font/roboto"
+            android:includeFontPadding="false"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone" />
+
         <!-- Button 1: Tham gia -->
         <TextView
             android:id="@+id/btn_group_join"

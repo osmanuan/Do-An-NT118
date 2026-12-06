@@ -50,6 +50,19 @@ public class TestResultsRepository extends TestRepository {
     }
 
 
+    /** Đề có cho xem đáp án/câu sai sau khi nộp không (mặc định có). */
+    public void loadShowResults(long testId, @NonNull Consumer<Boolean> callback) {
+        if (testDao == null) {
+            MAIN_HANDLER.post(() -> callback.accept(true));
+            return;
+        }
+        DB_EXECUTOR.execute(() -> {
+            StudyYDb.ExamInformation exam = testDao.getExam(testId);
+            boolean show = exam == null || exam.showResults;
+            MAIN_HANDLER.post(() -> callback.accept(show));
+        });
+    }
+
     // ==================== GỌI SERVER API & ĐỒNG BỘ ROOMDB ====================
 
     @NonNull

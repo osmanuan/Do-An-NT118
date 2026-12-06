@@ -1001,6 +1001,48 @@ public final class ApiService {
         );
     }
 
+    /** {@code PATCH /tests/{id}/questions/{qid}} — sua noi dung cau hoi. */
+    @NonNull
+    public ApiCall<JsonElement> updateQuestion(
+            long testId,
+            long questionId,
+            @NonNull com.doan.studyy.core.network.body.UpdateQuestionBody body
+    ) {
+        return call(
+                "PATCH tests/" + testId + "/questions/" + questionId,
+                true,
+                true,
+                () -> api.updateQuestion(testId, questionId, body)
+        );
+    }
+
+    /** {@code DELETE /tests/{id}/questions/{qid}} — xoa cau hoi (de DRAFT). */
+    @NonNull
+    public ApiCall<Void> deleteQuestion(long testId, long questionId) {
+        return call(
+                "DELETE tests/" + testId + "/questions/" + questionId,
+                true,
+                false,
+                () -> api.deleteQuestion(testId, questionId)
+        );
+    }
+
+    /** {@code PATCH /tests/{id}/questions/{qid}/options/{oid}} — sua dap an. */
+    @NonNull
+    public ApiCall<JsonElement> updateOption(
+            long testId,
+            long questionId,
+            long optionId,
+            @NonNull com.doan.studyy.core.network.body.UpdateOptionBody body
+    ) {
+        return call(
+                "PATCH tests/" + testId + "/questions/" + questionId + "/options/" + optionId,
+                true,
+                true,
+                () -> api.updateOption(testId, questionId, optionId, body)
+        );
+    }
+
     /** {@code POST /tests/{id}/publish} — xuat ban de thi DRAFT. */
     @NonNull
     public ApiCall<TestSummaryRemote> publishTest(long testId) {
@@ -1036,6 +1078,17 @@ public final class ApiService {
                 true,
                 true,
                 () -> api.saveTestAnswer(attemptId, body)
+        );
+    }
+
+    /** {@code DELETE /attempts/{id}/answer?questionId=} — bo chon dap an. */
+    @NonNull
+    public ApiCall<JsonElement> clearTestAnswer(long attemptId, long questionId) {
+        return call(
+                "DELETE attempts/" + attemptId + "/answer",
+                true,
+                true,
+                () -> api.clearTestAnswer(attemptId, questionId)
         );
     }
 
@@ -1128,6 +1181,140 @@ public final class ApiService {
             }
             try (okhttp3.ResponseBody opened = body) {
                 if (opened.contentLength() > 2L * 1024 * 1024) {
+                    return null;
+                }
+                return opened.bytes();
+            }
+        } catch (java.io.IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    // ================================================================ meeting
+
+    /** {@code POST /meetings/token} - ten phong chi gom chu, so, '-' va '_'. */
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.MeetingGrant> meetingToken(
+            @NonNull String room, @Nullable String displayName) {
+        com.doan.studyy.core.network.body.MeetingTokenBody body =
+                new com.doan.studyy.core.network.body.MeetingTokenBody(room, displayName);
+        return call("POST meetings/token", true, true, () -> api.meetingToken(body));
+    }
+
+    // ================================================================= nhom
+
+    @NonNull
+    public ApiCall<List<com.doan.studyy.data.model.GroupRemote>> groups(
+            boolean mine, @Nullable String query) {
+        return call("GET groups", true, true, () -> api.groups(mine, query));
+    }
+
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.GroupRemote> group(long id) {
+        return call("GET groups/" + id, true, true, () -> api.group(id));
+    }
+
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.GroupRemote> createGroup(
+            @NonNull String name, @Nullable String description, @Nullable Integer max,
+            @Nullable String password, @Nullable String displayName) {
+        com.doan.studyy.core.network.body.CreateGroupBody body =
+                new com.doan.studyy.core.network.body.CreateGroupBody(
+                        name, description, max, password, displayName);
+        return call("POST groups", true, true, () -> api.createGroup(body));
+    }
+
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.GroupRemote> joinGroup(
+            long id, @Nullable String password, @Nullable String displayName) {
+        com.doan.studyy.core.network.body.JoinGroupBody body =
+                new com.doan.studyy.core.network.body.JoinGroupBody(null, password, displayName);
+        return call("POST groups/" + id + "/join", true, true, () -> api.joinGroup(id, body));
+    }
+
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.GroupRemote> joinGroupByCode(
+            @NonNull String code, @Nullable String password, @Nullable String displayName) {
+        com.doan.studyy.core.network.body.JoinGroupBody body =
+                new com.doan.studyy.core.network.body.JoinGroupBody(code, password, displayName);
+        return call("POST groups/join-by-code", true, true, () -> api.joinGroupByCode(body));
+    }
+
+    @NonNull
+    public ApiCall<Void> leaveGroup(long id) {
+        return call("POST groups/" + id + "/leave", true, false, () -> api.leaveGroup(id));
+    }
+
+    @NonNull
+    public ApiCall<List<com.doan.studyy.data.model.GroupMemberRemote>> groupMembers(long id) {
+        return call("GET groups/" + id + "/members", true, true, () -> api.groupMembers(id));
+    }
+
+    @NonNull
+    public ApiCall<List<com.doan.studyy.data.model.GroupBlockRemote>> groupBlocks(long id) {
+        return call("GET groups/" + id + "/blocks", true, true, () -> api.groupBlocks(id));
+    }
+
+    @NonNull
+    public ApiCall<Void> blockGroupMember(long id, long userId) {
+        com.doan.studyy.core.network.body.GroupBlockBody body =
+                new com.doan.studyy.core.network.body.GroupBlockBody(userId);
+        return call("POST groups/" + id + "/blocks", true, false,
+                () -> api.blockGroupMember(id, body));
+    }
+
+    @NonNull
+    public ApiCall<Void> unblockGroupMember(long id, long userId) {
+        return call("DELETE groups/" + id + "/blocks/" + userId, true, false,
+                () -> api.unblockGroupMember(id, userId));
+    }
+
+    @NonNull
+    public ApiCall<List<com.doan.studyy.data.model.GroupMessageRemote>> groupMessages(
+            long id, @Nullable Long after) {
+        return call("GET groups/" + id + "/messages", true, true,
+                () -> api.groupMessages(id, after));
+    }
+
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.GroupMessageRemote> sendGroupMessage(
+            long id, @NonNull String content) {
+        com.doan.studyy.core.network.body.GroupMessageBody body =
+                new com.doan.studyy.core.network.body.GroupMessageBody(content);
+        return call("POST groups/" + id + "/messages", true, true,
+                () -> api.sendGroupMessage(id, body));
+    }
+
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.GroupMessageRemote> sendGroupFile(
+            long id, @NonNull String filename, @Nullable String caption,
+            @NonNull String contentType, @NonNull byte[] content) {
+        MediaType type = MediaType.parse(contentType);
+        return call("POST groups/" + id + "/messages/files", true, true,
+                () -> api.sendGroupFile(id, filename, caption, RequestBody.create(
+                        content, type == null
+                                ? MediaType.parse("application/octet-stream") : type)));
+    }
+
+    @NonNull
+    public ApiCall<com.doan.studyy.data.model.GroupMessageRemote> recallGroupMessage(
+            long id, long messageId) {
+        return call("DELETE groups/" + id + "/messages/" + messageId, true, true,
+                () -> api.recallGroupMessage(id, messageId));
+    }
+
+    /** Tai tep dinh kem (toi da {@code maxBytes}); null neu loi hoac qua lon. */
+    @Nullable
+    public byte[] groupMessageFileBytes(long id, long messageId, long maxBytes) {
+        try {
+            retrofit2.Response<okhttp3.ResponseBody> response =
+                    api.groupMessageFile(id, messageId).execute();
+            okhttp3.ResponseBody body = response.body();
+            if (!response.isSuccessful() || body == null) {
+                return null;
+            }
+            try (okhttp3.ResponseBody opened = body) {
+                if (opened.contentLength() > maxBytes) {
                     return null;
                 }
                 return opened.bytes();

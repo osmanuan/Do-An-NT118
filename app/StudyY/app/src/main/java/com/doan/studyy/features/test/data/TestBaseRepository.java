@@ -103,13 +103,41 @@ public class TestBaseRepository extends TestRepository {
         String normalized = normalizeQuery(query);
         DB_EXECUTOR.execute(() -> {
             List<StudyYDb.Result> results = testDao.getCompletedResults(normalized);
-            List<TestBox> boxes = new ArrayList<>();
+            // Mỗi đề một dòng (lần nộp mới nhất); danh sách đã sắp mới nhất trước.
+            java.util.Map<Long, StudyYDb.Result> latest = new java.util.LinkedHashMap<>();
+            java.util.Map<Long, Integer> counts = new java.util.HashMap<>();
             if (results != null) {
                 for (StudyYDb.Result result : results) {
-                    boxes.add(mapResultToTestBox(result));
+                    if (!latest.containsKey(result.eid)) {
+                        latest.put(result.eid, result);
+                    }
+                    counts.merge(result.eid, 1, Integer::sum);
                 }
             }
+            List<TestBox> boxes = new ArrayList<>();
+            for (StudyYDb.Result result : latest.values()) {
+                TestBox box = mapResultToTestBox(result);
+                int n = counts.get(result.eid);
+                box.setDescription(box.getDescription() + " · " + n + " lần thi");
+                boxes.add(box);
+            }
             MAIN_HANDLER.post(() -> callback.accept(boxes));
+        });
+    }
+
+    /** Lịch sử các lần nộp của một đề, mới nhất trước. */
+    public void loadAttemptHistory(
+            long testId,
+            @NonNull Consumer<List<StudyYDb.Result>> callback
+    ) {
+        if (testDao == null) {
+            MAIN_HANDLER.post(() -> callback.accept(new ArrayList<>()));
+            return;
+        }
+        DB_EXECUTOR.execute(() -> {
+            List<StudyYDb.Result> rows = testDao.getCompletedResultsByExamId(testId);
+            List<StudyYDb.Result> out = rows != null ? rows : new ArrayList<>();
+            MAIN_HANDLER.post(() -> callback.accept(out));
         });
     }
 

@@ -71,9 +71,12 @@ public class ScreenRegistryTest {
         // va tru 1 spec trung lap (sv_auth_profile_edit_root dung chung layout
         // voi sv_auth_profile_root).
         //
+        // Man "Cau duoc danh dau" da bo (nut o man ket qua duoc thay bang "Lam lai"): tru 1.
+        // Man "Muc tieu" la ngan keo (GoalsSheetFragment), khong con la man hinh trong registry: tru 1.
+        //
         // Con so nay co y la hang so: no la "chot" de phat hien mot spec bi
         // xoa nham khi sua registry. Moi lan them man hinh that thi tang len.
-        assertEquals(65, ids.size());
+        assertEquals(60, ids.size());
     }
 
     /**

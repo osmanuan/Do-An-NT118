@@ -213,6 +213,12 @@ public class TestReviewWrongRepository extends TestRepository {
 
         String choices = record.userChoice != null ? record.userChoice : "";
         String answerKey = (exam != null && exam.answers != null && !record.Wrong) ? exam.answers : "";
+        if (exam != null && !record.Wrong) {
+            // Lúc làm bài câu/đáp án đã được xáo trộn; dựng lại đúng thứ tự đó để khớp userChoice.
+            Shuffled shuffled = applyShuffle(exam, questions, answerKey, shuffleSeed(record));
+            questions = shuffled.questions;
+            answerKey = shuffled.answerKey;
+        }
         List<ReviewWrong> result = new ArrayList<>();
 
         for (int i = 0; i < questions.size(); i++) {

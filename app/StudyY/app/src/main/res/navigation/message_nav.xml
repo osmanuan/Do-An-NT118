@@ -16,12 +16,6 @@
         android:id="@+id/cl_message_chat_root"
         android:name="com.doan.studyy.features.message.ui.MessageChatFragment" />
 
-    <fragment
-        android:id="@+id/cl_message_reply_root"
-        android:name="com.doan.studyy.features.message.ui.MessageReplyFragment" />
 
-    <fragment
-        android:id="@+id/cl_message_state_root"
-        android:name="com.doan.studyy.features.message.ui.MessageStateFragment" />
 
 </navigation>

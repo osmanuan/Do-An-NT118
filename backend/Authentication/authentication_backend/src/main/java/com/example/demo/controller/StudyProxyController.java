@@ -123,6 +123,10 @@ public class StudyProxyController {
             return payloadTooLarge();
         }
 
+        if (ProxyBodies.truncated(request, body)) {
+            return ProxyBodies.incomplete();
+        }
+
         HttpMethod method = HttpMethod.valueOf(request.getMethod());
 
         URI target = buildTargetUri(request);

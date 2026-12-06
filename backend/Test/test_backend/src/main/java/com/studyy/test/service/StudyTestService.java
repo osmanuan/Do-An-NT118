@@ -109,6 +109,24 @@ public class StudyTestService {
                 request.durationSeconds()
         );
 
+        if (request.shuffleQuestions() != null) {
+            test.setShuffleQuestions(
+                    request.shuffleQuestions()
+            );
+        }
+
+        if (request.shuffleAnswers() != null) {
+            test.setShuffleAnswers(
+                    request.shuffleAnswers()
+            );
+        }
+
+        if (request.showResults() != null) {
+            test.setShowResults(
+                    request.showResults()
+            );
+        }
+
         StudyTest savedTest =
                 studyTestRepository.save(test);
 
@@ -190,6 +208,24 @@ public class StudyTestService {
 
             test.setDurationSeconds(
                     request.durationSeconds()
+            );
+        }
+
+        if (request.shuffleQuestions() != null) {
+            test.setShuffleQuestions(
+                    request.shuffleQuestions()
+            );
+        }
+
+        if (request.shuffleAnswers() != null) {
+            test.setShuffleAnswers(
+                    request.shuffleAnswers()
+            );
+        }
+
+        if (request.showResults() != null) {
+            test.setShowResults(
+                    request.showResults()
             );
         }
 
@@ -412,6 +448,9 @@ public class StudyTestService {
                 test.getDurationSeconds(),
                 test.getQuestionCount(),
                 test.getStatus(),
+                test.isShuffleQuestions(),
+                test.isShuffleAnswers(),
+                test.isShowResults(),
                 test.getPublishedAt(),
                 test.getCreatedAt(),
                 test.getUpdatedAt()

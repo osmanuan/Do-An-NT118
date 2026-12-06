@@ -977,11 +977,12 @@
 
   - **Màn hình Phòng học/Cuộc gọi (`s12_meeting_room_fragment.xml`):**
     - **Header:** Nút Back (`btn_back`), Tiêu đề nhóm `tv_meeting_room_title` (ví dụ: "NT118 · Đồ án nhóm 15"), Phụ đề `tv_meeting_room_subtitle` (hiển thị loại nhóm "Phòng cố định / Phòng nhanh" và trạng thái "Bạn đang tham gia"), Nút Cài đặt `iv_meeting_settings`.
-    - **Khung hiển thị thành viên (`ll_participants_container`):**
-    - **participant_featured (`s12_meeting_participant1_item.xml`):** Lấy avatar và tên thành viên đang phát biểu chính.
-    - **participant_secondary (`s12_meeting_participant2_item.xml`):** Lưới 2x2 lấy avatar và tên các thành viên khác trong cuộc gọi.
-    - **Thống kê số lượng người tham gia (`tv_meeting_participant_count`):** Lấy dữ liệu tổng số người đang có mặt trong cuộc gọi (ví dụ: "4 người đang tham gia").
-    - **Thanh điều khiển đáy (`ll_bottom_controls`):** Bật/tắt Mic (`btn_meeting_mic`), Camera (`btn_meeting_camera`), Chia sẻ màn hình (`btn_meeting_share`), Chat (`btn_meeting_chat`) và Rời phòng (`btn_meeting_leave`).
+    - **Sân khấu (bố cục do `MeetingStagePlanner` quyết định, ô dùng `s12_meeting_tile.xml`):**
+      - **Lưới (`gl_meeting_grid`):** chưa ai ghim/trình chiếu và không phải cuộc gọi 1-1; tối đa 6 ô, dư thì ô cuối là "N người khác". Người đang nói có viền sáng; không bật camera thì hiện avatar chữ cái đầu. Chạm một ô để ghim.
+      - **Tập trung (`fl_meeting_main` + dải `ll_meeting_strip`):** người được ghim ở ô lớn, những người còn lại ở dải ô nhỏ. Nút "Bỏ ghim" ở thanh dưới trả về bố cục cũ.
+      - **Trình chiếu:** có người khác chia sẻ màn hình thì màn hình đó phủ toàn màn hình; chạm vào màn hình chia sẻ để ẩn/hiện toàn bộ phần tử nổi (thanh trên, dải ô nhỏ, thanh điều khiển); nút "Thoát xem" (`btn_meeting_exit_view`) thôi xem, quay về bố cục thường cho tới khi người đó chia sẻ lại.
+      - **Cuộc gọi 1-1:** người kia phủ toàn màn hình, ô tự xem nhỏ (`fl_meeting_pip`) kéo thả được; chạm ô lớn để ẩn/hiện phần tử nổi.
+    - **Thanh điều khiển dạng pill (`ll_bottom_controls`):** Thoát xem/Bỏ ghim (`btn_meeting_exit_view`, chỉ ở bố cục tập trung/trình chiếu), Mic (`btn_meeting_mic`), Camera (`btn_meeting_camera`), Chia sẻ màn hình (`btn_meeting_share`), Chat (`btn_meeting_chat`) và Rời phòng (`btn_meeting_leave`).
   - **Màn hình Cấu hình thiết bị cuộc gọi (`s12_meeting_devices_fragment.xml`):**
     - **Lấy trạng thái phần cứng & kết nối (`tv_meeting_devices_section_title`):**
     - **a. `ll_meeting_mic_card`:** Lấy trạng thái Mic (`tv_meeting_mic_status`, ví dụ: "Đang bật · Có thể đổi thiết bị").

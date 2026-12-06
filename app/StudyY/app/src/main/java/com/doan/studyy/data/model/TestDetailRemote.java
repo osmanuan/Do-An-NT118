@@ -36,6 +36,16 @@ public final class TestDetailRemote {
     @Nullable
     private String publishedAt;
 
+    @SerializedName("shuffleQuestions")
+    private boolean shuffleQuestions;
+
+    @SerializedName("shuffleAnswers")
+    private boolean shuffleAnswers;
+
+    @SerializedName("showResults")
+    @Nullable
+    private Boolean showResults;
+
     @SerializedName("questions")
     @Nullable
     private List<Question> questions;
@@ -75,6 +85,18 @@ public final class TestDetailRemote {
     @NonNull
     public List<Question> getQuestions() {
         return questions == null ? new ArrayList<>() : questions;
+    }
+
+    public boolean isShuffleQuestions() {
+        return shuffleQuestions;
+    }
+
+    public boolean isShuffleAnswers() {
+        return shuffleAnswers;
+    }
+
+    public boolean isShowResults() {
+        return showResults == null || showResults;
     }
 
     public static final class Question {

@@ -1,36 +1,44 @@
 package com.doan.studyy.features.mission.viewmodel;
 
+import android.os.Handler;
+import android.os.Looper;
+
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.doan.studyy.core.network.ApiException;
 import com.doan.studyy.core.network.Resource;
 import com.doan.studyy.core.network.body.StudyGoalBody;
 import com.doan.studyy.core.network.body.UpdateStudyGoalBody;
 import com.doan.studyy.data.model.StudyActivityType;
 import com.doan.studyy.data.model.StudyGoal;
-import com.doan.studyy.data.model.StudyGoalWeekDay;
+import com.doan.studyy.features.mission.data.GoalSchedule;
 import com.doan.studyy.features.mission.data.MissionGoalsRepository;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-/**
- * Trang thai man "Muc tieu hoc tap": ngay dang chon, chu ky (ngay/tuan),
- * danh sach muc tieu cua ngay do va tom tat tuan.
- */
+/** Trạng thái ngăn kéo "Mục tiêu": mục tiêu của ngày đang xem + thêm (nhiều ngày) / sửa / xóa. */
 public class MissionGoalsViewModel extends MissionViewModel {
+
+    private static final ExecutorService BATCH = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "studyy-goal-batch");
+        t.setDaemon(true);
+        return t;
+    });
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private final MissionGoalsRepository repository = new MissionGoalsRepository();
 
-    private final MutableLiveData<LocalDate> selectedDate =
-            new MutableLiveData<>(LocalDate.now());
-    private final MutableLiveData<Boolean> weekly = new MutableLiveData<>(false);
+    private final MutableLiveData<LocalDate> date = new MutableLiveData<>(LocalDate.now());
     private final MutableLiveData<Resource<List<StudyGoal>>> goals = new MutableLiveData<>();
-    private final MutableLiveData<Resource<List<StudyGoalWeekDay>>> week = new MutableLiveData<>();
-    private final MutableLiveData<Resource<StudyGoal>> saveState = new MutableLiveData<>();
+    private final MutableLiveData<Resource<GoalSchedule.BatchResult>> createState =
+            new MutableLiveData<>();
+    private final MutableLiveData<Resource<StudyGoal>> updateState = new MutableLiveData<>();
     private final MutableLiveData<Resource<Void>> deleteState = new MutableLiveData<>();
 
     public MissionGoalsViewModel() {
@@ -42,20 +50,15 @@ public class MissionGoalsViewModel extends MissionViewModel {
         return ZoneId.systemDefault().getId();
     }
 
-    /** Thu hai cua tuan chua {@code day}. */
     @NonNull
-    public static LocalDate mondayOf(@NonNull LocalDate day) {
-        return day.with(DayOfWeek.MONDAY);
+    public LiveData<LocalDate> getDate() {
+        return date;
     }
 
     @NonNull
-    public LiveData<LocalDate> getSelectedDate() {
-        return selectedDate;
-    }
-
-    @NonNull
-    public LiveData<Boolean> getWeekly() {
-        return weekly;
+    public LocalDate currentDate() {
+        LocalDate d = date.getValue();
+        return d == null ? LocalDate.now() : d;
     }
 
     @NonNull
@@ -64,13 +67,13 @@ public class MissionGoalsViewModel extends MissionViewModel {
     }
 
     @NonNull
-    public LiveData<Resource<List<StudyGoalWeekDay>>> getWeek() {
-        return week;
+    public LiveData<Resource<GoalSchedule.BatchResult>> getCreateState() {
+        return createState;
     }
 
     @NonNull
-    public LiveData<Resource<StudyGoal>> getSaveState() {
-        return saveState;
+    public LiveData<Resource<StudyGoal>> getUpdateState() {
+        return updateState;
     }
 
     @NonNull
@@ -78,70 +81,82 @@ public class MissionGoalsViewModel extends MissionViewModel {
         return deleteState;
     }
 
-    /** Chon ngay; khong cho chon ngay da qua (spec: khong dat muc tieu cho qua khu). */
-    public void selectDate(@NonNull LocalDate day) {
-        if (day.isBefore(LocalDate.now())) {
-            return;
-        }
-        selectedDate.setValue(day);
-        loadGoals();
+    /** Đổi ngày đang xem rồi tải lại. */
+    public void setDate(@NonNull LocalDate day) {
+        date.setValue(day);
+        load();
     }
 
-    public void setWeekly(boolean value) {
-        weekly.setValue(value);
-    }
-
+    /** Tải mục tiêu hiệu lực của ngày đang xem kèm tiến độ. */
     public void load() {
-        loadGoals();
-        loadWeek();
+        execute(repository.goalsOf(currentDate().toString(), zone()), goals);
     }
 
-    public void loadGoals() {
-        LocalDate day = selectedDate.getValue();
-        if (day == null) {
-            return;
-        }
-        execute(repository.goalsOf(day.toString(), zone()), goals);
-    }
-
-    public void loadWeek() {
-        LocalDate day = selectedDate.getValue();
-        if (day == null) {
-            return;
-        }
-        execute(repository.week(mondayOf(day).toString(), zone()), week);
-    }
-
-    /** Tao muc tieu cho ngay dang chon (hoac lap theo thu neu dang o che do tuan). */
+    /**
+     * Tạo lần lượt từng mục tiêu theo lịch. Mục đã tồn tại (409) được bỏ qua, lỗi khác dừng lại
+     * và báo số mục đã tạo được.
+     */
     public void create(
             @NonNull StudyActivityType type,
             long targetSeconds,
             int targetCount,
-            boolean repeatInDay
+            @NonNull List<GoalSchedule.Slot> slots
     ) {
-        LocalDate day = selectedDate.getValue();
-        if (day == null) {
-            return;
-        }
-        StudyGoalBody body = Boolean.TRUE.equals(weekly.getValue())
-                ? StudyGoalBody.weekly(
-                        day.getDayOfWeek().getValue(), type, targetSeconds, targetCount, repeatInDay)
-                : StudyGoalBody.daily(
-                        day.toString(), type, targetSeconds, targetCount, repeatInDay);
-        execute(repository.create(body, zone()), saveState);
+        createState.setValue(Resource.loading());
+        BATCH.execute(() -> {
+            int created = 0;
+            int skipped = 0;
+            String error = null;
+            for (GoalSchedule.Slot slot : slots) {
+                StudyGoalBody body = slot.isWeekly()
+                        ? StudyGoalBody.weekly(
+                                slot.getWeekday(), type, targetSeconds, targetCount, false)
+                        : StudyGoalBody.daily(
+                                slot.getDate().toString(), type, targetSeconds, targetCount, false);
+                try {
+                    repository.create(body, zone()).execute();
+                    created++;
+                } catch (ApiException e) {
+                    if (e.getKind() == ApiException.Kind.CONFLICT) {
+                        skipped++;
+                    } else {
+                        error = e.getUserMessage();
+                        break;
+                    }
+                } catch (RuntimeException e) {
+                    error = "Đã xảy ra lỗi không mong đợi. Vui lòng thử lại.";
+                    break;
+                }
+            }
+            GoalSchedule.BatchResult result = new GoalSchedule.BatchResult(created, skipped, error);
+            MAIN.post(() -> createState.setValue(Resource.success(result)));
+        });
     }
 
-    public void update(long id, long targetSeconds, int targetCount, boolean repeatInDay) {
+    public void update(@NonNull StudyGoal goal, long targetSeconds, int targetCount) {
         execute(
                 repository.update(
-                        id,
-                        new UpdateStudyGoalBody(targetSeconds, targetCount, repeatInDay),
+                        goal.getId(),
+                        new UpdateStudyGoalBody(targetSeconds, targetCount, goal.isRepeatInDay()),
                         zone()),
-                saveState
+                updateState
         );
     }
 
     public void delete(long id) {
         execute(repository.delete(id), deleteState);
+    }
+
+    /** Xóa kết quả đã xử lý để không bị phát lại; tách riêng để các thao tác không đè nhau. */
+    public void consumeCreate() {
+        createState.setValue(null);
+    }
+
+    public void consumeUpdate() {
+        updateState.setValue(null);
+    }
+
+    public void consumeDelete() {
+        deleteState.setValue(null);
     }
 }

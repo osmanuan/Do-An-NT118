@@ -8,8 +8,7 @@ import androidx.room.Database;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
 import androidx.room.Ignore;
-import androidx.room.Insert;
-import androidx.room.OnConflictStrategy;
+import androidx.room.Upsert;
 import androidx.room.PrimaryKey;
 import androidx.room.Query;
 import androidx.room.Room;
@@ -27,7 +26,7 @@ import java.util.Objects;
                 StudyYDb.FlashcardItem.class,
                 StudyYDb.FlashcardResultEntity.class
         },
-        version = 2,
+        version = 3,
         exportSchema = false
 )
 public abstract class StudyYDb extends RoomDatabase {
@@ -73,6 +72,9 @@ public abstract class StudyYDb extends RoomDatabase {
         public String answers;
         public String questionIds; // JSON List<Long>
         public String optionIds; // JSON List<List<Long>>
+        public boolean shuffleQuestions;
+        public boolean shuffleAnswers;
+        public boolean showResults = true;
     }
 
     @Entity(
@@ -280,10 +282,10 @@ public abstract class StudyYDb extends RoomDatabase {
 
     @Dao
     public interface TestDao {
-        @Insert(onConflict = OnConflictStrategy.REPLACE)
+        @Upsert
         void upsertExam(ExamInformation exam);
 
-        @Insert(onConflict = OnConflictStrategy.REPLACE)
+        @Upsert
         void upsertExams(List<ExamInformation> exams);
 
         @Query("SELECT * FROM examInformation WHERE eid = :eid LIMIT 1")
@@ -302,10 +304,10 @@ public abstract class StudyYDb extends RoomDatabase {
                 + "ORDER BY eid DESC")
         List<ExamInformation> queryMyExams(String q);
 
-        @Insert(onConflict = OnConflictStrategy.REPLACE)
+        @Upsert
         long insertTestRecord(TestRecord testRecord);
 
-        @Insert(onConflict = OnConflictStrategy.REPLACE)
+        @Upsert
         void insertTestRecords(List<TestRecord> testRecords);
 
         default long upsertTestRecord(TestRecord testRecord) {
@@ -339,7 +341,7 @@ public abstract class StudyYDb extends RoomDatabase {
         @Query("UPDATE test SET userChoice = :userChoice, flagged = :flagged, Finish = 1, Retry = 0 WHERE tid = :tid")
         void markTestRecordFinished(long tid, String userChoice, String flagged);
 
-        @Insert(onConflict = OnConflictStrategy.REPLACE)
+        @Upsert
         long insertResult(Result result);
 
         default long upsertResult(Result result) {
@@ -372,6 +374,10 @@ public abstract class StudyYDb extends RoomDatabase {
                 + "ORDER BY submittedAt DESC, rid DESC")
         List<Result> getCompletedResults(String q);
 
+        @Query("SELECT * FROM Result WHERE attemptId > 0 AND eid = :eid "
+                + "ORDER BY submittedAt DESC, rid DESC")
+        List<Result> getCompletedResultsByExamId(long eid);
+
         @Query("DELETE FROM Result WHERE eid = :eid")
         void deleteResultsByExamId(long eid);
 
@@ -389,10 +395,10 @@ public abstract class StudyYDb extends RoomDatabase {
 
         // ----- Bộ thẻ (Sets) -----
 
-        @Insert(onConflict = OnConflictStrategy.REPLACE)
+        @Upsert
         void upsertSet(FlashcardSetEntity set);
 
-        @Insert(onConflict = OnConflictStrategy.REPLACE)
+        @Upsert
         void upsertSets(List<FlashcardSetEntity> sets);
 
         @Query("DELETE FROM flashcardSet WHERE setId = :setId")
@@ -436,10 +442,10 @@ public abstract class StudyYDb extends RoomDatabase {
 
         // ----- Thẻ (Cards) -----
 
-        @Insert(onConflict = OnConflictStrategy.REPLACE)
+        @Upsert
         void upsertCard(FlashcardItem card);
 
-        @Insert(onConflict = OnConflictStrategy.REPLACE)
+        @Upsert
         void upsertCards(List<FlashcardItem> cards);
 
         @Query("DELETE FROM flashcard WHERE cardId = :cardId")
@@ -471,7 +477,7 @@ public abstract class StudyYDb extends RoomDatabase {
 
         // ----- Kết quả & Tiến độ học (Results) -----
 
-        @Insert(onConflict = OnConflictStrategy.REPLACE)
+        @Upsert
         long upsertResult(FlashcardResultEntity result);
 
         @Query("SELECT * FROM flashcardResult WHERE setId = :setId AND currentIndex >= 0 "

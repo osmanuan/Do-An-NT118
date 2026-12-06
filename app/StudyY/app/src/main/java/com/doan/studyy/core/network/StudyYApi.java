@@ -604,6 +604,30 @@ public interface StudyYApi {
             @NonNull @Body BulkQuestionsBody body
     );
 
+    /** PATCH /tests/{id}/questions/{qid} — Sửa nội dung câu hỏi (chủ đề, kể cả đã xuất bản). */
+    @PATCH("tests/{id}/questions/{qid}")
+    Call<ApiResponse<JsonElement>> updateQuestion(
+            @Path("id") long id,
+            @Path("qid") long questionId,
+            @NonNull @Body com.doan.studyy.core.network.body.UpdateQuestionBody body
+    );
+
+    /** DELETE /tests/{id}/questions/{qid} — Xóa câu hỏi (chỉ đề DRAFT, 204). */
+    @DELETE("tests/{id}/questions/{qid}")
+    Call<ApiResponse<Void>> deleteQuestion(
+            @Path("id") long id,
+            @Path("qid") long questionId
+    );
+
+    /** PATCH /tests/{id}/questions/{qid}/options/{oid} — Sửa nội dung / đáp án đúng. */
+    @PATCH("tests/{id}/questions/{qid}/options/{oid}")
+    Call<ApiResponse<JsonElement>> updateOption(
+            @Path("id") long id,
+            @Path("qid") long questionId,
+            @Path("oid") long optionId,
+            @NonNull @Body com.doan.studyy.core.network.body.UpdateOptionBody body
+    );
+
     /** POST /tests/{id}/publish — Xuất bản đề thi DRAFT sang PUBLISHED. */
     @POST("tests/{id}/publish")
     Call<ApiResponse<TestSummaryRemote>> publishTest(
@@ -621,6 +645,13 @@ public interface StudyYApi {
     Call<ApiResponse<JsonElement>> saveTestAnswer(
             @Path("id") long id,
             @NonNull @Body SaveAnswerBody body
+    );
+
+    /** DELETE /attempts/{id}/answer — Bỏ chọn đáp án của một câu hỏi. */
+    @DELETE("attempts/{id}/answer")
+    Call<ApiResponse<JsonElement>> clearTestAnswer(
+            @Path("id") long id,
+            @Query("questionId") long questionId
     );
 
     /** POST /attempts/{id}/submit — Nộp bài và chấm điểm. */
@@ -649,4 +680,97 @@ public interface StudyYApi {
             @NonNull @Query("filter") String filter
     );
 
+    /** {@code POST /meetings/token} - xin quyen vao phong LiveKit. */
+    @NonNull
+    @POST("meetings/token")
+    Call<ApiResponse<com.doan.studyy.data.model.MeetingGrant>> meetingToken(
+            @NonNull @Body com.doan.studyy.core.network.body.MeetingTokenBody body
+    );
+
+    // ================================================================= nhom
+
+    @NonNull
+    @GET("groups")
+    Call<ApiResponse<List<com.doan.studyy.data.model.GroupRemote>>> groups(
+            @Query("mine") boolean mine,
+            @Nullable @Query("q") String query
+    );
+
+    @NonNull
+    @GET("groups/{id}")
+    Call<ApiResponse<com.doan.studyy.data.model.GroupRemote>> group(@Path("id") long id);
+
+    @NonNull
+    @POST("groups")
+    Call<ApiResponse<com.doan.studyy.data.model.GroupRemote>> createGroup(
+            @NonNull @Body com.doan.studyy.core.network.body.CreateGroupBody body);
+
+    @NonNull
+    @POST("groups/{id}/join")
+    Call<ApiResponse<com.doan.studyy.data.model.GroupRemote>> joinGroup(
+            @Path("id") long id,
+            @NonNull @Body com.doan.studyy.core.network.body.JoinGroupBody body);
+
+    @NonNull
+    @POST("groups/join-by-code")
+    Call<ApiResponse<com.doan.studyy.data.model.GroupRemote>> joinGroupByCode(
+            @NonNull @Body com.doan.studyy.core.network.body.JoinGroupBody body);
+
+    @NonNull
+    @POST("groups/{id}/leave")
+    Call<ApiResponse<Void>> leaveGroup(@Path("id") long id);
+
+    @NonNull
+    @GET("groups/{id}/members")
+    Call<ApiResponse<List<com.doan.studyy.data.model.GroupMemberRemote>>> groupMembers(
+            @Path("id") long id);
+
+    @NonNull
+    @GET("groups/{id}/blocks")
+    Call<ApiResponse<List<com.doan.studyy.data.model.GroupBlockRemote>>> groupBlocks(
+            @Path("id") long id);
+
+    @NonNull
+    @POST("groups/{id}/blocks")
+    Call<ApiResponse<Void>> blockGroupMember(
+            @Path("id") long id,
+            @NonNull @Body com.doan.studyy.core.network.body.GroupBlockBody body);
+
+    @NonNull
+    @DELETE("groups/{id}/blocks/{userId}")
+    Call<ApiResponse<Void>> unblockGroupMember(
+            @Path("id") long id, @Path("userId") long userId);
+
+    /** {@code after}: id tin cuoi da co; null = tin moi nhat. */
+    @NonNull
+    @GET("groups/{id}/messages")
+    Call<ApiResponse<List<com.doan.studyy.data.model.GroupMessageRemote>>> groupMessages(
+            @Path("id") long id, @Nullable @Query("after") Long after);
+
+    @NonNull
+    @POST("groups/{id}/messages")
+    Call<ApiResponse<com.doan.studyy.data.model.GroupMessageRemote>> sendGroupMessage(
+            @Path("id") long id,
+            @NonNull @Body com.doan.studyy.core.network.body.GroupMessageBody body);
+
+    /** Gui tep: noi dung tep gui tho trong body, ten tep va chu thich o query. */
+    @NonNull
+    @POST("groups/{id}/messages/files")
+    Call<ApiResponse<com.doan.studyy.data.model.GroupMessageRemote>> sendGroupFile(
+            @Path("id") long id,
+            @NonNull @Query("filename") String filename,
+            @Nullable @Query("caption") String caption,
+            @NonNull @Body RequestBody content);
+
+    /** Thu hoi tin cua minh. */
+    @NonNull
+    @DELETE("groups/{id}/messages/{messageId}")
+    Call<ApiResponse<com.doan.studyy.data.model.GroupMessageRemote>> recallGroupMessage(
+            @Path("id") long id, @Path("messageId") long messageId);
+
+    /** Byte tep dinh kem, khong boc envelope. */
+    @NonNull
+    @GET("groups/{id}/messages/{messageId}/file")
+    Call<okhttp3.ResponseBody> groupMessageFile(
+            @Path("id") long id, @Path("messageId") long messageId);
 }

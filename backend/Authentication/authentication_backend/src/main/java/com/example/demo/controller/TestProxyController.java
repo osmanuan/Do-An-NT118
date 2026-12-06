@@ -8,7 +8,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.ResourceAccessException;
@@ -46,9 +46,11 @@ public class TestProxyController {
             @Value("${app.test.proxy.connect-timeout-ms:2000}") int connectTimeoutMs,
             @Value("${app.test.proxy.read-timeout-ms:15000}") int readTimeoutMs
     ) {
-        SimpleClientHttpRequestFactory factory =
-                new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(connectTimeoutMs);
+        // HttpURLConnection (SimpleClientHttpRequestFactory) khong gui duoc PATCH.
+        java.net.http.HttpClient http = java.net.http.HttpClient.newBuilder()
+                .connectTimeout(java.time.Duration.ofMillis(connectTimeoutMs))
+                .build();
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
         factory.setReadTimeout(readTimeoutMs);
 
         this.restClient = RestClient.builder()
@@ -76,6 +78,10 @@ public class TestProxyController {
         byte[] body = request.getInputStream().readNBytes(MAX_BODY_SIZE + 1);
         if (body.length > MAX_BODY_SIZE) {
             return payloadTooLarge();
+        }
+
+        if (ProxyBodies.truncated(request, body)) {
+            return ProxyBodies.incomplete();
         }
 
         HttpMethod method = HttpMethod.valueOf(request.getMethod());

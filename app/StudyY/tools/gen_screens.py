@@ -59,7 +59,6 @@ SCREENS = [
     ("cl_test_explore_root", "s04_test_explore_fragment", 4, "Khám phá đề"),
     ("cl_test_my_tests_root", "s04_test_my_tests_fragment", 4, "Đề của tôi"),
     ("cl_test_completed_root", "s04_test_completed_fragment", 4, "Đã hoàn thành"),
-    ("cl_test_bookmarked_root", "s04_test_bookmarked_fragment", 4, "Đã lưu"),
     ("cl_test_details_root", "s04_test_details_fragment", 4, "Chi tiết đề"),
     ("cl_test_taking_root", "s04_test_taking_fragment", 4, "Đang làm bài"),
     ("cl_test_results_root", "s04_test_results_fragment", 4, "Kết quả"),
@@ -86,7 +85,6 @@ SCREENS = [
     ("cl_calendar_recurrence_root", "s06_calendar_recurrence_fragment", 6, "Lặp lại"),
 
     # ---- 7. Mục tiêu ------------------------------------------------------
-    ("cl_mission_goals_root", "s07_mission_goals_sheet", 7, "Mục tiêu học tập"),
 
     # ---- 9. Trạng thái thành viên ----------------------------------------
     ("cl_state_members_root", "s09_state_members_fragment", 9, "Thành viên online"),
@@ -94,14 +92,10 @@ SCREENS = [
 
     # ---- 11. Tin nhắn -----------------------------------------------------
     ("cl_message_chat_root", "s11_message_chat_fragment", 11, "Trò chuyện"),
-    ("cl_message_reply_root", "s11_message_reply_fragment", 11, "Trả lời"),
-    ("cl_message_state_root", "s11_message_state_item", 11, "Trạng thái chat"),
 
     # ---- 12. Cuộc gọi -----------------------------------------------------
     ("cl_meeting_room_root", "s12_meeting_room_fragment", 12, "Phòng gọi"),
     ("cl_meeting_devices_root", "s12_meeting_devices_fragment", 12, "Thiết bị"),
-    ("cl_meeting_menu_root", "s12_meeting_menu_item", 12, "Menu cuộc gọi"),
-    ("cl_meeting_screen_share_root", "s12_meeting_screen_share_item", 12, "Chia sẻ màn hình"),
 
     # ---- 13. Thông báo ----------------------------------------------------
     ("cl_notifications_center_root", "s13_notifications_center_fragment", 13, "Trung tâm thông báo"),
@@ -206,10 +200,6 @@ ROUTES = {
         ("btn_calendar_save_recurrence", "cl_calendar_create_event_root"),
     ],
 
-    "cl_mission_goals_root": [
-        ("btn_mission_save", "cl_home_root"),
-    ],
-
     "cl_notifications_settings_root": [
         ("btn_back", "cl_notifications_center_root"),
     ],
@@ -221,7 +211,6 @@ EXTRA_ROUTES_ON_EXISTING = {
     "cl_home_root": [
         ("btn_home_avatar", "sv_auth_profile_root"),
         ("btn_home_schedule", "cl_calendar_events_root"),
-        ("btn_home_goals", "cl_mission_goals_root"),
         ("btn_home_statistics", "cl_statistics_total_time_root"),
         ("btn_home_view_all", "cl_home_view_all_root"),
         ("btn_home_today_study", "cl_studyout_timing_root"),
@@ -230,7 +219,6 @@ EXTRA_ROUTES_ON_EXISTING = {
         ("btn_back", "cl_home_root"),
         ("btn_home_study_outside", "cl_studyout_timing_root"),
         ("btn_home_schedule", "cl_calendar_events_root"),
-        ("btn_home_goals", "cl_mission_goals_root"),
         ("btn_home_statistics", "cl_statistics_total_time_root"),
         ("btn_home_notifications", "cl_notifications_center_root"),
         ("btn_home_group_activity", "cl_group_rooms_root"),

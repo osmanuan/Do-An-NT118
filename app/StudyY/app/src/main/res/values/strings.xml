@@ -418,6 +418,44 @@
             <string name="tv_home_study_utilities_title">Tiện ích học tập</string>
             <string name="tv_home_schedule_utility">Lịch học</string>
             <string name="tv_home_goals_utility">Mục tiêu</string>
+        <string name="tv_home_goals_section_title">Mục tiêu hôm nay</string>
+        <string name="goal_action_edit">Sửa</string>
+        <string name="goal_action_delete">Xóa</string>
+        <string name="goal_edit_title">Sửa mục tiêu</string>
+        <string name="goal_edit_minutes_hint">Số phút mục tiêu</string>
+        <string name="goal_edit_count_hint">Số lượng</string>
+        <string name="goal_edit_invalid">Số phút phải lớn hơn 0</string>
+        <string name="goal_delete_title">Xóa mục tiêu?</string>
+        <string name="goal_delete_message">Mục tiêu này sẽ bị xóa.</string>
+        <string name="goals_sheet_title">Mục tiêu</string>
+        <string name="goals_sheet_hint">Nhấn giữ một mục tiêu để tùy chỉnh hoặc xóa</string>
+        <string name="goals_sheet_empty">Chưa có mục tiêu nào cho ngày này</string>
+        <string name="goals_sheet_add">+ Thêm mục tiêu</string>
+        <string name="goals_form_title_add">Mục tiêu mới</string>
+        <string name="goals_form_title_edit">Tùy chỉnh mục tiêu</string>
+        <string name="goals_type_self">Thời gian tự học</string>
+        <string name="goals_type_flashcard">Học Flashcard</string>
+        <string name="goals_type_test">Luyện đề Test</string>
+        <string name="goals_form_minutes_hint">Số phút (vd: 90)</string>
+        <string name="goals_unit_minutes">phút</string>
+        <string name="goals_form_count_hint">Số lượng (vd: 30)</string>
+        <string name="goals_unit_cards">thẻ</string>
+        <string name="goals_unit_questions">câu</string>
+        <string name="goals_repeat_title">Lặp lại</string>
+        <string name="goals_repeat_once">Một ngày</string>
+        <string name="goals_repeat_weekdays">Hằng tuần (chọn các thứ)</string>
+        <string name="goals_repeat_dates">Ngày tùy chọn</string>
+        <string name="goals_preset_every_day">Mỗi ngày</string>
+        <string name="goals_preset_workdays">T2 - T6</string>
+        <string name="goals_preset_weekend">T7 - CN</string>
+        <string name="goals_add_date">+ Thêm ngày</string>
+        <string name="goals_nav_prev">‹</string>
+        <string name="goals_nav_next">›</string>
+        <string name="goals_form_cancel">Hủy</string>
+        <string name="goals_form_save">Lưu</string>
+        <string name="goals_menu_edit">Tùy chỉnh</string>
+        <string name="goals_menu_delete">Xóa mục tiêu</string>
+        <string name="goals_delete_weekly_message">Mục tiêu lặp hằng tuần này sẽ bị xóa ở mọi tuần.</string>
             <string name="tv_home_statistics_utility">Thống kê</string>
             <string name="tv_home_view_all_utility">Xem tất cả</string>
             <string name="tv_home_upcoming_section_title">Sắp diễn ra</string>
@@ -606,17 +644,6 @@
             <string name="tv_flashcard_thoi_gian">Thời gian</string>
             <string name="btn_flashcard_lam_lai_the_can_on_lai">Làm lại các thẻ cần ôn lại</string>
             <string name="btn_flashcard_lam_lai">Làm lại</string>
-        <!--s04_test_bookmarked_fragment.xml-->
-            <string name="desc_test_icon_chevron_left">Icon / chevron-left</string>
-            <string name="tv_test_cau_danh_dau">Câu đánh dấu</string>
-            <string name="tv_test_danh_sach_cau_can_xem_lai">Danh sách câu cần xem lại</string>
-            <string name="tv_test_4_cau_da_danh_dau">☆ 4 CÂU ĐÃ ĐÁNH DẤU</string>
-            <string name="tv_test_danh_sach_can_xem_lai">Danh sách cần xem lại</string>
-            <string name="desc_test_icon_chevron_right">Icon / chevron-right</string>
-            <string name="desc_test_icon_chevron_right_2">Icon / chevron-right</string>
-            <string name="desc_test_icon_chevron_right_3">Icon / chevron-right</string>
-            <string name="desc_test_icon_chevron_right_4">Icon / chevron-right</string>
-            <string name="tv_test_back_to_result">Quay lại màn hình kết quả</string>
         <!--s04_test_box_fragment.xml-->
             <string name="desc_test_icon_share">Icon / Share</string>
         <!--s04_test_completed_fragment.xml-->
@@ -640,7 +667,7 @@
             <string name="tv_test_ten_bo_kiem_tra">Tên bộ kiểm tra</string>
             <string name="hint_test_kiem_tra_mang_may_tinh">Kiểm tra mạng máy tính</string>
             <string name="tv_test_thoi_gian_lam_bai">Thời gian làm bài</string>
-            <string name="hint_test_40_phut">40 phút</string>
+            <string name="hint_test_40_phut">Số phút (vd: 40)</string>
             <string name="tv_test_mo_ta">Mô tả</string>
             <string name="hint_test_on_tap_danh_cho_nhom_nt118">Ôn tập dành cho nhóm NT118</string>
             <string name="tv_test_chinh_sua_cau_hoi">Chỉnh sửa câu hỏi</string>
@@ -667,18 +694,18 @@
             <string name="tv_test_ten_bai_kiem_tra">Tên bài kiểm tra</string>
             <string name="hint_test_nhap_ten_bai_kiem_tra_val">Nhập vào tên của bài kiểm tra...</string>
             <string name="hint_test_nhap_mo_ta_val">Nhập mô tả...</string>
-            <string name="hint_test_nhap_thoi_gian_lam_bai">Nhập thời gian làm bài...</string>
+            <string name="hint_test_nhap_thoi_gian_lam_bai">Số phút làm bài (vd: 40)</string>
             <string name="tv_test_nhap_cau_hoi">Nhập câu hỏi</string>
             <string name="tv_test_buoc_1_2_nhap_tep_hoac_soan_thu_cong">Bước 1/2 · Nhập tệp hoặc soạn thủ công</string>
             <string name="desc_test_icon_upload">Icon / upload</string>
-            <string name="tv_test_keo_tha_tep_cau_hoi_vao_day">Kéo thả tệp câu hỏi vào đây</string>
+            <string name="tv_test_keo_tha_tep_cau_hoi_vao_day">Chạm để chọn tệp câu hỏi</string>
             <string name="tv_test_pdf_docx_xlsx_csv">PDF · DOCX · XLSX · CSV</string>
             <string name="tv_test_chon_tep_tu_thiet_bi">Chọn tệp từ thiết bị</string>
             <string name="tv_test_tep_da_chon">Tệp đã chọn</string>
             <string name="tv_test_chua_chon_tep">Bạn chưa chọn tệp nào để nhập câu hỏi</string>
             <string name="tv_test_value">✓</string>
-            <string name="tv_test_kiem_tra_du_lieu_nhap">Kiểm tra dữ liệu nhập</string>
-            <string name="tv_test_cau_hoi_cot_a_dap_an_a_d_cot_b_e_dap_an_dung_cot">Câu hỏi → Cột A&#10;Đáp án A–D → Cột B–E&#10;Đáp án đúng → Cột F</string>
+            <string name="tv_test_kiem_tra_du_lieu_nhap">Xem trước câu hỏi</string>
+            <string name="tv_test_cau_hoi_cot_a_dap_an_a_d_cot_b_e_dap_an_dung_cot">Câu hỏi sẽ hiện ở đây sau khi chọn tệp</string>
             <string name="tv_test_soan_cau_hoi_thu_cong_2">＋ Soạn câu hỏi thủ công</string>
             <string name="tv_test_tiep_tuc">Tiếp tục</string>
         <!--s04_test_exit_dialog.xml-->
@@ -738,7 +765,7 @@
             <string name="tv_test_thoi_gian_lam_bai_2">Thời gian làm bài</string>
             <string name="tv_test_xem_lai_cau_sai">Xem lại câu sai</string>
             <string name="tv_test_xem_lai_cac_cau_duoc_danh_dau">Xem lại các câu được đánh dấu</string>
-            <string name="tv_test_lam_lai_bai_kiem_tra">Làm lại bài kiểm tra</string>
+            <string name="tv_test_lam_lai_bai_kiem_tra">Làm lại</string>
         <!--s04_test_review_wrong_fragment.xml-->
             <string name="desc_test_icon_chevron_left_4">Icon / chevron-left</string>
             <string name="tv_test_xem_lai_cau_sai_2">Xem lại câu sai</string>
@@ -777,81 +804,81 @@
         <!--s05_group_blocks_fragment.xml-->
             <string name="btn_group_back">Icon / chevron-left</string>
             <string name="tv_group_title">Danh sách chặn</string>
-            <string name="tv_group_subtitle">Danh sách những người bị chặn khỏi nhóm</string>
-            <string name="tv_group_empty_text">Hiện tại chưa có ai bị chặn khỏi nhóm.</string>
+            <string name="tv_group_subtitle">Những người đã bị chặn khỏi nhóm</string>
+            <string name="tv_group_empty_text">Chưa ai bị chặn</string>
         <!--s05_group_create_fragment.xml-->
             <string name="btn_group_back_2">Icon / back</string>
             <string name="tv_group_title_2">Tạo nhóm</string>
-            <string name="tv_group_subtitle_2">Chỉnh sửa thông tin khi tạo nhóm</string>
+            <string name="tv_group_subtitle_2">Đặt tên, giới hạn và mật khẩu</string>
             <string name="tv_group_name_label">Tên nhóm</string>
-            <string name="et_group_name">Nhập tên nhóm...</string>
+            <string name="et_group_name">Tên nhóm</string>
             <string name="tv_group_description_label">Mô tả</string>
-            <string name="et_group_description">Nhập mô tả nhóm...</string>
+            <string name="et_group_description">Mô tả ngắn</string>
             <string name="tv_group_type_label">Loại nhóm</string>
             <string name="iv_group_type_study_icon">Icon / group</string>
-            <string name="tv_group_type_study_title">Nhóm học tập</string>
-            <string name="tv_group_type_study_desc">Tạo 1 nhóm để\ncác mọi người cùng nhau hỗ trợ, học tập, so sánh thành tích, thời gian học tập với nhau</string>
+            <string name="tv_group_type_study_title">Nhóm học</string>
+            <string name="tv_group_type_study_desc">Học cùng nhau, so thành tích và thời gian học</string>
             <string name="iv_group_type_room_icon">Icon / instant call</string>
-            <string name="tv_group_type_room_title">Phòng học </string>
-            <string name="tv_group_type_room_desc">Tạo cuộc gọi nhanh chóng không lưu vào danh sách phòng học phục vụ cho các cuộc họp nhanh chóng, gọi điện học nhóm</string>
+            <string name="tv_group_type_room_title">Phòng gọi nhanh</string>
+            <string name="tv_group_type_room_desc">Gọi nhóm ngay, không lưu vào danh sách</string>
             <string name="tv_group_max_members_label">Số thành viên</string>
-            <string name="tv_group_max_members_hint">Tối đa 100 thành viên...</string>
-            <string name="et_group_max_members">100</string>
+            <string name="tv_group_max_members_hint">2 - 50</string>
+            <string name="et_group_max_members">50</string>
             <string name="tv_group_password_label">Mật khẩu</string>
-            <string name="tv_group_password_toggle_label">Tạo nhóm cùng với mật khẩu</string>
+            <string name="tv_group_password_toggle_label">Đặt mật khẩu cho nhóm</string>
             <string name="cb_group_password">Checkbox / Tick</string>
-            <string name="et_group_password">Nhập mật khẩu</string>
+            <string name="et_group_password">Mật khẩu</string>
             <string name="btn_group_create">Tạo nhóm</string>
         <!--s05_group_details_fragment.xml-->
             <string name="iv_group_back">Icon / chevron-left</string>
-            <string name="tv_group_header_title">Chi tiết phòng học</string>
-            <string name="tv_group_header_subtitle">Thông tin về phòng học và tham gia vào phòng học</string>
-            <string name="tv_group_info_section_title">Thông tin phòng</string>
-            <string name="tv_group_chat_title">Kênh chat</string>
-            <string name="tv_group_chat_subtitle">Cuộc trò chuyện của các thành viên trong nhóm</string>
+            <string name="tv_group_header_title">Chi tiết nhóm</string>
+            <string name="tv_group_header_subtitle">Thông tin nhóm và lối vào phòng gọi</string>
+            <string name="tv_group_info_section_title">Thông tin nhóm</string>
+            <string name="tv_group_chat_title">Trò chuyện</string>
+            <string name="tv_group_chat_subtitle">Tin nhắn của cả nhóm</string>
             <string name="iv_group_chat_arrow">Icon / chevron-right</string>
-            <string name="tv_group_members_title">Thành viên trong nhóm</string>
-            <string name="tv_group_members_subtitle">Chủ phòng / Thành viên</string>
+            <string name="tv_group_members_title">Thành viên</string>
+            <string name="tv_group_members_subtitle">Chủ nhóm và thành viên</string>
             <string name="iv_group_members_arrow">Icon / chevron-right</string>
             <string name="tv_group_blocked_title">Danh sách chặn</string>
-            <string name="tv_group_blocked_subtitle">Danh sách những người bị chặn trong nhóm</string>
+            <string name="tv_group_blocked_subtitle">Những người đã bị chặn</string>
             <string name="iv_group_blocked_arrow">Icon / chevron-right</string>
             <string name="tv_group_share_title">Chia sẻ nhóm</string>
-            <string name="tv_group_share_subtitle">Sao chép liên kết hoặc chia sẻ</string>
+            <string name="tv_group_share_subtitle">Gửi mã mời cho bạn bè</string>
             <string name="iv_group_share_arrow">Icon / chevron-right</string>
             <string name="btn_group_join">Tham gia</string>
             <string name="btn_group_leave">Rời nhóm</string>
         <!--s05_group_join_pass_fragment.xml-->
             <string name="iv_group_back_icon">Icon / chevron-left</string>
-            <string name="tv_group_title_3">Tham gia phòng</string>
-            <string name="tv_group_subtitle_3">Tham gia phòng với mật khẩu</string>
-            <string name="tv_group_password_label_2">Mật khẩu phòng</string>
-            <string name="et_group_password_2">Nhập mật khẩu phòng...</string>
-            <string name="btn_group_join_confirm">Tham gia phòng</string>
+            <string name="tv_group_title_3">Vào nhóm</string>
+            <string name="tv_group_subtitle_3">Nhóm này có mật khẩu</string>
+            <string name="tv_group_password_label_2">Mật khẩu nhóm</string>
+            <string name="et_group_password_2">Mật khẩu</string>
+            <string name="btn_group_join_confirm">Vào nhóm</string>
         <!--s05_group_member_box_fragment.xml-->
             <string name="btn_group_member_more">More</string>
         <!--s05_group_members_fragment.xml-->
             <string name="iv_group_back_2">Icon / chevron-left</string>
             <string name="tv_group_title_4">Thành viên</string>
-            <string name="tv_group_subtitle_4">Các thành viên hiện tại trong nhóm</string>
+            <string name="tv_group_subtitle_4">Người đang ở trong nhóm</string>
         <!--s05_group_rooms_fragment.xml-->
-            <string name="tv_group_title_5">Danh sách phòng học</string>
-            <string name="tv_group_subtitle_5">Nhóm chat và phòng học</string>
+            <string name="tv_group_title_5">Nhóm học</string>
+            <string name="tv_group_subtitle_5">Nhóm chat và phòng gọi</string>
             <string name="btn_group_avatar">ĐN</string>
-            <string name="et_group_search">Tìm phòng học, nhóm...</string>
+            <string name="et_group_search">Tìm nhóm</string>
             <string name="btn_group_filter_my_rooms">Phòng của tôi</string>
             <string name="btn_group_filter_explore">Khám phá</string>
-            <string name="tv_group_section_title">Phòng học đang hoạt động</string>
-    <string name="tv_group_empty_rooms">Bạn chưa có phòng học nào hiện tại</string>
-    <string name="tv_group_discover_empty_rooms">Hiện chưa có phòng học nào để khám phá</string>
+            <string name="tv_group_section_title">Nhóm đang mở</string>
+    <string name="tv_group_empty_rooms">Bạn chưa tham gia nhóm nào</string>
+    <string name="tv_group_discover_empty_rooms">Chưa có nhóm nào để khám phá</string>
             <string name="btn_group_sort">Sắp xếp</string>
             <string name="cb_group_sort_az">A-&gt;Z</string>
             <string name="cb_group_sort_za">Z-&gt;A</string>
-            <string name="cb_group_sort_newest">mới nhất-&gt;cũ nhất</string>
-            <string name="cb_group_sort_oldest">cũ nhất-&gt;mới nhất</string>
-            <string name="cb_group_sort_most">nhiều nhất-&gt;ít nhất</string>
-            <string name="cb_group_sort_least">ít nhất-&gt;nhiều nhất</string>
-            <string name="btn_group_create_room">Tạo phòng học mới</string>
+            <string name="cb_group_sort_newest">Mới nhất trước</string>
+            <string name="cb_group_sort_oldest">Cũ nhất trước</string>
+            <string name="cb_group_sort_most">Đông thành viên nhất</string>
+            <string name="cb_group_sort_least">Ít thành viên nhất</string>
+            <string name="btn_group_create_room">Tạo nhóm</string>
         <!--s05_group_set_fragment.xml-->
             <string name="iv_group_set_chevron">Icon / chevron-right</string>
 
@@ -1154,31 +1181,16 @@
         <string name="tv_state_members_section_title">Hoạt động thành viên</string>
 
     <!-- Message Reply Fragment Strings -->
-        <string name="tv_message_reply_title">Tệp &amp; trả lời</string>
-        <string name="tv_message_reply_subtitle">Đính kèm, trả lời, thu hồi</string>
-        <string name="tv_message_quoted_sender_time_sample">Dương · 09:24</string>
-        <string name="tv_message_quoted_content_sample">Đây là file báo cáo mới.</string>
-        <string name="tv_message_quoted_attachment_sample">▤  Report_NT118.pdf</string>
-        <string name="tv_message_actions_title">Thao tác với tin nhắn</string>
-        <string name="tv_message_action_reply_title">Trả lời tin nhắn</string>
-        <string name="tv_message_action_reply_desc">Trích dẫn và trả lời nội dung</string>
-        <string name="tv_message_action_attach_title">Đính kèm tài liệu</string>
-        <string name="tv_message_action_attach_desc">Ảnh · Media · File</string>
-        <string name="tv_message_action_edit_title">Sửa / thu hồi</string>
-        <string name="tv_message_action_edit_desc">Chỉ tác động đến tin nhắn được phép</string>
-        <string name="btn_message_confirm_action">Xác nhận</string>
 
     <!-- Message Chat & State Strings -->
-        <string name="tv_message_chat_title">Kênh trò chuyện</string>
-        <string name="tv_message_chat_subtitle_sample">5 thành viên · 3 trực tuyến</string>
+        <string name="tv_message_chat_title">Trò chuyện</string>
+        <string name="tv_message_chat_subtitle_sample">Nhóm học</string>
         <string name="tv_message_send_media">Ảnh/video</string>
         <string name="tv_message_send_file">File</string>
         <string name="tv_message_send_audio">Âm thanh</string>
-        <string name="tv_message_state_title">Trạng thái</string>
-        <string name="tv_message_state_delete_group">Xóa nhóm</string>
-        <string name="hint_message_input">Nhập tin nhắn…</string>
+        <string name="hint_message_input">Nhập tin nhắn</string>
         <string name="tv_message_sender_info_sample">Bạn · 09:19</string>
-        <string name="tv_message_content_sample">aloaloalo</string>
+        <string name="tv_message_content_sample">Xin chào cả nhóm</string>
 
     <!-- s12_meeting -->
         <string name="desc_meeting_back">Quay lại</string>
@@ -1192,6 +1204,8 @@
         <string name="desc_meeting_network">Chất lượng kết nối</string>
         <string name="desc_meeting_next">Tiếp tục</string>
         <string name="desc_meeting_avatar">Ảnh đại diện</string>
+        <string name="desc_meeting_exit_view">Thoát xem màn hình chia sẻ</string>
+        <string name="desc_meeting_flip_camera">Đổi camera trước/sau</string>
         <string name="tv_meeting_devices_title">Thiết bị &amp; kết nối</string>
         <string name="tv_meeting_devices_subtitle">Mic / Camera / Loa / Network</string>
         <string name="tv_meeting_devices_section_title">Thiết bị của bạn</string>
@@ -1210,6 +1224,9 @@
         <string name="tv_notifications_flashcard_title">Nhắc flashcard học dở</string>
         <string name="tv_notifications_dnd_title">Không làm phiền khi tự học</string>
         <string name="tv_notifications_dnd_subtitle">Vui lòng cấp đủ quyền để sử dụng được tính năng.</string>
+        <string name="tv_notifications_empty">Chưa có thông báo nào</string>
+        <string name="tv_notifications_settings_link">Cài đặt</string>
+        <string name="tv_notifications_status_on">Đang bật</string>
         <string name="tv_notifications_status_off">Đang tắt</string>
         <string name="tv_notifications_flashcard_icon_sample">Abc...</string>
         <string name="desc_notifications_back">Quay lại</string>
@@ -1229,4 +1246,15 @@
         <string name="notif_test_default_body">Mở ứng dụng để xem và làm bài kiểm tra.</string>
         <string name="notif_event_default_title">Sự kiện lịch học</string>
         <string name="notif_event_default_body">Bạn có lịch học hoặc sự kiện sắp diễn ra.</string>
+    <string name="btn_test_sua_cau_hoi">Sửa câu hỏi</string>
+    <string name="hint_test_tim_cau_hoi">Tìm câu hỏi…</string>
+    <string name="tv_test_khong_co_cau_hoi">Không có câu hỏi nào</string>
+    <string name="btn_test_sua">Sửa</string>
+    <string name="btn_test_xoa">Xóa</string>
+    <string name="hint_test_noi_dung_cau_hoi">Nội dung câu hỏi</string>
+    <string name="tv_test_chon_dap_an_dung">Chọn vòng tròn ở đáp án đúng</string>
+    <string name="hint_test_dap_an_a">Đáp án A</string>
+    <string name="hint_test_dap_an_b">Đáp án B</string>
+    <string name="hint_test_dap_an_c">Đáp án C</string>
+    <string name="hint_test_dap_an_d">Đáp án D</string>
 </resources>

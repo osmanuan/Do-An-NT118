@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cài đặt phòng họp (bottom sheet mở từ biểu tượng bánh răng). -->
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_meeting_sheet">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/_18sdp"
+        android:paddingEnd="@dimen/_18sdp"
+        android:paddingTop="@dimen/_16sdp"
+        android:paddingBottom="@dimen/_24sdp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Cài đặt cuộc họp"
+            android:textSize="@dimen/_16ssp"
+            android:textColor="#fff5f7ff"
+            android:textStyle="bold"
+            android:fontFamily="@font/roboto"
+            android:includeFontPadding="false" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/sw_meeting_mic"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_44sdp"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:text="Micro"
+            android:textSize="@dimen/_12ssp"
+            android:textColor="#fff5f7ff"
+            android:fontFamily="@font/roboto" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/sw_meeting_deafen"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_44sdp"
+            android:text="Tắt nghe (không nghe mọi người)"
+            android:textSize="@dimen/_12ssp"
+            android:textColor="#fff5f7ff"
+            android:fontFamily="@font/roboto" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/sw_meeting_share_audio"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_44sdp"
+            android:text="Chia sẻ màn hình kèm âm thanh"
+            android:textSize="@dimen/_12ssp"
+            android:textColor="#fff5f7ff"
+            android:fontFamily="@font/roboto" />
+
+        <TextView
+            android:id="@+id/tv_meeting_share_audio_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Âm thanh phát trên máy được gửi cùng màn hình (Android 10+, cần bật mic). Áp dụng từ lần chia sẻ tiếp theo."
+            android:textSize="@dimen/_10ssp"
+            android:textColor="#ffb8c2e0"
+            android:fontFamily="@font/roboto" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_14sdp"
+            android:text="Âm thanh ra / thiết bị"
+            android:textSize="@dimen/_12ssp"
+            android:textColor="#ff53ddb8"
+            android:textStyle="bold"
+            android:fontFamily="@font/roboto" />
+
+        <RadioGroup
+            android:id="@+id/rg_meeting_output"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:id="@+id/tv_meeting_output_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Vào cuộc gọi để chọn loa trong, loa ngoài hoặc Bluetooth."
+            android:textSize="@dimen/_10ssp"
+            android:textColor="#ffb8c2e0"
+            android:fontFamily="@font/roboto"
+            android:visibility="gone" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_14sdp"
+            android:text="Chất lượng hình ảnh (camera)"
+            android:textSize="@dimen/_12ssp"
+            android:textColor="#ff53ddb8"
+            android:textStyle="bold"
+            android:fontFamily="@font/roboto" />
+
+        <RadioGroup
+            android:id="@+id/rg_meeting_quality"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/rb_meeting_q_low"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_40sdp"
+                android:text="Tiết kiệm dữ liệu · 360p"
+                android:textSize="@dimen/_12ssp"
+                android:textColor="#fff5f7ff"
+                android:fontFamily="@font/roboto" />
+
+            <RadioButton
+                android:id="@+id/rb_meeting_q_medium"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_40sdp"
+                android:text="Cân bằng · 540p"
+                android:textSize="@dimen/_12ssp"
+                android:textColor="#fff5f7ff"
+                android:fontFamily="@font/roboto" />
+
+            <RadioButton
+                android:id="@+id/rb_meeting_q_high"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_40sdp"
+                android:text="Nét · 720p"
+                android:textSize="@dimen/_12ssp"
+                android:textColor="#fff5f7ff"
+                android:fontFamily="@font/roboto" />
+        </RadioGroup>
+
+        <TextView
+            android:id="@+id/tv_meeting_sheet_members"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_44sdp"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:gravity="center_vertical"
+            android:text="Thành viên trong cuộc gọi"
+            android:textSize="@dimen/_12ssp"
+            android:textColor="#fff5f7ff"
+            android:fontFamily="@font/roboto"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/tv_meeting_sheet_devices"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_44sdp"
+            android:gravity="center_vertical"
+            android:text="Màn hình thiết bị"
+            android:textSize="@dimen/_12ssp"
+            android:textColor="#fff5f7ff"
+            android:fontFamily="@font/roboto"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true" />
+    </LinearLayout>
+</ScrollView>

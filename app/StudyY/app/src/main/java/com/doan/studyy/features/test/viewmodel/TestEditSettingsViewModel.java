@@ -182,7 +182,8 @@ public class TestEditSettingsViewModel extends TestViewModel {
             try {
                 TestSummaryRemote updated = repository.updateTest(
                         testId,
-                        new UpdateTestBody(title.trim(), description.trim(), durationSeconds)
+                        new UpdateTestBody(title.trim(), description.trim(), durationSeconds,
+                                shuffleQuestions, shuffleAnswers, showResults)
                 ).execute();
                 TestEdit prev = testEditData.getValue();
                 if (updated != null) {
@@ -219,7 +220,10 @@ public class TestEditSettingsViewModel extends TestViewModel {
             long testId,
             @NonNull String title,
             @NonNull String duration,
-            @NonNull String description
+            @NonNull String description,
+            boolean shuffleQuestions,
+            boolean shuffleAnswers,
+            boolean showResults
     ) {
         if (testId <= 0L || Boolean.TRUE.equals(actionLoading.getValue())) {
             return;
@@ -227,20 +231,15 @@ public class TestEditSettingsViewModel extends TestViewModel {
         actionLoading.setValue(true);
         int minutes = parsePositiveInt(duration);
         int durationSeconds = TestRepository.minutesToDurationSeconds(minutes);
-        TestEdit current = testEditData.getValue();
-        boolean modified = current == null
-                || !title.trim().equals(safe(current.getTitle()))
-                || !description.trim().equals(safe(current.getDescription()))
-                || minutes != current.getDuration();
 
         ACTION_EXECUTOR.execute(() -> {
             try {
-                if (modified) {
-                    repository.updateTest(
-                            testId,
-                            new UpdateTestBody(title.trim(), description.trim(), durationSeconds)
-                    ).execute();
-                }
+                // Luôn gửi cài đặt hiện tại (các tùy chọn câu hỏi) trước khi xuất bản.
+                repository.updateTest(
+                        testId,
+                        new UpdateTestBody(title.trim(), description.trim(), durationSeconds,
+                                shuffleQuestions, shuffleAnswers, showResults)
+                ).execute();
                 TestSummaryRemote published = repository.publishTest(testId).execute();
                 actionLoading.postValue(false);
                 if (published != null) {

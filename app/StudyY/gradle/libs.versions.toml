@@ -23,9 +23,11 @@ googleid = "1.1.1"
 playServicesAuth = "21.1.1"
 zxing = "3.5.3"
 room = "2.6.1"
+livekit = "2.31.0"
 firebaseMessaging = "26.0.2"
 
 [libraries]
+livekit = { group = "io.livekit", name = "livekit-android", version.ref = "livekit" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }

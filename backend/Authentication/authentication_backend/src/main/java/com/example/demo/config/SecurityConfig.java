@@ -208,6 +208,7 @@ public class SecurityConfig {
 
                         // Tim kiem va xem bai kiem tra cong khai (Test Service).
                         .requestMatchers(
+                                HttpMethod.GET,
                                 "/api/v1/public/tests",
                                 "/api/v1/public/tests/**"
                         ).permitAll()
@@ -232,7 +233,8 @@ public class SecurityConfig {
                                 "/api/v1/study-goals/**",
                                 "/api/v1/schedule-events/**",
                                 "/api/v1/flashcards/**",
-                                "/api/v1/meetings/**"
+                                "/api/v1/meetings/**",
+                                "/api/v1/groups/**"
                         ).authenticated()
 
                         // Cac endpoint khac phai duoc xac thuc

@@ -25,10 +25,6 @@
         android:name="com.doan.studyy.features.test.ui.TestBaseFragment" />
 
     <fragment
-        android:id="@+id/cl_test_bookmarked_root"
-        android:name="com.doan.studyy.features.test.ui.TestBookmarkedFragment" />
-
-    <fragment
         android:id="@+id/cl_test_details_root"
         android:name="com.doan.studyy.features.test.ui.TestDetailsFragment" />
 
@@ -51,6 +47,10 @@
     <fragment
         android:id="@+id/cl_test_edit_settings_root"
         android:name="com.doan.studyy.features.test.ui.TestEditSettingsFragment" />
+
+    <fragment
+        android:id="@+id/cl_test_edit_questions_root"
+        android:name="com.doan.studyy.features.test.ui.TestEditQuestionsFragment" />
 
     <fragment
         android:id="@+id/cl_test_enter_manual_root"

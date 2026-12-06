@@ -87,6 +87,89 @@ public abstract class TestRepository extends BaseRepository {
         return Math.max(1, minutes) * 60;
     }
 
+    /** Câu hỏi và khóa đáp án sau khi áp tùy chọn xáo trộn của đề. */
+    public static final class Shuffled {
+        @NonNull public final List<Question> questions;
+        @NonNull public final String answerKey;
+
+        Shuffled(@NonNull List<Question> questions, @NonNull String answerKey) {
+            this.questions = questions;
+            this.answerKey = answerKey;
+        }
+    }
+
+    /** Seed cố định theo lượt làm: attemptId nếu có, không thì tid cục bộ. */
+    public static long shuffleSeed(@NonNull StudyYDb.TestRecord record) {
+        return record.attemptId > 0L ? record.attemptId : record.tid;
+    }
+
+    /**
+     * Xáo trộn thứ tự câu và/hoặc thứ tự đáp án theo cài đặt của đề. Cùng {@code seed} thì luôn ra
+     * cùng thứ tự nên mở lại lượt làm, xem lại bài, danh sách câu sai... đều khớp với lúc làm.
+     * Khóa đáp án (nếu có) được dựng lại theo vị trí mới; id đáp án đi theo nội dung đáp án nên
+     * đáp án gửi lên server vẫn đúng.
+     */
+    @NonNull
+    public static Shuffled applyShuffle(
+            @NonNull StudyYDb.ExamInformation exam,
+            @NonNull List<Question> questions,
+            @NonNull String answerKey,
+            long seed
+    ) {
+        if (!exam.shuffleQuestions && !exam.shuffleAnswers) {
+            return new Shuffled(questions, answerKey);
+        }
+        java.util.Random rnd = new java.util.Random(seed);
+        List<Integer> order = new ArrayList<>(questions.size());
+        for (int i = 0; i < questions.size(); i++) {
+            order.add(i);
+        }
+        if (exam.shuffleQuestions) {
+            java.util.Collections.shuffle(order, rnd);
+        }
+
+        List<Question> out = new ArrayList<>(questions.size());
+        StringBuilder key = new StringBuilder(questions.size());
+        for (int pos = 0; pos < order.size(); pos++) {
+            int src = order.get(pos);
+            Question q = questions.get(src);
+            int oldCorrect = q.getCorrectOption() >= 0
+                    ? q.getCorrectOption()
+                    : (src < answerKey.length() ? choiceCharToIndex(answerKey.charAt(src)) : -1);
+
+            int count = Math.max(1, Math.min(4, q.getOptionCount()));
+            List<Integer> perm = new ArrayList<>(count);
+            for (int k = 0; k < count; k++) {
+                perm.add(k);
+            }
+            if (exam.shuffleAnswers) {
+                java.util.Collections.shuffle(perm, rnd);
+            }
+
+            // vị trí mới k mang đáp án cũ perm[k]
+            String[] texts = {q.getOption1(), q.getOption2(), q.getOption3(), q.getOption4()};
+            long[] ids = {q.getOptionId(0), q.getOptionId(1), q.getOptionId(2), q.getOptionId(3)};
+            String[] newTexts = texts.clone();
+            long[] newIds = ids.clone();
+            int newCorrect = -1;
+            for (int k = 0; k < count; k++) {
+                newTexts[k] = texts[perm.get(k)];
+                newIds[k] = ids[perm.get(k)];
+                if (perm.get(k) == oldCorrect) {
+                    newCorrect = k;
+                }
+            }
+            key.append(indexToChoiceChar(newCorrect));
+            out.add(new Question(
+                    q.getQuestionId(), pos + 1, q.getContent(),
+                    newTexts[0], newTexts[1], newTexts[2], newTexts[3],
+                    q.getCorrectOption() >= 0 ? newCorrect : -1,
+                    newIds
+            ));
+        }
+        return new Shuffled(out, answerKey.isEmpty() ? "" : key.toString());
+    }
+
     public static char indexToChoiceChar(int index) {
         if (index >= 0 && index < 4) {
             return (char) ('A' + index);
@@ -204,6 +287,9 @@ public abstract class TestRepository extends BaseRepository {
         entity.questionNum = remote.getQuestionCount() > 0
                 ? remote.getQuestionCount()
                 : (existing != null ? existing.questionNum : 0);
+        entity.shuffleQuestions = remote.isShuffleQuestions();
+        entity.shuffleAnswers = remote.isShuffleAnswers();
+        entity.showResults = remote.isShowResults();
         entity.givenTime = remote.getDurationSeconds() > 0
                 ? remote.getDurationSeconds()
                 : (existing != null ? existing.givenTime : 0L);
@@ -232,6 +318,9 @@ public abstract class TestRepository extends BaseRepository {
         entity.code = !remote.getCode().isEmpty() ? remote.getCode() : (existing != null ? existing.code : null);
         entity.givenTitle = remote.getTitle();
         entity.desc = remote.getDescription();
+        entity.shuffleQuestions = remote.isShuffleQuestions();
+        entity.shuffleAnswers = remote.isShuffleAnswers();
+        entity.showResults = remote.isShowResults();
         entity.givenTime = remote.getDurationSeconds();
         entity.status = TestSummaryRemote.PUBLISHED;
         entity.isOwner = isOwner || (existing != null && existing.isOwner);
@@ -300,6 +389,9 @@ public abstract class TestRepository extends BaseRepository {
         entity.code = !summary.getCode().isEmpty() ? summary.getCode() : (existing != null ? existing.code : null);
         entity.givenTitle = summary.getTitle();
         entity.desc = summary.getDescription();
+        entity.shuffleQuestions = summary.isShuffleQuestions();
+        entity.shuffleAnswers = summary.isShuffleAnswers();
+        entity.showResults = summary.isShowResults();
         entity.givenTime = summary.getDurationSeconds();
         entity.status = summary.getStatus() != null
                 ? summary.getStatus()

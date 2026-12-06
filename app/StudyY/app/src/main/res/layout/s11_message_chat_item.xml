@@ -1,42 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Một tin nhắn: avatar chữ cái + bong bóng (tên · giờ, nội dung, tệp đính kèm).
+     Tin của mình căn phải, của người khác căn trái (code đặt gravity cho hàng). -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/ll_message_bubble_container"
+    android:id="@+id/ll_message_row"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:background="@drawable/bg_rectangle_16radius_blue_light"
-    android:paddingStart="@dimen/_14sdp"
-    android:paddingEnd="@dimen/_14sdp"
-    android:paddingTop="@dimen/_10sdp"
-    android:paddingBottom="@dimen/_10sdp"
+    android:orientation="horizontal"
+    android:gravity="top"
+    android:paddingStart="@dimen/_12sdp"
+    android:paddingEnd="@dimen/_12sdp"
     android:layout_marginBottom="@dimen/_8sdp">
 
-    <!-- Sender name & timestamp -->
-    <TextView
-        android:id="@+id/tv_message_sender_info"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/tv_message_sender_info_sample"
-        tools:text="Bạn · 09:19"
-        android:textSize="@dimen/_11ssp"
-        android:textColor="@color/study_blue"
-        android:textStyle="bold"
-        android:fontFamily="@font/roboto"
-        android:includeFontPadding="false" />
+    <FrameLayout
+        android:id="@+id/fl_message_avatar"
+        android:layout_width="@dimen/_30sdp"
+        android:layout_height="@dimen/_30sdp"
+        android:background="@drawable/bg_circle_navy">
 
-    <!-- Message content -->
-    <TextView
-        android:id="@+id/tv_message_content"
+        <TextView
+            android:id="@+id/tv_message_avatar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            tools:text="T"
+            android:textSize="@dimen/_12ssp"
+            android:textColor="#ffffffff"
+            android:textStyle="bold"
+            android:fontFamily="@font/roboto"
+            android:includeFontPadding="false" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/ll_message_bubble_container"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_4sdp"
-        android:text="@string/tv_message_content_sample"
-        tools:text="aloaloalo"
-        android:textSize="@dimen/_12ssp"
-        android:textColor="@color/study_navy"
-        android:fontFamily="@font/roboto"
-        android:includeFontPadding="false" />
+        android:layout_marginStart="@dimen/_8sdp"
+        android:layout_marginEnd="@dimen/_8sdp"
+        android:orientation="vertical"
+        android:background="@drawable/bg_rectangle_16radius_blue_light"
+        android:paddingStart="@dimen/_12sdp"
+        android:paddingEnd="@dimen/_12sdp"
+        android:paddingTop="@dimen/_8sdp"
+        android:paddingBottom="@dimen/_8sdp">
+
+        <!-- Sender name & timestamp -->
+        <TextView
+            android:id="@+id/tv_message_sender_info"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="Bạn · 09:19"
+            android:textSize="@dimen/_10ssp"
+            android:textColor="@color/study_blue"
+            android:textStyle="bold"
+            android:fontFamily="@font/roboto"
+            android:includeFontPadding="false" />
+
+        <!-- Ảnh đính kèm -->
+        <ImageView
+            android:id="@+id/iv_message_image"
+            android:layout_width="@dimen/_170sdp"
+            android:layout_height="@dimen/_120sdp"
+            android:layout_marginTop="@dimen/_6sdp"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            android:contentDescription="Ảnh đính kèm" />
+
+        <!-- Tệp đính kèm (không phải ảnh) -->
+        <TextView
+            android:id="@+id/tv_message_file"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_6sdp"
+            android:background="@drawable/bg_rectangle_16radius_white_stroke_slate_border"
+            android:paddingStart="@dimen/_10sdp"
+            android:paddingEnd="@dimen/_10sdp"
+            android:paddingTop="@dimen/_6sdp"
+            android:paddingBottom="@dimen/_6sdp"
+            android:maxWidth="@dimen/_190sdp"
+            android:maxLines="2"
+            android:ellipsize="middle"
+            android:visibility="gone"
+            tools:text="bai-tap.pdf · 1,2 MB"
+            android:textSize="@dimen/_11ssp"
+            android:textColor="@color/study_navy"
+            android:fontFamily="@font/roboto"
+            android:includeFontPadding="false" />
+
+        <!-- Message content -->
+        <TextView
+            android:id="@+id/tv_message_content"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:maxWidth="@dimen/_220sdp"
+            tools:text="aloaloalo"
+            android:textSize="@dimen/_12ssp"
+            android:textColor="@color/study_navy"
+            android:fontFamily="@font/roboto"
+            android:includeFontPadding="false" />
+    </LinearLayout>
 
 </LinearLayout>

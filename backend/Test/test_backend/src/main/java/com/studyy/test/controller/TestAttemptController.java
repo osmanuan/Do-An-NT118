@@ -91,6 +91,31 @@ public class TestAttemptController {
         );
     }
 
+    @DeleteMapping("/attempts/{attemptId}/answer")
+    public ApiResponse<Void> clearAnswer(
+
+            @PathVariable
+            Long attemptId,
+
+            @AuthenticationPrincipal
+            AuthenticatedUser user,
+
+            @RequestParam
+            Long questionId
+    ) {
+
+        attemptService.clearAnswer(
+                attemptId,
+                user.userId(),
+                questionId
+        );
+
+        return ApiResponse.success(
+                "Đã bỏ chọn đáp án",
+                null
+        );
+    }
+
     @PostMapping("/attempts/{attemptId}/submit")
     public ApiResponse<AttemptResultResponse> submitAttempt(
 

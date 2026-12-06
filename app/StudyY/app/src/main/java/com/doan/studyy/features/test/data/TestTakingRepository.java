@@ -297,6 +297,10 @@ public class TestTakingRepository extends TestRepository {
         }
         String answerKey = exam.answers != null ? exam.answers : "";
         String title = exam.givenTitle != null ? exam.givenTitle : "";
+        // Xáo trộn câu/đáp án theo cài đặt của đề; seed cố định theo lượt làm nên mở lại vẫn khớp.
+        Shuffled shuffled = applyShuffle(exam, questions, answerKey, shuffleSeed(record));
+        questions = shuffled.questions;
+        answerKey = shuffled.answerKey;
         return new SessionData(
                 testId,
                 record.attemptId,
@@ -317,6 +321,11 @@ public class TestTakingRepository extends TestRepository {
     @NonNull
     public ApiCall<JsonElement> saveAnswer(long attemptId, long questionId, long optionId) {
         return ApiClient.get().api().saveTestAnswer(attemptId, questionId, optionId);
+    }
+
+    @NonNull
+    public ApiCall<JsonElement> clearAnswer(long attemptId, long questionId) {
+        return ApiClient.get().api().clearTestAnswer(attemptId, questionId);
     }
 
     @NonNull

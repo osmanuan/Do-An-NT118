@@ -11,6 +11,9 @@ import androidx.lifecycle.Transformations;
 import com.doan.studyy.core.base.BaseViewModel;
 import com.doan.studyy.core.network.Resource;
 import com.doan.studyy.core.utils.DurationFormat;
+import com.doan.studyy.core.utils.GoalLabels;
+import com.doan.studyy.data.model.StudyActivityType;
+import com.doan.studyy.data.model.StudyGoal;
 import com.doan.studyy.data.model.StudyStatistics;
 import com.doan.studyy.data.model.User;
 import com.doan.studyy.features.calendar.data.CalendarEvent;
@@ -74,8 +77,40 @@ public class HomeViewModel extends BaseViewModel {
                         : DurationFormat.clock(stats.getTodayTotalSeconds());
             });
 
-    private final MutableLiveData<String> todayGoal =
-            new MutableLiveData<>("Mục tiêu: 2 giờ / ngày");
+    /** Mục tiêu hôm nay từ {@code GET /study-goals}; null khi chưa tải xong / lỗi. */
+    private final MutableLiveData<Resource<List<StudyGoal>>> goalsState =
+            new MutableLiveData<>();
+
+    /** "Mục tiêu: 2 giờ / ngày" khi đã đặt mục tiêu thời gian tự học, ngược lại null (ẩn). */
+    private final LiveData<String> todayGoal =
+            Transformations.map(goalsState, r -> {
+                List<StudyGoal> goals = goalsOf(r);
+                if (goals != null) {
+                    for (StudyGoal goal : goals) {
+                        if (goal.getGoalType() == StudyActivityType.OUTSIDE_STUDY
+                                && goal.getTargetSeconds() > 0L) {
+                            return "Mục tiêu: " + GoalLabels.targetTime(goal.getTargetSeconds())
+                                    + " / ngày";
+                        }
+                    }
+                }
+                return null;
+            });
+
+    /** Các mục tiêu khác (flashcard, luyện đề, ...) hiện dưới "Tiện ích học tập". */
+    private final LiveData<List<StudyGoal>> otherGoals =
+            Transformations.map(goalsState, r -> {
+                List<StudyGoal> result = new java.util.ArrayList<>();
+                List<StudyGoal> goals = goalsOf(r);
+                if (goals != null) {
+                    for (StudyGoal goal : goals) {
+                        if (goal.getGoalType() != StudyActivityType.OUTSIDE_STUDY) {
+                            result.add(goal);
+                        }
+                    }
+                }
+                return result;
+            });
 
     private final LiveData<String> averageTimer =
             Transformations.map(statisticsState, r -> {
@@ -130,6 +165,19 @@ public class HomeViewModel extends BaseViewModel {
      */
     public void loadStatistics() {
         execute(repository.statistics(), statisticsState);
+    }
+
+    /** Tai muc tieu cua hom nay (goi o onResume de thay doi tu man Muc tieu). */
+    public void loadGoals() {
+        execute(repository.goalsOf(LocalDate.now().toString(), ZoneId.systemDefault().getId()), goalsState);
+    }
+
+    @Nullable
+    private static List<StudyGoal> goalsOf(@Nullable Resource<List<StudyGoal>> resource) {
+        if (resource == null || !resource.isSuccess()) {
+            return null;
+        }
+        return resource.getData();
     }
 
     /** Du lieu that trong resource, hoac null khi chua tai xong / tai loi. */
@@ -238,6 +286,10 @@ public class HomeViewModel extends BaseViewModel {
     // Returns today study goal LiveData
     public LiveData<String> getTodayGoal() {
         return todayGoal;
+    }
+
+    public LiveData<List<StudyGoal>> getOtherGoals() {
+        return otherGoals;
     }
 
     // Returns average study timer LiveData

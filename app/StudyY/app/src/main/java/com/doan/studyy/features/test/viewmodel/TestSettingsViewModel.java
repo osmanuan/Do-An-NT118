@@ -158,7 +158,9 @@ public class TestSettingsViewModel extends TestViewModel {
                 TestSummaryRemote summary;
                 if (createdTestId <= 0L) {
                     summary = repository.createDraftTest(
-                            new CreateTestBody(name, desc, durationSeconds)
+                            new CreateTestBody(name, desc, durationSeconds,
+                                    setting.isShuffleQuestions(), setting.isShuffleAnswers(),
+                                    setting.isShowResults())
                     ).execute();
                     if (summary == null || summary.getId() <= 0L) {
                         throw new IllegalStateException("Không nhận được mã đề thi từ máy chủ");
@@ -168,7 +170,9 @@ public class TestSettingsViewModel extends TestViewModel {
                 } else {
                     summary = repository.updateDraftTest(
                             createdTestId,
-                            new UpdateTestBody(name, desc, durationSeconds)
+                            new UpdateTestBody(name, desc, durationSeconds,
+                                    setting.isShuffleQuestions(), setting.isShuffleAnswers(),
+                                    setting.isShowResults())
                     ).execute();
                 }
 

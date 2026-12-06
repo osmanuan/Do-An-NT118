@@ -48,6 +48,16 @@ public final class TestSummaryRemote {
     @Nullable
     private String updatedAt;
 
+    @SerializedName("shuffleQuestions")
+    private boolean shuffleQuestions;
+
+    @SerializedName("shuffleAnswers")
+    private boolean shuffleAnswers;
+
+    @SerializedName("showResults")
+    @Nullable
+    private Boolean showResults;
+
     public long getId() {
         return id;
     }
@@ -93,5 +103,17 @@ public final class TestSummaryRemote {
     @Nullable
     public String getUpdatedAt() {
         return updatedAt;
+    }
+
+    public boolean isShuffleQuestions() {
+        return shuffleQuestions;
+    }
+
+    public boolean isShuffleAnswers() {
+        return shuffleAnswers;
+    }
+
+    public boolean isShowResults() {
+        return showResults == null || showResults;
     }
 }

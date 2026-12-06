@@ -16,6 +16,17 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(new ApiResponse<>(false, ex.getMessage(), null));
     }
 
+    @ExceptionHandler(ForbiddenRoomException.class)
+    public ResponseEntity<ApiResponse<Void>> forbidden(ForbiddenRoomException ex) {
+        return ResponseEntity.status(403).body(new ApiResponse<>(false, ex.getMessage(), null));
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ApiResponse<Void>> unavailable(IllegalStateException ex) {
+        return ResponseEntity.status(503)
+                .body(new ApiResponse<>(false, "Dịch vụ nhóm tạm thời không khả dụng", null));
+    }
+
     @ExceptionHandler({MethodArgumentNotValidException.class, HttpMessageNotReadableException.class})
     public ResponseEntity<ApiResponse<Void>> invalidBody(Exception ex) {
         return ResponseEntity.badRequest()

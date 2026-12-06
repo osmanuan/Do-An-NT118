@@ -23,6 +23,12 @@ public record CreateTestRequest(
 
         @NotNull(message = "Thời gian làm bài không được để trống")
         @Positive(message = "Thời gian làm bài phải lớn hơn 0")
-        Integer durationSeconds
+        Integer durationSeconds,
+
+        Boolean shuffleQuestions,
+
+        Boolean shuffleAnswers,
+
+        Boolean showResults
 ) {
 }

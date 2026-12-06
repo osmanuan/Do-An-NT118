@@ -19,6 +19,12 @@ public record PublicTestDetailResponse(
 
         Instant publishedAt,
 
+        boolean shuffleQuestions,
+
+        boolean shuffleAnswers,
+
+        boolean showResults,
+
         List<PublicQuestionResponse> questions
 ) {
 }

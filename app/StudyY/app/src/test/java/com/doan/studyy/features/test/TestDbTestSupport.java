@@ -332,6 +332,17 @@ public final class TestDbTestSupport {
         }
 
         @Override
+        public synchronized List<StudyYDb.Result> getCompletedResultsByExamId(long eid) {
+            List<StudyYDb.Result> out = new ArrayList<>();
+            for (StudyYDb.Result r : results.values()) {
+                if (r.eid == eid && r.attemptId > 0L) {
+                    out.add(r);
+                }
+            }
+            return out;
+        }
+
+        @Override
         public synchronized void deleteResultsByExamId(long eid) {
             results.values().removeIf(r -> r.eid == eid);
         }

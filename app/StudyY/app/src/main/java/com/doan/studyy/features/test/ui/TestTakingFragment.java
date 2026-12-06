@@ -33,6 +33,7 @@ import com.doan.studyy.databinding.S04TestExitDialogBinding;
 import com.doan.studyy.databinding.S04TestTakingFragmentBinding;
 import com.doan.studyy.features.test.data.model.TestNavArgs;
 import com.doan.studyy.features.test.tracking.TestTimeService;
+import com.doan.studyy.features.study.ui.StudySessionTracker;
 import com.doan.studyy.features.test.viewmodel.TestTakingViewModel;
 import com.doan.studyy.features.test.viewmodel.TestViewModel;
 
@@ -54,6 +55,9 @@ public final class TestTakingFragment extends BaseScreenFragment {
     private boolean isDialogOpen = false;
     // cờ đánh dấu người dùng đã nộp bài hoặc chủ động thoát bài
     private boolean isTestFinishedOrExited = false;
+    // tính thời gian làm bài vào thống kê Luyện đề (study-session loại TEST)
+    private final StudySessionTracker sessionTracker =
+            new StudySessionTracker(com.doan.studyy.data.model.StudyActivityType.TEST);
 
     // xin quyền thông báo trên Android 13+ để hiển thị đồng hồ trên notification bar
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
@@ -116,7 +120,25 @@ public final class TestTakingFragment extends BaseScreenFragment {
             }
         });
 
+        observePickedQuestion();
         loadSessionFromArguments();
+    }
+
+    // Sơ đồ câu hỏi trả về vị trí câu được chọn: nhảy tới đúng câu đó
+    private void observePickedQuestion() {
+        androidx.navigation.NavBackStackEntry entry =
+                NavHostFragment.findNavController(this).getCurrentBackStackEntry();
+        if (entry == null) {
+            return;
+        }
+        final androidx.lifecycle.SavedStateHandle handle = entry.getSavedStateHandle();
+        handle.<Integer>getLiveData(TestNavArgs.RESULT_PICKED_INDEX, -1)
+                .observe(getViewLifecycleOwner(), index -> {
+                    if (index != null && index >= 0) {
+                        handle.set(TestNavArgs.RESULT_PICKED_INDEX, -1);
+                        viewModel.goToQuestion(index);
+                    }
+                });
     }
 
     private void loadSessionFromArguments() {
@@ -127,6 +149,27 @@ public final class TestTakingFragment extends BaseScreenFragment {
         boolean readOnly = args != null && args.getBoolean(TestNavArgs.ARG_READ_ONLY, false);
         int startIndex = args != null ? args.getInt(TestNavArgs.ARG_START_INDEX, -1) : -1;
         viewModel.loadSession(testId, attemptId, retryWrong, readOnly, startIndex);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        startTrackerIfTaking();
+    }
+
+    /** Chỉ tính giờ khi bài đã tải xong, đang làm (không xem lại / đã nộp). */
+    private void startTrackerIfTaking() {
+        if (viewModel != null && isResumed() && viewModel.getTotalQuestions() > 0
+                && !viewModel.isReadOnly() && !viewModel.isFinished()
+                && !viewModel.isSubmitting() && !isTestFinishedOrExited) {
+            sessionTracker.start();
+        }
+    }
+
+    @Override
+    public void onPause() {
+        sessionTracker.stop();
+        super.onPause();
     }
 
     @Override
@@ -164,6 +207,7 @@ public final class TestTakingFragment extends BaseScreenFragment {
             if (binding == null || index == null) {
                 return;
             }
+            startTrackerIfTaking(); // bài vừa tải xong khi màn hình đang mở
             int total = viewModel.getTotalQuestions();
             if (total > 0) {
                 binding.pbTestProgressBar.setMax(total);
@@ -272,6 +316,7 @@ public final class TestTakingFragment extends BaseScreenFragment {
                 return;
             }
             isTestFinishedOrExited = true;
+            sessionTracker.stop();
             if (activeDialog != null && activeDialog.isShowing()) {
                 activeDialog.dismiss();
             }
@@ -281,6 +326,7 @@ public final class TestTakingFragment extends BaseScreenFragment {
             Bundle args = new Bundle();
             args.putLong(TestNavArgs.ARG_TEST_ID, nav.testId);
             args.putLong(TestNavArgs.ARG_ATTEMPT_ID, nav.attemptId);
+            args.putBoolean(TestNavArgs.ARG_FROM_SUBMIT, true);
             NavOptions options = new NavOptions.Builder()
                     .setPopUpTo(R.id.cl_test_taking_root, true)
                     .build();

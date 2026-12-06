@@ -12,6 +12,12 @@ public record TestSummaryResponse(
 
         Integer durationSeconds,
 
-        Integer questionCount
+        Integer questionCount,
+
+        boolean shuffleQuestions,
+
+        boolean shuffleAnswers,
+
+        boolean showResults
 ) {
 }

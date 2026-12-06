@@ -153,6 +153,13 @@ public class TestBaseViewModel extends TestViewModel {
         );
     }
 
+    public void loadAttemptHistory(
+            long testId,
+            @NonNull java.util.function.Consumer<List<com.doan.studyy.data.local.db.StudyYDb.Result>> callback
+    ) {
+        repository.loadAttemptHistory(testId, callback);
+    }
+
     public void loadCompletedTests() {
         loadCompletedTests(query);
     }

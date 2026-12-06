@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.doan.studyy.core.base.BaseScreenFragment;
+import com.doan.studyy.features.mission.ui.GoalsSheetFragment;
 
 /**
  * Man hinh "Xem tat ca" — danh sach day du tien ich hoc tap cua Trang chu.
@@ -40,6 +41,10 @@ public final class AllFragment extends BaseScreenFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        // Khong con gi rieng: BaseScreenFragment da inflate layout va gan route.
+        // BaseScreenFragment da inflate layout va gan route; rieng "Muc tieu" mo ngan keo.
+        View goals = view.findViewById(com.doan.studyy.R.id.btn_home_goals);
+        if (goals != null) {
+            goals.setOnClickListener(v -> GoalsSheetFragment.show(this));
+        }
     }
 }

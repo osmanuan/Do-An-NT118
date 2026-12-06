@@ -46,6 +46,12 @@ CREATE TABLE IF NOT EXISTS test.tests (
 
     published_at TIMESTAMPTZ,
 
+    shuffle_questions BOOLEAN NOT NULL DEFAULT FALSE,
+
+    shuffle_answers BOOLEAN NOT NULL DEFAULT FALSE,
+
+    show_results BOOLEAN NOT NULL DEFAULT TRUE,
+
     -- Soft delete preserves historical attempts/reviews.
     deleted_at TIMESTAMPTZ,
 

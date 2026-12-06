@@ -9,29 +9,40 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.doan.studyy.R;
 import com.doan.studyy.core.base.BaseScreenFragment;
 import com.doan.studyy.core.navigation.NavRoutes;
+import com.doan.studyy.data.model.GroupRemote;
 import com.doan.studyy.databinding.S05GroupRoomsFragmentBinding;
 import com.doan.studyy.databinding.S05GroupSetItemBinding;
-import com.doan.studyy.features.group.data.GroupSampleData;
-import com.doan.studyy.features.group.data.GroupSampleData.Group;
-import com.doan.studyy.features.group.data.GroupSampleData.Sort;
+import com.doan.studyy.features.group.data.GroupState;
+import com.doan.studyy.features.group.data.GroupState.Sort;
+import com.doan.studyy.features.group.viewmodel.GroupHubViewModel;
 
+import java.util.ArrayList;
 import java.util.List;
 
-/** Màn "Danh sách nhóm": hai tab, tìm kiếm, sắp xếp. Dữ liệu mẫu trong bộ nhớ. */
+/**
+ * Màn "Danh sách nhóm": hai tab (đã tham gia / khám phá), tìm kiếm, sắp xếp.
+ * Dữ liệu lấy từ Group service. Nút "Tham gia bằng mã" nhập mã mời 6 ký tự.
+ */
 public final class GroupRoomsFragment extends BaseScreenFragment {
 
     private boolean joinedTab = true;
     private Sort sort = Sort.AZ;
     private S05GroupRoomsFragmentBinding binding;
+    private GroupHubViewModel vm;
+    private List<GroupRemote> mine = new ArrayList<>();
+    private List<GroupRemote> explore = new ArrayList<>();
 
     public GroupRoomsFragment() {
     }
@@ -40,6 +51,7 @@ public final class GroupRoomsFragment extends BaseScreenFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         binding = S05GroupRoomsFragmentBinding.bind(view);
+        vm = new ViewModelProvider(this).get(GroupHubViewModel.class);
 
         binding.btnGroupFilterMyRooms.setOnClickListener(v -> {
             joinedTab = true;
@@ -76,21 +88,88 @@ public final class GroupRoomsFragment extends BaseScreenFragment {
         bindSort(binding.cbGroupSortMost, Sort.MOST);
         bindSort(binding.cbGroupSortLeast, Sort.LEAST);
 
+        // Dòng phụ ở đầu màn: bấm để nhập mã mời.
+        binding.tvGroupSubtitle.setText("Có mã mời? Chạm vào đây để tham gia");
+        binding.tvGroupSubtitle.setClickable(true);
+        binding.tvGroupSubtitle.setOnClickListener(v -> askInviteCode());
+
+        vm.mine.observe(getViewLifecycleOwner(), r -> {
+            if (r != null && r.isSuccess() && r.getData() != null) {
+                mine = r.getData();
+                render();
+            }
+        });
+        vm.explore.observe(getViewLifecycleOwner(), r -> {
+            if (r != null && r.isSuccess() && r.getData() != null) {
+                explore = r.getData();
+                render();
+            }
+        });
+        vm.saved.observe(getViewLifecycleOwner(), r -> {
+            if (r == null || r.isLoading()) {
+                return;
+            }
+            vm.consume(vm.saved);
+            if (r.isSuccess() && r.getData() != null) {
+                open(r.getData());
+            }
+        });
+        vm.getError().observe(getViewLifecycleOwner(), e -> {
+            if (e != null) {
+                Toast.makeText(requireContext(), e.getUserMessage(), Toast.LENGTH_LONG).show();
+                vm.clearError();
+            }
+        });
+
         render();
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        // Quay lại từ màn chi tiết (vừa rời/tạo nhóm) thì tải lại.
+        vm.loadLists();
+    }
+
+    @Override
     public void onDestroyView() {
-        super.onDestroyView();
         binding = null;
+        super.onDestroyView();
+    }
+
+    private void askInviteCode() {
+        EditText input = new EditText(requireContext());
+        input.setHint("Mã mời, ví dụ K7PQ2M");
+        input.setSingleLine(true);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        LinearLayout box = new LinearLayout(requireContext());
+        box.setPadding(pad, pad / 2, pad, 0);
+        box.addView(input, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Tham gia bằng mã")
+                .setView(box)
+                .setNegativeButton("Hủy", null)
+                .setPositiveButton("Tham gia", (d, w) -> {
+                    String code = input.getText().toString().trim();
+                    if (code.isEmpty()) {
+                        return;
+                    }
+                    vm.joinByCode(code, null);
+                })
+                .show();
     }
 
     private void bindSort(CheckBox box, Sort value) {
         box.setChecked(value == sort);
         box.setOnClickListener(v -> {
             sort = value;
-            CheckBox[] boxes = {binding.cbGroupSortAz, binding.cbGroupSortZa, binding.cbGroupSortNewest,
-                    binding.cbGroupSortOldest, binding.cbGroupSortMost, binding.cbGroupSortLeast};
+            CheckBox[] boxes = {binding.cbGroupSortAz, binding.cbGroupSortZa,
+                    binding.cbGroupSortNewest, binding.cbGroupSortOldest,
+                    binding.cbGroupSortMost, binding.cbGroupSortLeast};
             for (CheckBox other : boxes) {
                 other.setChecked(other == box);
             }
@@ -100,60 +179,75 @@ public final class GroupRoomsFragment extends BaseScreenFragment {
     }
 
     private void render() {
-        if (binding == null) return;
-
-        View mine = binding.incGroupMyGroups.getRoot();
-        View discover = binding.incGroupDiscover.getRoot();
-        mine.setVisibility(joinedTab ? View.VISIBLE : View.GONE);
-        discover.setVisibility(joinedTab ? View.GONE : View.VISIBLE);
+        if (binding == null) {
+            return;
+        }
+        binding.incGroupMyGroups.getRoot().setVisibility(joinedTab ? View.VISIBLE : View.GONE);
+        binding.incGroupDiscover.getRoot().setVisibility(joinedTab ? View.GONE : View.VISIBLE);
         styleTabs();
 
         String query = binding.etGroupSearch.getText().toString();
-        List<Group> groups = GroupSampleData.filter(joinedTab, query, sort);
+        // Tab khám phá chỉ hiện nhóm mình chưa vào.
+        List<GroupRemote> source = joinedTab ? mine : notJoined(explore);
+        List<GroupRemote> groups = GroupState.filter(source, query, sort);
 
-        LinearLayout list = joinedTab ? binding.incGroupMyGroups.llGroupList : binding.incGroupDiscover.llGroupDiscoverList;
-        View empty = joinedTab ? binding.incGroupMyGroups.tvGroupEmptyList : binding.incGroupDiscover.tvGroupDiscoverEmptyList;
+        LinearLayout list = joinedTab
+                ? binding.incGroupMyGroups.llGroupList
+                : binding.incGroupDiscover.llGroupDiscoverList;
+        TextView empty = joinedTab
+                ? binding.incGroupMyGroups.tvGroupEmptyList
+                : binding.incGroupDiscover.tvGroupDiscoverEmptyList;
 
-        // Bỏ các dòng mẫu của bản Figma trước khi đổ dữ liệu thật.
         list.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         int gap = (int) (5 * getResources().getDisplayMetrics().density);
 
-        for (Group g : groups) {
-            S05GroupSetItemBinding itemBinding = S05GroupSetItemBinding.inflate(inflater, list, false);
-            itemBinding.tvGroupSetTitle.setText(g.name);
-            String lock = g.hasPassword ? " · Có mật khẩu" : "";
-            itemBinding.tvGroupSetSubtitle.setText(g.members() + "/" + g.max + " thành viên" + lock);
+        for (GroupRemote g : groups) {
+            S05GroupSetItemBinding item = S05GroupSetItemBinding.inflate(inflater, list, false);
+            item.tvGroupSetTitle.setText(g.getName());
+            String lock = g.hasPassword() ? " · Có mật khẩu" : "";
+            String full = !g.isJoined() && g.isFull() ? " · Đã đầy" : "";
+            item.tvGroupSetSubtitle
+                    .setText(g.getMemberCount() + "/" + g.getMaxMembers() + " thành viên" + lock + full);
 
-            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) itemBinding.getRoot().getLayoutParams();
+            LinearLayout.LayoutParams lp =
+                    (LinearLayout.LayoutParams) item.getRoot().getLayoutParams();
             lp.bottomMargin = gap;
-            itemBinding.getRoot().setLayoutParams(lp);
+            item.getRoot().setLayoutParams(lp);
 
-            itemBinding.getRoot().setOnClickListener(v -> open(g));
-            list.addView(itemBinding.getRoot());
+            item.getRoot().setOnClickListener(v -> open(g));
+            list.addView(item.getRoot());
         }
 
         empty.setVisibility(groups.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
-    private void open(Group g) {
-        GroupSampleData.setCurrent(g.id);
-        int dest = !g.isJoined() && g.hasPassword
+    private static List<GroupRemote> notJoined(List<GroupRemote> all) {
+        List<GroupRemote> out = new ArrayList<>();
+        for (GroupRemote g : all) {
+            if (!g.isJoined()) {
+                out.add(g);
+            }
+        }
+        return out;
+    }
+
+    private void open(GroupRemote g) {
+        GroupState.set(g);
+        int dest = !g.isJoined() && g.hasPassword()
                 ? R.id.cl_group_join_pass_root
                 : R.id.cl_group_details_root;
         NavRoutes.navigate(NavHostFragment.findNavController(this), dest);
     }
 
     private void styleTabs() {
-        if (binding == null) return;
         TextView[] tabs = {binding.btnGroupFilterMyRooms, binding.btnGroupFilterExplore};
         for (int i = 0; i < tabs.length; i++) {
             boolean on = (i == 0) == joinedTab;
-            TextView tab = tabs[i];
-            tab.setBackgroundResource(on
+            tabs[i].setBackgroundResource(on
                     ? R.drawable.bg_rectangle_13radius_blue_light
                     : R.drawable.bg_rectangle_13radius_white);
-            tab.setTextColor(ContextCompat.getColor(requireContext(),
+            tabs[i].setTextColor(ContextCompat.getColor(requireContext(),
                     on ? R.color.study_blue : R.color.study_muted));
         }
     }

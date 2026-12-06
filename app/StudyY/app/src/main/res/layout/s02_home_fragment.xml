@@ -387,6 +387,32 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- Mục tiêu khác (flashcard, luyện đề, ...) dưới Tiện ích học tập; ẩn khi chưa có -->
+            <TextView
+                android:id="@+id/tv_home_goals_section_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_16sdp"
+                android:layout_marginEnd="@dimen/_16sdp"
+                android:layout_marginTop="@dimen/_16sdp"
+                android:text="@string/tv_home_goals_section_title"
+                android:textSize="@dimen/_14ssp"
+                android:textColor="#ff18233c"
+                android:textStyle="bold"
+                android:fontFamily="@font/roboto"
+                android:includeFontPadding="false"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/ll_home_goals"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_16sdp"
+                android:layout_marginEnd="@dimen/_16sdp"
+                android:layout_marginTop="@dimen/_2sdp"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
             <!-- Section Title: Sắp diễn ra. Có id để Fragment ẩn được khi không có sự
                  kiện nào — nếu không sẽ còn một tiêu đề đứng trên một khung trắng. -->
             <TextView

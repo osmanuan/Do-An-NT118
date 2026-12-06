@@ -164,6 +164,38 @@ class TestProxyControllerTest {
     }
 
     @Test
+    void patchIsForwardedToTestService() throws Exception {
+        MockHttpServletRequest request = request("PATCH", "/api/v1/tests/17");
+        request.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        request.setContent("{\"title\":\"Moi\"}".getBytes(StandardCharsets.UTF_8));
+
+        ResponseEntity<byte[]> response = controller.forward(request);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals("PATCH", received.get("method"));
+        assertEquals("{\"title\":\"Moi\"}", received.get("body"));
+    }
+
+    @Test
+    void bodyShorterThanContentLengthIsNotForwarded() throws Exception {
+        // Client ngat ket noi giua chung: Content-Length khai bao 100 nhung chi toi 14 byte.
+        byte[] partial = "{\"title\":\"Mo".getBytes(StandardCharsets.UTF_8);
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/tests") {
+            @Override
+            public long getContentLengthLong() {
+                return 100;
+            }
+        };
+        request.addHeader("Authorization", "Bearer " + TOKEN);
+        request.setContent(partial);
+
+        ResponseEntity<byte[]> response = controller.forward(request);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertTrue(received.isEmpty(), "khong duoc chuyen tiep body bi cat");
+    }
+
+    @Test
     void unavailableTestServiceReturns503Envelope() throws Exception {
         TestProxyController offline = new TestProxyController(
                 "http://127.0.0.1:1",
