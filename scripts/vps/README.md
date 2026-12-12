@@ -1,11 +1,12 @@
 # Chạy 6 service trên VPS bằng tmux (không dùng systemd)
 
-Hai script, hai bước. Cần: repo này (đã build) và 6 tệp `.env` lấy từ VPS.
+Hai script, hai bước. Cần: repo này, **JDK 21** và 6 tệp `.env` lấy từ VPS.
+`run.sh` tự build JAR còn thiếu bằng Maven Wrapper; lần build đầu cần mạng để tải Maven và thư viện.
 
 ```text
 scripts/vps/
 ├── export-env.sh    # chạy 1 lần trên VPS: chép /opt/studyy*/.env về env/
-├── run.sh           # chạy service từ jar trong repo
+├── run.sh           # chạy service, build, xem access log
 └── env/
     ├── .gitkeep
     ├── .gitignore   # bỏ qua *.env — KHÔNG commit bí mật
@@ -37,6 +38,21 @@ làm mẫu và tự điền, hoặc dùng `backend/*/deploy/remote-setup.sh` đ�
 
 ## 3. Chạy
 
+Khi chạy một service hoặc `start`, script kiểm tra JAR trong `target/`. Nếu thiếu
+hoặc file rỗng, script chạy `bash ./mvnw -B -ntp -DskipTests package` tại module đó.
+Lệnh `start` build tuần tự các JAR còn thiếu **trước khi khởi động JVM**; build lỗi
+thì dừng. JAR đã tồn tại được dùng lại, không tự build theo thay đổi mã nguồn.
+
+Build lại sau khi cập nhật source, hoặc chỉ build để kiểm tra (không khởi động service):
+
+```bash
+bash scripts/vps/run.sh build auth  # build lại auth
+bash scripts/vps/run.sh build       # build lại cả 6 module, tuần tự
+```
+
+Build bỏ qua chạy test (`-DskipTests`). Bước này chỉ tạo JAR; PostgreSQL cùng
+database/schema, các đường dẫn trong env và LiveKit vẫn cần được cấu hình riêng.
+
 **tmux, mỗi service một cửa sổ** (log hiện trực tiếp, `Ctrl+C` để dừng):
 
 ```bash
@@ -67,6 +83,19 @@ bash scripts/vps/run.sh stop
 Thứ tự khởi động: `auth` → `study` → `test` → `flashcard` → `group` → `meeting`
 (auth là cổng vào, meeting gọi sang group).
 
+## Xem log truy cập
+
+Tomcat ghi access log vào `/dev/shm/studyy-access` (RAM, không ghi đĩa; đặt bởi
+`server.tomcat.accesslog.directory` trong `env/auth.extra.properties`). Xem trực tiếp:
+
+```bash
+bash scripts/vps/run.sh log         # toàn bộ request
+bash scripts/vps/run.sh log login   # chỉ /auth, /login, /register, password, /users
+```
+
+`Ctrl+C` để thoát. Chưa có request nào thì chờ tối đa 60 giây rồi báo (đổi bằng
+`ACCESSLOG_WAIT`). Xem thư mục khác bằng `ACCESSLOG_DIR`.
+
 ## Biến tuỳ chọn
 
 | Biến | Mặc định |
@@ -75,6 +104,7 @@ Thứ tự khởi động: `auth` → `study` → `test` → `flashcard` → `gr
 | `ENVDIR` | `scripts/vps/env` |
 | `LOGDIR` | `scripts/vps/logs` |
 | `RUNPID` | `scripts/vps/pids` |
+| `ACCESSLOG_DIR` | `/dev/shm/studyy-access` |
 
 Ví dụ:
 
