@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Kiem tra build/launch bang Maven, Java va health check gia; khong can database.
+# Kiem tra build/launch (Maven, Java, health gia) va logic setup (env, secret, LiveKit); khong can database.
 set -euo pipefail
+
+# Test build/launch khong duoc cham apt, PostgreSQL hay LiveKit that.
+export STUDYY_SKIP_SETUP=1 SKIP_LIVEKIT=1
 
 RUN=$(cd "$(dirname "$0")/.." && pwd)/run.sh
 WORK=$(mktemp -d)
@@ -152,3 +155,108 @@ echo 'PASS: log reports a missing access log without hanging'
 ACCESSLOG_DIR="$ACCESSLOG_DIR" bash "$RUN" log unknown > "$WORK/logbad.out" 2>&1 && exit 1
 grep -q 'che do log la' "$WORK/logbad.out"
 echo 'PASS: log rejects an unknown mode'
+
+# ---------------------------------------------------------------------------
+# setup: sinh env, dong bo secret, doc livekit.yaml, nhan ra JAR cu.
+# Chi dung cac ham thuan cua run.sh (khong apt, khong DB, khong mang).
+# ---------------------------------------------------------------------------
+unit() { # chay lenh trong shell moi da source run.sh (khong chay lenh nao cua run.sh)
+    RUN_SH_SOURCE_ONLY=1 REPO="$WORK/u/repo" ENVDIR="$WORK/u/env" LOGDIR="$WORK/u/logs" RUNPID="$WORK/u/pids" \
+        bash -c 'source "$1"; shift; eval "$*"' _ "$RUN" "$@"
+}
+mkdir -p "$WORK/u/repo" "$WORK/u/env" "$WORK/u/logs" "$WORK/u/pids"
+E="$WORK/u/env"
+
+# 1. tao du 6 env voi cac khoa bat buoc, chmod 600
+unit 'MODE=setup; for s in $ORDER; do ensure_env_file $s; done' > "$WORK/gen.out" 2>&1
+for s in auth study test flashcard group meeting; do
+    test -s "$E/$s.env"
+    test "$(stat -c %a "$E/$s.env")" = 600
+    grep -q '^SPRING_PROFILES_ACTIVE=prod$' "$E/$s.env"
+    grep -q '^JWT_SECRET_BASE64=.' "$E/$s.env"
+done
+for s in auth study test flashcard group; do
+    grep -q '^DB_PASSWORD=.' "$E/$s.env"
+    grep -q '^DB_URL=jdbc:postgresql://127.0.0.1:5432/studyy_dtb$' "$E/$s.env"
+done
+! grep -q '^DB_PASSWORD' "$E/meeting.env"
+grep -q '^ADMIN_PASSWORD=.' "$E/auth.env"
+grep -q '^LIVEKIT_API_URL=http://127.0.0.1:7880$' "$E/meeting.env"
+echo 'PASS: setup tao du 6 tep env voi cac khoa bat buoc (chmod 600)'
+
+# 2. secret dung chung giong nhau
+test "$(grep -h '^JWT_SECRET_BASE64=' "$E"/*.env | sort -u | wc -l)" = 1
+test "$(grep -h '^DB_PASSWORD=' "$E"/*.env | sort -u | wc -l)" = 1
+test "$(grep -h '^STUDYY_INTERNAL_SECRET=' "$E/auth.env" "$E/study.env" | sort -u | wc -l)" = 1
+test "$(grep -h '^INTERNAL_SECRET=' "$E/group.env" "$E/meeting.env" | sort -u | wc -l)" = 1
+echo 'PASS: JWT, mat khau DB va secret noi bo giong nhau giua cac service'
+
+# 3. chay lai khong doi gi (idempotent)
+before=$(sha256sum "$E"/*.env | sha256sum)
+unit 'MODE=setup; for s in $ORDER; do ensure_env_file $s; done' > "$WORK/gen2.out" 2>&1
+test "$(sha256sum "$E"/*.env | sha256sum)" = "$before"
+! grep -q 'DA SUA' "$WORK/gen2.out"
+echo 'PASS: chay lai khong ghi de secret da co'
+
+# 4. secret lech duoc dong bo theo auth; khoa tuy chinh khac duoc giu
+sed -i 's/^JWT_SECRET_BASE64=.*/JWT_SECRET_BASE64=lech/' "$E/flashcard.env"
+printf 'CUSTOM_KEEP=giu-lai\n' >> "$E/flashcard.env"
+unit 'MODE=setup; sync_secret JWT_SECRET_BASE64 auth study test flashcard group meeting' > "$WORK/sync.out" 2>&1
+test "$(grep -h '^JWT_SECRET_BASE64=' "$E"/*.env | sort -u | wc -l)" = 1
+grep -q '^CUSTOM_KEEP=giu-lai$' "$E/flashcard.env"
+grep -q 'dong bo JWT_SECRET_BASE64' "$WORK/sync.out"
+echo 'PASS: secret lech duoc dong bo, khoa tuy chinh khac duoc giu'
+
+# 5. check bao thieu, khong sua tep nao
+cp "$E/test.env" "$WORK/test.env.bak"
+sed -i '/^DB_PASSWORD=/d' "$E/test.env"
+sum_before=$(sha256sum "$E"/*.env | sha256sum)
+if unit 'MODE=check; ensure_env_file test; [ "$PROBLEMS" -eq 0 ]' > "$WORK/chk.out" 2>&1; then
+    echo 'FAIL: check phai bao thieu DB_PASSWORD' >&2
+    exit 1
+fi
+grep -q 'test.env thieu DB_PASSWORD' "$WORK/chk.out"
+test "$(sha256sum "$E"/*.env | sha256sum)" = "$sum_before"
+cp "$WORK/test.env.bak" "$E/test.env"
+echo 'PASS: check bao thieu ma khong sua tep nao'
+
+# 6. env co san duoc giu, chi bo sung khoa thieu
+printf 'SERVER_PORT=9999\nJWT_SECRET_BASE64=cu\n' > "$E/study.env"
+unit 'MODE=setup; ensure_env_file study' > "$WORK/keep.out" 2>&1
+grep -q '^SERVER_PORT=9999$' "$E/study.env"
+grep -q '^JWT_SECRET_BASE64=cu$' "$E/study.env"
+grep -q '^STUDYY_INTERNAL_SECRET=.' "$E/study.env"
+grep -q '^DB_PASSWORD=.' "$E/study.env"
+echo 'PASS: env co san duoc giu, chi bo sung khoa thieu'
+
+# 7. GOOGLE / PASSKEY chi ghi khi nguoi dung dat bien luc tao env
+rm "$E/auth.env"
+GOOGLE_WEB_CLIENT_ID=abc.apps PASSKEY_RP_ID=ex.com unit 'MODE=setup; ensure_env_file auth' > /dev/null 2>&1
+grep -q '^GOOGLE_WEB_CLIENT_ID=abc.apps$' "$E/auth.env"
+grep -q '^PASSKEY_RP_ID=ex.com$' "$E/auth.env"
+echo 'PASS: tuy chon Google/passkey duoc ghi khi tao env'
+
+# 8. livekit.yaml: lay cap key/secret dau tien, bo qua binh luan
+printf '%s\n' 'port: 7880' 'keys:' '  # chu thich' '  APIabc: sec123' '  APIdef: sec456' 'logging:' '  level: info' > "$WORK/lk.yaml"
+got=$(RUN_SH_SOURCE_ONLY=1 bash -c 'source "$1"; lk_conf_first_key < "$2"' _ "$RUN" "$WORK/lk.yaml" | tr '\t' ' ')
+test "$got" = 'APIabc sec123'
+echo 'PASS: doc dung cap key/secret dau tien trong livekit.yaml'
+
+# 9. JDBC URL -> host, cong, ten database
+got=$(RUN_SH_SOURCE_ONLY=1 bash -c 'source "$1"; parse_jdbc "jdbc:postgresql://db.local:6543/mydb?ssl=true"; echo "$DB_HOST $DB_PORT $DB_NAME"' _ "$RUN")
+test "$got" = 'db.local 6543 mydb'
+echo 'PASS: tach DB_URL thanh host, cong, ten database'
+
+# 10. JAR do run.sh build bi coi la cu khi ma nguon doi; JAR build tay duoc giu nguyen
+fixture stale
+bash "$RUN" build auth > /dev/null 2>&1
+jar=$(ls "$AUTH"/target/*.jar)
+test -f "$AUTH/target/.run-sh-src.sha256"
+is_stale() { RUN_SH_SOURCE_ONLY=1 bash -c 'source "$1"; jar_stale "$2"' _ "$RUN" "$jar"; }
+! is_stale
+mkdir -p "$AUTH/src"
+echo changed > "$AUTH/src/A.java"
+is_stale
+rm "$AUTH/target/.run-sh-src.sha256"
+! is_stale
+echo 'PASS: JAR do run.sh build duoc nhan ra la cu khi ma nguon doi; JAR build tay duoc giu'
