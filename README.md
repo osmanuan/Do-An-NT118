@@ -143,11 +143,17 @@ Cấu hình production nằm ở `src/main/resources/application-prod.properties
 | POST | `/api/v1/auth/passkeys/register/finish` | Lưu mã khóa vừa tạo (cần token) |
 | GET | `/api/v1/auth/passkeys` | Danh sách mã khóa của mình |
 | DELETE | `/api/v1/auth/passkeys/{id}` | Xóa một mã khóa của mình |
+| PUT | `/api/v1/users/me` | Sửa họ và tên |
+| PUT | `/api/v1/users/me/phone` | Đổi số điện thoại (cần mã TOTP, thu hồi mọi phiên) |
+| POST | `/api/v1/users/me/google` | Liên kết Google vào tài khoản hiện tại |
+| PUT / DELETE | `/api/v1/users/me/avatar` | Đặt / xóa ảnh đại diện (body là byte ảnh, tối đa 2 MB) |
+| GET | `/api/v1/users/{id}/avatar` | Xem ảnh đại diện của một người |
 | DELETE | `/api/v1/users/me` | Xóa vĩnh viễn tài khoản của chính mình |
 | GET | `/api/v1/health` | Kiểm tra API còn sống |
 
-Mọi response dùng envelope `{success, message, data}`. Tài liệu đầy đủ từng tham số
-và ví dụ nằm ở [`docs/API.md`](docs/API.md).
+Mọi response dùng envelope `{success, message, data}`. Bảng trên chỉ là phần Authentication; phiên học, mục tiêu, lịch,
+flashcard, bài kiểm tra, nhóm và phòng họp đều đi qua cùng base URL. Tài liệu đầy đủ từng tham số, lỗi và ví dụ
+nằm ở [`docs/API.md`](docs/API.md).
 
 ## Trang quản trị (`/admin/`)
 

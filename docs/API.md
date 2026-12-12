@@ -19,6 +19,21 @@ Toàn bộ nội dung viết cho phiên bản backend đang chạy trên VPS.
 | Thời gian sống Link Token (đăng ký Google) | 15 phút |
 | Múi giờ trong response | UTC, dạng ISO-8601 (`2026-11-08T01:23:45Z`) |
 
+App chỉ gọi **một** Base URL. Authentication (cổng 8081) là cổng vào duy nhất: nó kiểm tra JWT rồi
+chuyển tiếp sang service phía sau, giữ nguyên method, path, body, header `Authorization` và status.
+
+| Đường dẫn | Service xử lý | Cổng nội bộ |
+|---|---|---|
+| `/auth/**`, `/users/**`, `/admin/**`, `/health` | Authentication | 8081 |
+| `/study-sessions/**`, `/study-goals/**`, `/schedule-events/**` | Time | 8082 |
+| `/tests/**`, `/attempts/**`, `/public/tests/**` | Test | 8083 |
+| `/flashcards/**` | Flashcard | 8084 |
+| `/meetings/**` | Meeting (LiveKit) | 8085 |
+| `/groups/**` | Group | 8086 |
+
+Các cổng 8082 đến 8086 chỉ nghe trên `127.0.0.1`, app không gọi trực tiếp. Các route `/internal/**`
+chỉ dùng giữa các service và không được proxy ra ngoài, nên không nằm trong tài liệu này.
+
 ### 1.1. Khuôn dạng response (envelope)
 
 Mọi endpoint — thành công hay thất bại — đều trả về **cùng một khuôn dạng**:
@@ -175,8 +190,14 @@ Những điểm cần nhớ khi viết app:
 | 20 | POST | `/auth/passkeys/register/finish` | Lưu mã khóa vừa tạo | Có |
 | 21 | GET | `/auth/passkeys` | Danh sách mã khóa của chính mình | Có |
 | 22 | DELETE | `/auth/passkeys/{id}` | Xóa một mã khóa của chính mình | Có |
+| 23 | PUT | `/users/me` | Sửa họ và tên | Có |
+| 24 | PUT | `/users/me/phone` | Đổi số điện thoại (cần mã TOTP) | Có |
+| 25 | POST | `/users/me/google` | Liên kết Google vào tài khoản đang đăng nhập | Có |
+| 26 | PUT | `/users/me/avatar` | Tải ảnh đại diện lên (body là byte ảnh) | Có |
+| 27 | DELETE | `/users/me/avatar` | Xóa ảnh đại diện tự tải | Có |
+| 28 | GET | `/users/{id}/avatar` | Xem ảnh đại diện của một người | Có |
 
-Chi tiết mã khóa (passkey) ở mục 3.1.1 bên dưới.
+Chi tiết mã khóa (passkey) ở mục 3.1.1, hồ sơ và ảnh đại diện ở mục 3.1.2.
 
 ---
 
@@ -429,7 +450,10 @@ refresh token cũ bị vô hiệu hóa và trả về refresh token mới.
     "lastName": "Nguyễn",
     "phoneVerified": true,
     "totpEnabled": true,
-    "hasPassword": true
+    "hasPassword": true,
+    "googleLinked": false,
+    "avatarVersion": 1796040844000,
+    "avatarUrl": null
   }
 }
 ```
@@ -437,6 +461,9 @@ refresh token cũ bị vô hiệu hóa và trả về refresh token mới.
 | Trường | Ý nghĩa |
 |---|---|
 | `phoneNumber` | Có thể `null` với tài khoản Google chưa liên kết số điện thoại |
+| `googleLinked` | `true` khi tài khoản đã gắn với một tài khoản Google |
+| `avatarVersion` | Mốc phiên bản ảnh tự tải lên (epoch ms), `null` nếu chưa có. Dùng làm khóa cache, đổi giá trị thì tải lại ảnh ở `GET /users/{id}/avatar` |
+| `avatarUrl` | Ảnh do Google cung cấp, dùng khi chưa tự tải ảnh lên. Có thể `null` |
 | `email` | Email nhập lúc đăng ký, hoặc email Google. `null` với tài khoản tạo trước phiên bản có email |
 | `hasPassword` | `false` với tài khoản Google chưa đặt mật khẩu → app hiện **Đặt mật khẩu** thay vì **Đổi mật khẩu** |
 
@@ -878,18 +905,164 @@ Bản release ký bằng keystore khác nên phải thêm origin tương ứng.
 
 ---
 
-### 3.2. Nhóm học tập — study service
+### 3.1.2. Hồ sơ và ảnh đại diện — `/users`
 
-Mục tiêu và Lịch chạy ở Time service (`backend/Time`, cổng 8082); Flashcard chạy ở
+Mọi endpoint ở đây cần `Authorization: Bearer <accessToken>`. Các endpoint sửa hồ sơ trả về hồ sơ mới,
+cùng khuôn dạng với `GET /auth/me`.
+
+| Method | Đường dẫn | Mục đích |
+|---|---|---|
+| PUT | `/users/me` | Sửa họ và tên |
+| PUT | `/users/me/phone` | Đổi số điện thoại |
+| POST | `/users/me/google` | Liên kết Google |
+| PUT | `/users/me/avatar` | Đặt ảnh đại diện |
+| DELETE | `/users/me/avatar` | Xóa ảnh đại diện tự tải |
+| GET | `/users/{id}/avatar` | Lấy ảnh đại diện của người dùng `id` |
+| DELETE | `/users/me` | Xóa tài khoản (mục 15) |
+
+**Sửa họ tên** — `PUT /users/me`
+
+```json
+{ "lastName": "Nguyễn", "firstName": "An" }
+```
+
+Chỉ hai trường này sửa được, và **cả hai đều phải gửi** (trường không đổi thì gửi lại giá trị hiện tại). Số
+điện thoại và email là định danh đăng nhập nên không sửa ở đây. Mỗi trường tối đa 100 ký tự, bắt đầu bằng chữ cái,
+chỉ chứa chữ cái, khoảng trắng và `. ' -`. Cho phép chuỗi rỗng vì tài khoản Google có thể chưa có tên. `null` hoặc ký
+tự không hợp lệ trả `400`.
+
+**Đổi số điện thoại** — `PUT /users/me/phone`
+
+```json
+{ "newPhone": "0938777103", "code": "123456" }
+```
+
+`code` là mã TOTP 6 số hiện tại, nên tài khoản **phải bật TOTP trước**. Đổi thành công thì **mọi phiên đăng nhập
+bị thu hồi** (kể cả access token đang dùng), app phải đăng nhập lại.
+
+| Mã | message |
+|---|---|
+| 400 | `Số điện thoại không hợp lệ` / `Bạn cần bật xác thực hai lớp (TOTP) trước` / `Mã xác thực không đúng` / `Số điện thoại mới trùng số hiện tại` |
+| 409 | `Số điện thoại này đã được dùng bởi tài khoản khác` |
+| 429 | `Nhập sai quá nhiều lần. Vui lòng thử lại sau` |
+
+**Liên kết Google** — `POST /users/me/google`
+
+```json
+{ "idToken": "<google-id-token>" }
+```
+
+Chỉ liên kết được **một lần**, không đổi sang tài khoản Google khác. Nếu tài khoản chưa có email thì email Google được
+điền vào.
+
+| Mã | message |
+|---|---|
+| 401 | ID token sai hoặc hết hạn / `Email Google chưa được xác minh` |
+| 409 | `Tài khoản đã liên kết Google, không thể thay đổi` / `Tài khoản Google này đã liên kết với tài khoản khác` / `Email Google này đã thuộc tài khoản khác` |
+| 503 | Server chưa cấu hình Google |
+
+**Ảnh đại diện** — `PUT /users/me/avatar`
+
+Gửi **byte ảnh** thẳng trong body (không dùng multipart), tối đa **2 MB**, chỉ nhận JPEG, PNG hoặc WebP. Server nhận
+diện loại ảnh từ chính các byte đầu tệp, không tin `Content-Type`. Thành công trả hồ sơ mới có `avatarVersion` cập nhật.
+
+| Mã | message |
+|---|---|
+| 400 | `Ảnh tối đa 2 MB` / `Chỉ hỗ trợ ảnh JPEG, PNG hoặc WebP` / `Chưa chọn ảnh` |
+
+`DELETE /users/me/avatar` xóa ảnh tự tải, hiển thị quay về ảnh Google (`avatarUrl`) hoặc chữ cái đầu.
+
+`GET /users/{id}/avatar` trả byte ảnh. Người dùng đăng nhập nào cũng xem được ảnh của người khác (ví dụ
+thành viên cùng nhóm). Response có `ETag` và `Cache-Control: private, no-cache`: app gửi lại `If-None-Match`
+và nhận `304` khi ảnh chưa đổi. Người chưa có ảnh tự tải lên trả `404` `Người dùng chưa có ảnh đại diện`.
+
+---
+
+### 3.2. Nhóm học tập — Time và Flashcard service
+
+Phiên học, mục tiêu và lịch chạy ở Time service (`backend/Time`, cổng 8082); Flashcard chạy ở
 Flashcard service (`backend/Flashcard`, cổng 8084, đã tách khỏi Time). App vẫn gọi
-qua cùng Base URL production: auth backend chuyển tiếp `/study-goals`,
-`/schedule-events` và `/flashcards/**` sang service tương ứng (proxy hiện vẫn trỏ
-`/flashcards/**` tới 8082, cần đổi sang 8084 khi deploy Flashcard) và giữ nguyên header `Authorization`. Mọi
+qua cùng Base URL production: auth backend chuyển tiếp `/study-sessions/**`, `/study-goals/**`,
+`/schedule-events/**` sang Time và `/flashcards/**` sang Flashcard, giữ nguyên header `Authorization`. Mọi
 endpoint đều cần token. Response dùng envelope ở mục 1.1. Request `DELETE` thành
 công trả `204`, không có body.
 
 Lỗi chung: `400` khi dữ liệu không hợp lệ, `401` khi thiếu hoặc hết hạn token.
 Tài nguyên của người khác trả `404` (không tiết lộ là có tồn tại).
+
+#### 3.2.0. Phiên học — `/study-sessions`
+
+Mỗi người dùng chỉ có **một phiên đang hoạt động** tại một thời điểm. Server tính thời gian học, app
+không tự cộng bằng đồng hồ máy (chỉnh giờ máy sẽ làm sai số liệu).
+
+| Method | Đường dẫn | Mục đích |
+|---|---|---|
+| POST | `/study-sessions/start` | Bắt đầu phiên học |
+| POST | `/study-sessions/{sessionId}/end` | Kết thúc phiên |
+| POST | `/study-sessions/{sessionId}/heartbeat` | Báo "tôi vẫn đang học" |
+| POST | `/study-sessions/active/heartbeat` | Heartbeat cho phiên đang hoạt động, không cần nhớ id |
+| GET | `/study-sessions/active` | Phiên đang hoạt động |
+| POST | `/study-sessions/{sessionId}/face-down` | Úp điện thoại: bắt đầu tính giờ học ngoài app |
+| POST | `/study-sessions/{sessionId}/pick-up` | Nhấc điện thoại: tạm dừng tính giờ |
+| GET | `/study-sessions/active/outside-study` | Phiên học ngoài app đang hoạt động |
+| GET | `/study-sessions/statistics` | Thống kê thời gian học (xem cuối mục 3.2.1) |
+
+**Bắt đầu** — `POST /study-sessions/start`
+
+```json
+{ "activityType": "FLASHCARD" }
+```
+
+`activityType` là `OUTSIDE_STUDY`, `FLASHCARD`, `TEST` hoặc `GROUP_STUDY`. Phiên `OUTSIDE_STUDY` khởi
+đầu ở trạng thái `WAITING` (chưa tính giờ cho đến khi gọi `face-down`); các loại còn lại vào thẳng `STUDYING`.
+Nếu người dùng đã có phiên đang hoạt động, server trả **phiên đó** (không báo `409`), để gọi lặp do bấm đúp
+hoặc retry sau timeout vô hại.
+
+**Phiên học trả về** (`data` của các endpoint phiên)
+
+```json
+{
+  "sessionId": 41,
+  "activityType": "FLASHCARD",
+  "status": "STUDYING",
+  "startedAt": "2026-11-20T01:00:00Z",
+  "endedAt": null,
+  "totalActiveSeconds": 620,
+  "currentSegmentSeconds": 620,
+  "currentSegmentStartedAt": "2026-11-20T01:00:00Z",
+  "serverTime": "2026-11-20T01:10:20Z",
+  "lastHeartbeatAt": "2026-11-20T01:10:00Z",
+  "closedReason": null
+}
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `status` | `WAITING`, `STUDYING`, `PAUSED`, `COMPLETED`, `CANCELLED` |
+| `totalActiveSeconds` | Tổng giây học hiệu lực, **đã gồm** đoạn đang mở. Do server tính |
+| `currentSegmentSeconds` | Số giây của đoạn đang mở, `0` nếu không đang học |
+| `serverTime` | Giờ server lúc trả response. App hiển thị `totalActiveSeconds + (now - serverTime)` chỉ để đồng hồ chạy, rồi đồng bộ lại bằng heartbeat |
+| `closedReason` | Phiên đã đóng bằng đường nào: `MANUAL` (người dùng kết thúc), `LOGOUT` (đóng khi đăng xuất), `STALE` (job dọn phiên treo do app bị kill, mất mạng, hết pin). `null` khi phiên còn hiệu lực |
+
+**Heartbeat:** gọi mỗi 30 đến 60 giây khi app còn mở. Nếu app biến mất, server chốt thời gian theo heartbeat
+cuối thay vì cộng đến lúc người dùng mở lại (mặc định: quá 120 giây không có heartbeat thì job dọn phiên treo đóng phiên,
+thời gian chỉ được tính đến heartbeat cuối cộng 60 giây ân hạn, một đoạn không vượt quá 12 giờ). Heartbeat gọi lặp vô hại; phiên đã kết thúc thì trả lại trạng thái cuối.
+
+`GET /study-sessions/active`, `POST /study-sessions/active/heartbeat` và
+`GET /study-sessions/active/outside-study` trả **`204` không có body** khi không có phiên. Đây là trạng thái
+bình thường, không phải lỗi.
+
+**Học ngoài app** (`OUTSIDE_STUDY`): app gọi `face-down` khi người dùng úp máy (`WAITING` hoặc `PAUSED` sang
+`STUDYING`) và `pick-up` khi nhấc máy (`STUDYING` sang `PAUSED`). Gọi lặp khi đã ở đúng trạng thái trả lại
+phiên hiện tại.
+
+| Mã | Khi nào |
+|---|---|
+| 400 | Dữ liệu không hợp lệ (thiếu `activityType`, `tz` hoặc `month` sai dạng) |
+| 404 | Phiên không tồn tại hoặc của người khác |
+| 409 | Sai trạng thái: `face-down`/`pick-up` trên phiên không phải `OUTSIDE_STUDY`, hoặc chuyển trạng thái không hợp lệ |
+
+---
 
 #### 3.2.1. Mục tiêu học tập — `/study-goals`
 
@@ -952,9 +1125,10 @@ loại trong ngày (tính theo `tz`).
 
 **Tóm tắt tuần** (`GET /week`): mảng 7 phần tử `{ "date", "hasGoal", "targetSeconds" }`.
 
-**Thống kê thời gian học** — `GET /study-sessions/statistics?month=yyyy-MM&tz=Asia/Ho_Chi_Minh`
+**Thống kê thời gian học** — `GET /study-sessions/statistics?month=yyyy-MM&date=yyyy-MM-dd&tz=Asia/Ho_Chi_Minh`
 
-Cả hai tham số đều tùy chọn (mặc định: tháng hiện tại, múi giờ `Asia/Ho_Chi_Minh`). Server cộng các
+Cả ba tham số đều tùy chọn (mặc định: tháng hiện tại, hôm nay, múi giờ `Asia/Ho_Chi_Minh`). `date` chọn ngày để
+xem chi tiết theo ngày và theo tuần (các trường `day*` và `week*` bên dưới). Server cộng các
 đoạn học thật, cắt mốc ngày và giờ theo `tz`. Đoạn đang mở được chốt theo heartbeat cuối.
 
 ```json
@@ -1155,17 +1329,26 @@ Các endpoint Test được gọi qua cùng Base URL của ứng dụng. Auth Se
 | GET | `/tests/mine?status=DRAFT&page=0&size=10` | Bearer | Danh sách bài kiểm tra do mình tạo; bỏ `status` để lấy mọi trạng thái |
 | GET | `/tests/{testId}` | Bearer | Chi tiết bài kiểm tra của chủ sở hữu |
 | PATCH | `/tests/{testId}` | Bearer | Cập nhật bài kiểm tra nháp |
+| DELETE | `/tests/{testId}` | Bearer | Xóa bài kiểm tra của mình (`204`) |
 | POST | `/tests/{testId}/publish` | Bearer | Xuất bản bài kiểm tra |
 | POST | `/tests/{testId}/questions` | Bearer | Thêm một câu hỏi |
 | POST | `/tests/{testId}/questions/bulk` | Bearer | Tạo nhiều câu hỏi và đáp án trong một transaction |
 | GET | `/tests/{testId}/questions` | Bearer | Lấy câu hỏi của bài do mình sở hữu |
+| PATCH | `/tests/{testId}/questions/{questionId}` | Bearer | Sửa nội dung câu hỏi (`{ "content": "..." }`) |
+| DELETE | `/tests/{testId}/questions/{questionId}` | Bearer | Xóa câu hỏi (`204`) |
 | POST | `/tests/{testId}/questions/{questionId}/options` | Bearer | Thêm đáp án cho một câu hỏi |
+| PATCH | `/tests/{testId}/questions/{questionId}/options/{optionId}` | Bearer | Sửa đáp án (`content`, `correct`) |
+| DELETE | `/tests/{testId}/questions/{questionId}/options/{optionId}` | Bearer | Xóa đáp án (`204`) |
 | POST | `/tests/{testId}/attempts` | Bearer | Bắt đầu hoặc tiếp tục lượt làm bài |
-| PUT | `/attempts/{attemptId}/answer` | Bearer | Lưu hoặc đổi đáp án |
+| PUT | `/attempts/{attemptId}/answer` | Bearer | Lưu hoặc đổi đáp án (`{ "questionId": 1, "selectedOptionId": 2 }`) |
+| DELETE | `/attempts/{attemptId}/answer?questionId={id}` | Bearer | Bỏ chọn đáp án của một câu |
 | POST | `/attempts/{attemptId}/submit` | Bearer | Nộp bài; lượt hết giờ được tự đóng với `TIME_EXPIRED` |
 | GET | `/attempts/{attemptId}/result` | Bearer | Xem kết quả lượt đã nộp |
-| GET | `/attempts/{attemptId}/review?filter=all` | Bearer | Xem lại câu trả lời |
+| GET | `/attempts/{attemptId}/review?filter=all` | Bearer | Xem lại câu trả lời; `filter` là `all`, `correct` hoặc `wrong` |
 | GET | `/attempts/mine?page=0&size=10` | Bearer | Danh sách lượt đã hoàn thành của người dùng |
+
+**Tạo bài** (`POST /tests`): `title` (tối đa 200 ký tự), `description` (tối đa 2000), `durationSeconds` (lớn hơn 0) là
+bắt buộc; `shuffleQuestions`, `shuffleAnswers`, `showResults` là tùy chọn. `PATCH` chỉ gửi trường cần đổi.
 
 #### Bulk create questions
 
@@ -1195,7 +1378,154 @@ Quy tắc: danh sách câu hỏi không được rỗng; nội dung mỗi câu h
 
 Mọi response thành công của Test API dùng envelope `{ "success": true, "message": "...", "data": ... }`; lỗi dùng `success=false`, `data=null` và có thể kèm `errors` / `timestamp`.
 
-> Bookmark / Saved tests không nằm trong phạm vi backend của đợt này.
+> Lưu bài kiểm tra (saved tests) không có ở backend. Đánh dấu câu hỏi trong lúc làm bài chỉ xử lý trên app.
+
+## 3.4. Nhóm học tập — Group Service (đi qua Auth Proxy)
+
+Tạo nhóm, tham gia bằng mã, nhắn tin và gửi tệp. Mọi endpoint cần token. Auth chuyển tiếp `/groups/**` sang Group
+service. Response dùng envelope ở mục 1.1; lỗi nghiệp vụ trả `400`, `403`, `404` hoặc `409` kèm `message` tiếng Việt (bảng bên dưới).
+Body JSON tối đa 16 KB, riêng gửi tệp (`/messages/files`) tối đa 5 MB. Khác nhóm Test, các lệnh `DELETE` và `POST .../leave`
+ở đây trả `200` kèm envelope (`data: null`), **không** phải `204`.
+
+| Mã | message thường gặp |
+|---|---|
+| 403 | `Bạn chưa tham gia nhóm này` (không phải thành viên) / `Chỉ chủ nhóm mới có quyền này` |
+| 404 | `Không tìm thấy nhóm` / `Bạn không ở trong nhóm này` / `Không tìm thấy tin nhắn` |
+
+| Method | Đường dẫn | Mục đích |
+|---|---|---|
+| POST | `/groups` | Tạo nhóm (`201`) |
+| GET | `/groups?mine=&q=` | Danh sách nhóm |
+| GET | `/groups/{id}` | Chi tiết một nhóm |
+| GET | `/groups/code/{code}` | Xem trước nhóm từ mã mời (chưa tham gia) |
+| DELETE | `/groups/{id}` | Xóa nhóm (chỉ chủ nhóm) |
+| POST | `/groups/{id}/join` | Tham gia bằng id |
+| POST | `/groups/join-by-code` | Tham gia bằng mã mời |
+| POST | `/groups/{id}/leave` | Rời nhóm |
+| GET | `/groups/{id}/members` | Danh sách thành viên (chỉ thành viên) |
+| GET | `/groups/{id}/blocks` | Danh sách người bị chặn (chỉ chủ nhóm) |
+| POST | `/groups/{id}/blocks` | Chặn một người (chỉ chủ nhóm) |
+| DELETE | `/groups/{id}/blocks/{userId}` | Bỏ chặn (chỉ chủ nhóm) |
+| GET | `/groups/{id}/messages?after=` | Tin nhắn (chỉ thành viên) |
+| POST | `/groups/{id}/messages` | Gửi tin văn bản (`201`) |
+| POST | `/groups/{id}/messages/files?filename=&caption=` | Gửi tệp đính kèm (`201`) |
+| DELETE | `/groups/{id}/messages/{messageId}` | Thu hồi tin của mình |
+| GET | `/groups/{id}/messages/{messageId}/file` | Tải tệp đính kèm của một tin |
+| POST | `/groups/devices` | Đăng ký token FCM của thiết bị |
+| POST | `/groups/devices/unregister` | Gỡ token FCM (khi đăng xuất) |
+
+**Tạo nhóm** — `POST /groups`
+
+```json
+{ "name": "Ôn thi cuối kỳ", "description": "Nhóm ôn Toán", "maxMembers": 30, "password": "abc123", "displayName": "An" }
+```
+
+Chỉ `name` bắt buộc (tối đa 100 ký tự). `description` tối đa 500 ký tự. `maxMembers` từ 2 đến 50, mặc định 50. `password` tối đa 50 ký tự, bỏ trống
+nghĩa là nhóm mở. `displayName` là tên hiển thị trong nhóm. Người tạo thành chủ nhóm (`OWNER`).
+
+**Nhóm trả về** (`GroupView`)
+
+```json
+{
+  "id": 7, "code": "K3M9QX", "name": "Ôn thi cuối kỳ", "description": "Nhóm ôn Toán",
+  "maxMembers": 30, "memberCount": 4, "hasPassword": true,
+  "joined": true, "role": "OWNER", "createdAt": "2026-11-20T01:00:00Z", "blocked": false
+}
+```
+
+- `code` (mã mời 6 ký tự, bỏ các ký tự dễ nhầm như `0/O`, `1/I`) **chỉ có với thành viên**. Người ngoài nhận `null`.
+- `role` là `OWNER` hoặc `MEMBER`, `null` nếu chưa tham gia.
+- `blocked = true` khi chủ nhóm đã chặn bạn (đúng ở màn chi tiết nhóm).
+- `GET /groups`: mặc định trả tối đa 200 nhóm mới nhất đang mở; `mine=true` chỉ nhóm đã tham gia; `q` lọc theo tên, không phân biệt hoa thường.
+
+**Tham gia** — `POST /groups/{id}/join` (body tùy chọn `{ "password", "displayName" }`) hoặc
+`POST /groups/join-by-code` (`{ "code", "password", "displayName" }`, mã không phân biệt hoa thường).
+
+| Mã | message |
+|---|---|
+| 403 | `Bạn đã bị chặn khỏi nhóm này` / `Mật khẩu nhóm không đúng` |
+| 404 | `Không tìm thấy nhóm` / `Mã nhóm không đúng` |
+| 409 | `Nhóm đã đầy` |
+
+Đã là thành viên thì gọi lại vẫn trả `200` với nhóm hiện tại.
+
+**Rời nhóm:** thành viên thường chỉ rời. Chủ nhóm rời thì **quyền chủ nhóm chuyển cho người vào sớm nhất**; nếu không còn
+ai, nhóm bị xóa. **Xóa nhóm** xóa luôn tin nhắn, tệp, thành viên và danh sách chặn.
+
+**Chặn:** `POST /groups/{id}/blocks` với `{ "userId": 12 }`. Người bị chặn bị đưa ra khỏi nhóm và không vào lại được, nếu
+đang họp thì bị đá khỏi phòng. Không thể tự chặn mình (`400`).
+
+**Tin nhắn**
+
+- `GET /groups/{id}/messages` không có `after` trả **100 tin mới nhất** (cũ đến mới). Có `after={id tin cuối đã có}` trả các tin mới
+  hơn (tối đa 100), dùng để polling. Hiện chưa có WebSocket: màn chat của app hỏi lại mỗi 3 giây khi đang mở (hiện tải lại 100 tin mới nhất; `after` dùng được để giảm tải).
+- `POST /groups/{id}/messages` gửi `{ "content": "..." }`, tối đa 2000 ký tự, không được rỗng.
+- Tin trả về (`MessageView`):
+
+```json
+{
+  "id": 301, "senderUserId": 12, "senderName": "An", "content": "Chào cả nhóm",
+  "createdAt": "2026-11-20T01:00:00Z", "mine": true, "deleted": false,
+  "attachmentName": null, "attachmentType": null, "attachmentSize": null
+}
+```
+
+- **Thu hồi** (`DELETE .../messages/{messageId}`) chỉ với tin của chính mình (`403` nếu của người khác). Nội dung và tệp bị xóa,
+  `deleted` thành `true`, các máy khác thấy "đã thu hồi".
+
+**Gửi tệp** — `POST /groups/{id}/messages/files?filename=bai-tap.pdf&caption=...`
+
+Gửi **byte tệp** thẳng trong body (không multipart), `Content-Type` là kiểu tệp. Tối đa **5 MB**, không được rỗng. `caption`
+tùy chọn, tối đa 300 ký tự. Tên tệp được làm sạch (bỏ đường dẫn, ký tự điều khiển và ký tự cấm). Quyền được kiểm tra **trước khi**
+đọc body.
+
+Chỉ ảnh `image/jpeg`, `image/png`, `image/gif`, `image/webp` giữ nguyên kiểu; mọi kiểu khác (HTML, SVG...) bị đổi thành
+`application/octet-stream`. `GET .../file` (thành viên nào cũng tải được) trả tệp với `Content-Disposition: attachment` và `X-Content-Type-Options: nosniff`,
+`404` `Không có tệp đính kèm` nếu tin không có tệp hoặc đã thu hồi. Lỗi gửi tệp: `Tệp rỗng`, `Tệp tối đa 5 MB`, `Chú thích tối đa 300 ký tự` (đều `400`).
+
+**Thông báo đẩy (FCM):** sau khi đăng nhập, app gọi `POST /groups/devices` với `{ "token": "<fcm-token>" }` (tối đa 512 ký tự)
+để nhận thông báo tin nhắn, thu hồi và bị chặn. Khi đăng xuất gọi `POST /groups/devices/unregister` với cùng token để máy này
+không nhận thông báo của tài khoản cũ.
+
+---
+
+## 3.5. Phòng họp trực tuyến — Meeting Service (đi qua Auth Proxy)
+
+Mỗi nhóm có một phòng họp LiveKit tên `group-{id}`. Chỉ **thành viên nhóm** mới vào được; Meeting hỏi Group service để kiểm tra
+tư cách. Body JSON tối đa 16 KB. Mọi endpoint cần token.
+
+| Method | Đường dẫn | Mục đích |
+|---|---|---|
+| POST | `/meetings/token` | Xin token vào phòng họp của nhóm |
+| GET | `/meetings/rooms/{groupId}` | Ai đang ở trong phòng |
+
+**Xin token** — `POST /meetings/token`
+
+```json
+{ "room": "group-7", "displayName": "An" }
+```
+
+`room` bắt buộc, **phải đúng dạng `group-<số>`** (`400` nếu khác). `displayName` tùy chọn, tối đa 100 ký tự. Response:
+
+```json
+{
+  "success": true, "message": "OK",
+  "data": { "url": "wss://livekit.example.com", "token": "<jwt>", "room": "group-7", "identity": "12" }
+}
+```
+
+`identity` là id người dùng. App nối vào `url` bằng `token` qua SDK LiveKit. Token mặc định sống **2 giờ**, có quyền nói, nghe và
+gửi dữ liệu. Không phải thành viên trả `403` `Bạn không phải thành viên của nhóm này`.
+
+**Ai đang họp** — `GET /meetings/rooms/{groupId}`
+
+```json
+{ "success": true, "message": "OK", "data": { "count": 2, "userIds": [5, 12] } }
+```
+
+Số liệu có thể trễ vài giây. Chỉ thành viên nhóm xem được (`403` nếu không).
+
+---
 
 ## 4. Nhóm API quản trị — `/admin`
 
@@ -1633,7 +1963,10 @@ curl "$BASE/admin/users?q=090&status=all&page=0&size=20" \
 | Gửi SMS/email OTP | Đã loại bỏ — thay bằng TOTP. |
 | Xác minh địa chỉ email | **Chưa có** — email chỉ dùng để đăng nhập/hiển thị, không xác minh qua SMTP. |
 | Đăng nhập bằng mật khẩu một lần | Chưa có. |
-| Quản lý hồ sơ (ảnh, email) | Chưa có màn hình sửa hồ sơ. `email` nhập lúc đăng ký; `avatarUrl` do Google cung cấp ở chế độ chỉ đọc. |
+| Sửa email | **Chưa có** — `email` nhập lúc đăng ký và không sửa được. Họ tên, số điện thoại và ảnh đại diện **đã có** (mục 3.1.2). |
+| Tin nhắn nhóm realtime (WebSocket) | **Chưa có** — app hỏi lại mỗi 3 giây khi mở màn chat. |
+| Lưu bài kiểm tra để làm sau (saved tests) | **Chưa có** ở backend. (Đánh dấu câu hỏi trong lúc làm bài chỉ xử lý trên app.) |
+| Bản đồ và địa điểm | **Chưa có.** (Lịch học đồng bộ với lịch trên máy ở phía app, không qua backend.) |
 | Phân quyền nhiều mức quản trị | Chưa có; hiện chỉ một vai trò `ROLE_ADMIN`. |
 
 ---

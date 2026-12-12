@@ -2,8 +2,8 @@
 
 **Project:** StudyY – Ứng dụng hỗ trợ học tập nhóm  
 **Architecture direction:** Multi Spring Boot Services (coarse-grained by domain)  
-**Status:** Proposed backend structure  
-**Updated:** 2026-11-08
+**Status:** Đã triển khai sáu service; các mục ghi "đề xuất" là phần chưa làm
+**Updated:** 2026-12-12
 
 ---
 
@@ -26,7 +26,9 @@ Nguyên tắc chính:
 
 ---
 
-## 2. Tổng quan kiến trúc dự kiến
+## 2. Tổng quan kiến trúc ban đầu (định hướng)
+
+Sơ đồ dưới là định hướng ban đầu. Cấu trúc đang chạy thật nằm ở mục 3; chỉ Authentication còn đúng như vẽ, các domain còn lại đã được gộp hoặc tách khác đi.
 
 ```text
 Do-An-NT118/
@@ -71,7 +73,7 @@ Do-An-NT118/
 └── README.md
 ```
 
-Không cần tạo tất cả service ngay từ đầu. Kiến trúc này là đích đến để mở rộng dần.
+Không cần tạo tất cả service ngay từ đầu. Đến nay `Study` thành `Time` + `Flashcard`, `Learning` thành `Test` + `Flashcard`, `Collaboration` thành `Group` + `Meeting`; `gateway`, `Planning`, `Notification`, `Statistics`, `Location` chưa tách (xem mục 4).
 
 ---
 
@@ -183,13 +185,9 @@ localhost:8081
 
 ---
 
-### 4.2. Study Service
+### 4.2. Time Service (đã có, cổng 8082)
 
-Đề xuất:
-
-```text
-backend/Time/outside_study+summary_time/
-```
+Thư mục: `backend/Time/outside_study+summary_time/`. Đã triển khai các nhóm API bên dưới (chi tiết endpoint ở `docs/API.md` mục 3.2). Các tên con trong sơ đồ là thiết kế ban đầu; thực tế phiên học dùng `start`, `end`, `heartbeat`, `face-down`, `pick-up` và `statistics`, không có `pause`/`resume`/`restore`/`sync` riêng.
 
 Trách nhiệm:
 
@@ -271,30 +269,26 @@ Thư mục `backend/Meeting/meeting_backend` đã có code và `deploy/`. Quy m�
 
 ```text
 Android (livekit-android SDK)
-   │  1. POST /api/v1/meetings/{code}/join   (Bearer token)
+   │  1. POST /api/v1/meetings/token   { "room": "group-<id>" }   (Bearer token)
    ▼
-Authentication :8081 ──proxy──▶ Meeting :8085   (kiểm tra user, tạo token)
-   │  2. trả { wsUrl, token }
+Authentication :8081 ──proxy──▶ Meeting :8085   (hỏi Group :8086 xem có phải thành viên, rồi ký token)
+   │  2. trả { url, token, room, identity }
    ▼
 Android ══ WebRTC (wss + UDP) ══▶ LiveKit server trên VPS
 ```
 
 - **Media:** LiveKit self-host (một binary hoặc Docker) trên VPS. SFU lo audio, video, chia sẻ màn hình, chất lượng mạng.
-- **Meeting Service:** Spring Boot nhỏ. Tạo phòng (`code`), kiểm tra quyền vào phòng, ký token LiveKit (JWT bằng API key/secret). Không xử lý media.
+- **Meeting Service:** Spring Boot nhỏ. Không tạo phòng riêng: mỗi nhóm có sẵn phòng `group-<id>`. Kiểm tra tư cách thành viên qua Group, ký token LiveKit (JWT bằng API key/secret). Không xử lý media.
 - **Cổng cần mở trên VPS:** `443` (wss, qua Caddy), `7881/tcp`, và một dải UDP hẹp (ví dụ `50000-50100`). UDP phải trỏ thẳng vào IP VPS, không đi qua proxy Cloudflare.
 - **Dữ liệu:** phòng học do Group quản lý (schema `grp`); Meeting chỉ ký token LiveKit. Danh sách người tham gia lấy từ LiveKit.
 
 Phương án đã loại: mesh P2P tự viết signaling (tốn băng thông thiết bị, cần TURN, khó ổn định quá 3 người) và nhúng Jitsi (không khớp giao diện app).
 
-### 4.4. Collaboration Service
+### 4.4. Collaboration Service → đã thành Group (:8086) và Meeting (:8085)
 
-Đề xuất:
+Thư mục thực tế: `backend/Group/group_backend/` (schema `grp`: nhóm, thành viên, chặn, tin nhắn, tệp, thiết bị FCM) và `backend/Meeting/meeting_backend/`. Endpoint ở `docs/API.md` mục 3.4 và 3.5.
 
-```text
-backend/Collaboration/collaboration_backend/
-```
-
-Trách nhiệm:
+Đã làm: tạo, tham gia (mã mời, mật khẩu), rời, chủ nhóm chuyển quyền, chặn, tin nhắn văn bản, tệp đính kèm, thu hồi, thông báo đẩy FCM, họp LiveKit. Chưa làm: trả lời tin, sửa tin, trạng thái đã nhận/đã đọc, realtime bằng WebSocket (màn chat hỏi lại mỗi 3 giây). Thiết kế ban đầu:
 
 ```text
 GroupAPI
@@ -325,15 +319,13 @@ RoomCallingAPI
 
 Nhóm này có đặc trưng realtime và state synchronization khác hẳn các API CRUD thông thường.
 
-Ví dụ port:
-
-```text
-localhost:8084
-```
+Cổng thực tế: Group `8086`, Meeting `8085` (cổng `8084` thuộc Flashcard).
 
 ---
 
 ### 4.5. Planning Service
+
+> Chưa tách. Lịch (`/schedule-events`) hiện nằm trong Time.
 
 Đề xuất:
 
@@ -362,6 +354,8 @@ localhost:8085
 ---
 
 ### 4.6. Notification Service
+
+> Chưa tách. Thông báo nhóm gửi bằng FCM từ Group; nhắc lịch học tạo cục bộ trong app; payload FCM chuẩn ở `docs/notification.md`.
 
 Đề xuất:
 
@@ -393,6 +387,8 @@ localhost:8086
 ---
 
 ### 4.7. Statistics Service
+
+> Chưa tách. Thống kê thời gian học (`/study-sessions/statistics`) hiện nằm trong Time.
 
 Đề xuất:
 
@@ -433,6 +429,8 @@ localhost:8087
 
 ### 4.8. Location Service – optional
 
+> Chưa làm.
+
 Bản CSV của đặc tả có `GMapsAPI`, trong khi bản XLSX hiện tại có khác biệt về danh sách domain.
 
 Vì Google Maps phần lớn được xử lý qua:
@@ -459,7 +457,7 @@ Chỉ tạo service này nếu backend thực sự cần:
 
 Khi số service tăng lên, Android không nên biết từng port riêng.
 
-Đề xuất:
+**Thực tế:** chưa có gateway riêng. Authentication (`:8081`) đóng vai cổng vào và proxy sang các service, tiền tố `/api/v1` giữ nguyên. Bảng định tuyến thật nằm ở `docs/API.md` mục 1. Sơ đồ dưới là đề xuất ban đầu, chỉ giữ để tham khảo; các đường `rooms`, `schedules`, `notifications`, `statistics` và `messages` riêng không tồn tại.
 
 ```text
 Android
@@ -473,11 +471,11 @@ API Gateway :8080
    ├── /api/v1/study-actions/**     → Time :8082
    ├── /api/v1/study-goals/**       → Time :8082
    ├── /api/v1/schedule-events/**   → Time :8082
-   ├── /api/v1/tests/**             → Test :8083       (chưa nối, issue #30)
-   ├── /api/v1/attempts/**          → Test :8083       (chưa nối)
-   ├── /api/v1/public/tests/**      → Test :8083       (chưa nối)
-   ├── /api/v1/flashcards/**        → Flashcard :8084  (proxy hiện vẫn trỏ 8082, cần đổi)
-   ├── /api/v1/meetings/**          → Meeting :8085    (đề xuất)
+   ├── /api/v1/tests/**             → Test :8083
+   ├── /api/v1/attempts/**          → Test :8083
+   ├── /api/v1/public/tests/**      → Test :8083
+   ├── /api/v1/flashcards/**        → Flashcard :8084
+   ├── /api/v1/meetings/**          → Meeting :8085
    ├── /api/v1/groups/**            → Group :8086      (nhóm, mã mời, tin nhắn; backend/Group)
    ├── /api/v1/messages/**          → (gộp vào /groups/{id}/messages)
    ├── /api/v1/rooms/**             → Collaboration :8084
@@ -492,7 +490,7 @@ Android chỉ cấu hình một base URL:
 http://server:8080
 ```
 
-Gateway chưa bắt buộc ở giai đoạn chỉ có Authentication + Study.
+Gateway riêng chưa cần: Authentication đã làm việc này cho sáu service.
 
 ---
 
@@ -896,36 +894,24 @@ Statistics
 
 ## 17. Lộ trình triển khai
 
-### Phase hiện tại
+### Đã hoàn thành
 
 ```text
-1. Giữ Authentication Service hiện tại
-2. Tạo Study Service
-3. Thiết kế study database/schema
-4. StudySession API
-5. Postman test
-6. JWT giữa Authentication ↔ Study
-7. Android Outside Study integration
-8. Main / Statistics foundation
+Authentication (JWT, TOTP, Google, passkey, phiên, hồ sơ, ảnh đại diện)
+Time (phiên học, học ngoài app, mục tiêu, lịch, thống kê)
+Flashcard, Test (bài kiểm tra, luyện đề)
+Group (nhóm, tin nhắn, tệp, FCM), Meeting (LiveKit)
+Deploy VPS: Caddy + Cloudflare tunnel, chạy bằng tmux (docs/DEPLOY_VPS.md)
+Android: đã nối toàn bộ các service trên
 ```
 
-### Phase tiếp theo
+### Chưa làm / có thể làm tiếp
 
 ```text
-9. Learning Service
-10. Collaboration Service
-11. Planning Service
-12. Notification Service
-13. Statistics Service
-```
-
-### Khi có ít nhất 3 service domain
-
-```text
-14. API Gateway
-15. Chuẩn hóa config / environment
-16. Docker Compose nếu cần
-17. Centralized logging nếu cần
+- Tin nhắn nhóm realtime (WebSocket thay cho việc hỏi lại mỗi 3 giây)
+- Trả lời, sửa tin; trạng thái đã đọc
+- Tách Planning, Notification, Statistics khỏi Time/Group nếu cần
+- API Gateway riêng, Docker Compose, centralized logging nếu quy mô tăng
 ```
 
 Không cần dựng toàn bộ infrastructure trước khi business domain hoạt động.
